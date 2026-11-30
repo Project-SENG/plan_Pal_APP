@@ -1,13 +1,25 @@
-:root {
-  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  color: #242424;
-  background: #f4f5f7;
+/* Base page styles. Colors come only from packages/design-tokens/tokens.css (flat, no gradients, no translucency). */
+:root { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { color-scheme: dark; } }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  font-family: var(--pp-font);
+  font-size: 14px;
+  line-height: 22px;
+  color: var(--pp-text-primary);
+  background: var(--pp-canvas);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
 }
-body { margin: 0; }
-main { max-width: 48rem; padding: 2rem; margin-inline: auto; }
-h1 { font-size: 1.75rem; line-height: 1.3; }
-p { line-height: 1.6; }
-a { color: #0f6cbd; }
-a:focus-visible { outline: 2px solid #0f6cbd; outline-offset: 4px; }
+@media (max-width: 767px) { body { font-size: 16px; line-height: 24px; } }
+h1 { margin: 0; font-size: 28px; line-height: 36px; }
+h2 { font-size: 18px; line-height: 26px; }
+p { margin: 0; }
+a { color: var(--pp-primary); }
+a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible {
+  outline: var(--pp-focus-width) solid var(--pp-primary);
+  outline-offset: var(--pp-focus-offset);
+}
+[tabindex="-1"]:focus { outline: none; }
