@@ -6,5 +6,5 @@
     "types": ["node"],
     "noEmit": true
   },
-  "include": ["tests/foundation/**/*.ts", "apps/api/src/**/*.ts", "vitest.config.ts"]
+  "include": ["tests/foundation/**/*.ts", "apps/api/src/**/*.ts", "apps/web/src/shell/routes.ts", "vitest.config.ts"]
 }
