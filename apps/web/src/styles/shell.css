@@ -27,17 +27,17 @@
 .sh-actions a.pp-btn { text-decoration: none; }
 .sh-form { display: grid; gap: 12px; }
 .sh-card, .sh-empty, .sh-banner, .sh-rows { box-sizing: border-box; }
-.sh-card { display: grid; gap: 12px; padding: 16px; background: var(--pp-surface); border: 1px solid var(--pp-divider); border-radius: var(--pp-radius-card); margin: 0; min-width: 0; }
+.sh-card { display: grid; gap: 12px; padding: 16px; background: var(--pp-surface); border: 1px solid var(--pp-divider); border-radius: var(--pp-radius-surface); margin: 0; min-width: 0; }
 .sh-card h1 { font-size: 22px; line-height: 30px; }
 .sh-card legend { font-weight: 600; padding: 0 4px; }
 .sh-radio { display: flex; align-items: center; gap: 12px; min-height: 44px; }
-.sh-empty { display: grid; gap: 8px; justify-items: start; padding: 32px; background: var(--pp-surface); border: 1px dashed var(--pp-control-border); border-radius: var(--pp-radius-card); }
+.sh-empty { display: grid; gap: 8px; justify-items: start; padding: 32px; background: var(--pp-surface); border: 1px dashed var(--pp-control-border); border-radius: var(--pp-radius-surface); }
 .sh-empty h2 { margin: 0; }
 .sh-empty p { color: var(--pp-text-secondary); }
-.sh-rows { display: grid; background: var(--pp-surface); border: 1px solid var(--pp-divider); border-radius: var(--pp-radius-card); overflow: hidden; }
+.sh-rows { display: grid; background: var(--pp-surface); border: 1px solid var(--pp-divider); border-radius: var(--pp-radius-surface); overflow: hidden; }
 .sh-skel-row { display: grid; gap: 6px; padding: 12px 16px; border-bottom: 1px solid var(--pp-divider); }
 .sh-skel { display: block; height: 14px; background: var(--pp-divider); border-radius: 4px; }
-.sh-banner { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; padding: 12px 16px; background: var(--pp-surface); border: 1px solid var(--pp-control-border); border-left-width: 4px; border-radius: var(--pp-radius-card); }
+.sh-banner { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; padding: 12px 16px; background: var(--pp-surface); border: 1px solid var(--pp-control-border); border-left-width: 4px; border-radius: var(--pp-radius-surface); }
 .sh-banner--err { border-left-color: var(--pp-danger); }
 .sh-banner--warn { border-left-color: var(--pp-warning); }
 .sh-banner--ok { border-left-color: var(--pp-success); }

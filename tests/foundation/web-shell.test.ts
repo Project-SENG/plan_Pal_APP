@@ -92,6 +92,14 @@ describe('web shell styles stay inside the flat token system (DC-006)', () => {
     expect(css).not.toMatch(/#[0-9a-f]{3,8}\b/i);
   });
 
+  it('only references design tokens that exist', () => {
+    const defined = new Set(
+      [...[read('packages/design-tokens/tokens.css'), read('apps/web/src/styles/components.css')].join('\n').matchAll(/(--pp-[a-z0-9-]+)\s*:/g)].map((m) => m[1]),
+    );
+    const used = [...css.matchAll(/var\((--pp-[a-z0-9-]+)/g)].map((m) => m[1]);
+    expect(used.filter((name) => !defined.has(name))).toEqual([]);
+  });
+
   it('does not define its own animations (motion comes from tokens and is 0ms under reduced motion)', () => {
     expect(css).not.toMatch(/@keyframes|animation\s*:/i);
   });
