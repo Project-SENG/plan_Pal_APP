@@ -1,0 +1,75 @@
+﻿{
+    "ticket":  "DC-009",
+    "title":  "Classification / evidence adapter",
+    "generated_at":  "2026-12-06T20:48:54Z",
+    "branch":  "feature/dc-009-classification-adapter",
+    "commit":  "b9f78bdf278479981ebb7769698d1642df42d913",
+    "dc009_code_uncommitted":  false,
+    "node":  "v24.21.0",
+    "npm":  "11.19.0",
+    "os":  "Microsoft Windows NT 10.0.26300.0",
+    "prompt_version":  "dc009-prompt-5",
+    "schema_version":  "dc009-schema-3",
+    "results":  {
+                    "dc009_tests_passed":  208,
+                    "dc009_tests_failed":  0,
+                    "review_cases_passed":  7,
+                    "review_cases_failed":  0,
+                    "full_suite_passed":  242,
+                    "full_suite_failed":  0,
+                    "full_suite_skipped":  3,
+                    "live_provider":  "skipped (OPENAI_API_KEY / CLASSIFIER_MODEL not set)"
+                },
+    "checks":  [
+                   {
+                       "name":  "Clean install",
+                       "command":  "npm ci --no-fund",
+                       "exit_code":  0,
+                       "status":  "PASS",
+                       "log":  "docs/evidence/dc009/install.log"
+                   },
+                   {
+                       "name":  "Typecheck",
+                       "command":  "npm run typecheck",
+                       "exit_code":  0,
+                       "status":  "PASS",
+                       "log":  "docs/evidence/dc009/typecheck.log"
+                   },
+                   {
+                       "name":  "Lint",
+                       "command":  "npm run lint",
+                       "exit_code":  0,
+                       "status":  "PASS",
+                       "log":  "docs/evidence/dc009/lint.log"
+                   },
+                   {
+                       "name":  "Full test suite",
+                       "command":  "npm test",
+                       "exit_code":  0,
+                       "status":  "PASS",
+                       "log":  "docs/evidence/dc009/tests.log"
+                   },
+                   {
+                       "name":  "DC-009 tests (verbose)",
+                       "command":  "npx vitest run tests/integration/classification --reporter=verbose",
+                       "exit_code":  0,
+                       "status":  "PASS",
+                       "log":  "docs/evidence/dc009/classification-tests.log"
+                   },
+                   {
+                       "name":  "Review cases (verbose)",
+                       "command":  "npx vitest run tests/integration/classification -t reported.case --reporter=verbose",
+                       "exit_code":  0,
+                       "status":  "PASS",
+                       "log":  "docs/evidence/dc009/review-cases.log"
+                   },
+                   {
+                       "name":  "Live provider evaluation",
+                       "command":  "npx vitest run tests/evaluation/classification --reporter=verbose",
+                       "exit_code":  0,
+                       "status":  "PASS",
+                       "log":  "docs/evidence/dc009/live-evaluation.log"
+                   }
+               ],
+    "overall":  "PASS"
+}

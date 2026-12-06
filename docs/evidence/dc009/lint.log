@@ -1,0 +1,10 @@
+﻿# DC-009 evidence: Lint
+# command:   npm run lint
+# started:   2026-12-06T20:48:35Z
+# exit code: 0
+
+
+> plan-pal@0.0.0 lint
+> eslint .
+
+

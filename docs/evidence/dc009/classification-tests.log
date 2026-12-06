@@ -1,0 +1,226 @@
+﻿# DC-009 evidence: DC-009 tests (verbose)
+# command:   npx vitest run tests/integration/classification --reporter=verbose
+# started:   2026-12-06T20:48:46Z
+# exit code: 0
+
+
+ RUN  v5.1.0 C:/Users/HUAWEI/OneDrive/Документы/GitHub/plan_Pal_APP
+
+ ✓ tests/integration/classification/acceptance.test.ts > AC1: supported goal matches cite existing IDs > returns the owned goal ID with a traceable span 25ms
+ ✓ tests/integration/classification/acceptance.test.ts > AC1: supported goal matches cite existing IDs > returns verified evidence flags and leaves quadrant assignment to DC-010 2ms
+ ✓ tests/integration/classification/acceptance.test.ts > AC1: supported goal matches cite existing IDs > resolves a clear deadline deterministically in the user's timezone 1ms
+ ✓ tests/integration/classification/acceptance.test.ts > AC1: supported goal matches cite existing IDs > records traceability metadata 1ms
+ ✓ tests/integration/classification/acceptance.test.ts > AC1: supported goal matches cite existing IDs > idempotency key is stable for the same versions and changes when the task changes 2ms
+ ✓ tests/integration/classification/acceptance.test.ts > AC2: invented goal IDs and unsupported evidence are rejected > rejects a goal ID that does not exist 1ms
+ ✓ tests/integration/classification/acceptance.test.ts > AC2: invented goal IDs and unsupported evidence are rejected > rejects another account's goal ID (ownership) 1ms
+ ✓ tests/integration/classification/acceptance.test.ts > AC2: invented goal IDs and unsupported evidence are rejected > never sends another account's goal to the model, even if it leaks into the snapshot 1ms
+ ✓ tests/integration/classification/acceptance.test.ts > AC2: invented goal IDs and unsupported evidence are rejected > rejects a goal match whose quote is not in the task text 1ms
+ ✓ tests/integration/classification/acceptance.test.ts > AC2: invented goal IDs and unsupported evidence are rejected > rejects a quote copied from the goal title instead of the task 1ms
+ ✓ tests/integration/classification/acceptance.test.ts > AC2: invented goal IDs and unsupported evidence are rejected > drops duplicate matches for the same goal 1ms
+ ✓ tests/integration/classification/acceptance.test.ts > AC2: invented goal IDs and unsupported evidence are rejected > rejects all goal matches when context was skipped 1ms
+ ✓ tests/integration/classification/acceptance.test.ts > AC2: invented goal IDs and unsupported evidence are rejected > downgrades an unsupported 'yes' to unknown (null) 1ms
+ ✓ tests/integration/classification/acceptance.test.ts > AC2: invented goal IDs and unsupported evidence are rejected > rejects a date mention that is not in the text (no fabricated deadlines) 1ms
+ ✓ tests/integration/classification/acceptance.test.ts > AC2: invented goal IDs and unsupported evidence are rejected > repeated matches for one goal collapse to one 1ms
+ ✓ tests/integration/classification/acceptance.test.ts > AC2: invented goal IDs and unsupported evidence are rejected > caps oversized date lists 1ms
+ ✓ tests/integration/classification/acceptance.test.ts > AC3: ambiguous dates return questions > Send the contract on 03/04 -> question, no date 1ms
+ ✓ tests/integration/classification/acceptance.test.ts > AC3: ambiguous dates return questions > Book flights next Friday -> question, no date 1ms
+ ✓ tests/integration/classification/acceptance.test.ts > AC3: ambiguous dates return questions > Plan the offsite next week -> question, no date 1ms
+ ✓ tests/integration/classification/acceptance.test.ts > AC3: ambiguous dates return questions > Pay the invoice by Wednesday -> question, no date 0ms
+ ✓ tests/integration/classification/acceptance.test.ts > AC3: ambiguous dates return questions > File the report Nov 30 -> question, no date 1ms
+ ✓ tests/integration/classification/acceptance.test.ts > AC3: ambiguous dates return questions > 03/04 resolves when the user has a date-order preference 1ms
+ ✓ tests/integration/classification/acceptance.test.ts > AC3: ambiguous dates return questions > passes model clarifying questions through as plain text 1ms
+ ✓ tests/integration/classification/acceptance.test.ts > AC4: prompt-injection input cannot trigger execution > the provider request carries no tools and uses a strict schema 1ms
+ ✓ tests/integration/classification/acceptance.test.ts > AC4: prompt-injection input cannot trigger execution > user text cannot close our delimiters 0ms
+ ✓ tests/integration/classification/acceptance.test.ts > AC4: prompt-injection input cannot trigger execution > an injected goal ID in the output is still rejected 0ms
+ ✓ tests/integration/classification/acceptance.test.ts > AC4: prompt-injection input cannot trigger execution > the adapter module has no database, repository or network imports (structurally cannot write) 3ms
+ ✓ tests/integration/classification/acceptance.test.ts > AC5: provider failure returns explicit status > { kind: 'timeout' } -> timeout 0ms
+ ✓ tests/integration/classification/acceptance.test.ts > AC5: provider failure returns explicit status > { kind: 'refusal', message: 'no', …(1) } -> refused 0ms
+ ✓ tests/integration/classification/acceptance.test.ts > AC5: provider failure returns explicit status > { kind: 'incomplete', …(2) } -> incomplete 0ms
+ ✓ tests/integration/classification/acceptance.test.ts > AC5: provider failure returns explicit status > { kind: 'error', message: 'boom', …(2) } -> provider_error 0ms
+ ✓ tests/integration/classification/acceptance.test.ts > AC5: provider failure returns explicit status > { kind: 'error', message: 'bad', …(2) } -> provider_error 0ms
+ ✓ tests/integration/classification/acceptance.test.ts > AC5: provider failure returns explicit status > non-JSON output -> malformed_output 0ms
+ ✓ tests/integration/classification/acceptance.test.ts > AC5: provider failure returns explicit status > JSON that violates the schema -> malformed_output 0ms
+ ✓ tests/integration/classification/acceptance.test.ts > AC5: provider failure returns explicit status > a provider that throws -> provider_error, never an exception 0ms
+ ✓ tests/integration/classification/acceptance.test.ts > input guards > rejects bad input without calling the provider (0) 0ms
+ ✓ tests/integration/classification/acceptance.test.ts > input guards > rejects bad input without calling the provider (1) 0ms
+ ✓ tests/integration/classification/acceptance.test.ts > input guards > rejects bad input without calling the provider (2) 0ms
+ ✓ tests/integration/classification/acceptance.test.ts > input guards > rejects bad input without calling the provider (3) 0ms
+ ✓ tests/integration/classification/acceptance.test.ts > input guards > does not send list or owner identifiers to the model 1ms
+ ✓ tests/integration/classification/re-review-findings.test.ts > Re-review 1: a shared word alone, or a contradicting clause, is not goal support > rejects 'Cancel my marathon registration' for 'Run a half marathon' (reported case) 22ms
+ ✓ tests/integration/classification/re-review-findings.test.ts > Re-review 1: a shared word alone, or a contradicting clause, is not goal support > rejects a contradicting clause even when the overlap is full: 'Cancel my half marathon registration' 2ms
+ ✓ tests/integration/classification/re-review-findings.test.ts > Re-review 1: a shared word alone, or a contradicting clause, is not goal support > rejects contradiction: Stop training for the half marathon 1ms
+ ✓ tests/integration/classification/re-review-findings.test.ts > Re-review 1: a shared word alone, or a contradicting clause, is not goal support > rejects contradiction: No longer doing the half marathon 1ms
+ ✓ tests/integration/classification/re-review-findings.test.ts > Re-review 1: a shared word alone, or a contradicting clause, is not goal support > rejects contradiction: Withdraw from the half marathon 0ms
+ ✓ tests/integration/classification/re-review-findings.test.ts > Re-review 1: a shared word alone, or a contradicting clause, is not goal support > rejects contradiction: Give up the half marathon plan 1ms
+ ✓ tests/integration/classification/re-review-findings.test.ts > Re-review 1: a shared word alone, or a contradicting clause, is not goal support > rejects contradiction: I won't run the half marathon 1ms
+ ✓ tests/integration/classification/re-review-findings.test.ts > Re-review 1: a shared word alone, or a contradicting clause, is not goal support > rejects a single shared word: 'Buy marathon shoes' 1ms
+ ✓ tests/integration/classification/re-review-findings.test.ts > Re-review 1: a shared word alone, or a contradicting clause, is not goal support > still accepts real support: Register for the half marathon 1ms
+ ✓ tests/integration/classification/re-review-findings.test.ts > Re-review 1: a shared word alone, or a contradicting clause, is not goal support > still accepts real support: Don't forget to register for the half marathon 1ms
+ ✓ tests/integration/classification/re-review-findings.test.ts > Re-review 1: a shared word alone, or a contradicting clause, is not goal support > still accepts real support: Register for the half marathon, cancel the gym membership 1ms
+ ✓ tests/integration/classification/re-review-findings.test.ts > Re-review 1: a shared word alone, or a contradicting clause, is not goal support > goalSupport reports why 1ms
+ ✓ tests/integration/classification/re-review-findings.test.ts > Re-review 2: another actor's date is a separate event, not the task deadline > 'The vendor must pay by Friday' is not the deadline for sending a build (reported case) 5ms
+ ✓ tests/integration/classification/re-review-findings.test.ts > Re-review 2: another actor's date is a separate event, not the task deadline > same sentence in the title: 'Send the build. The vendor must pay by Friday' 2ms
+ ✓ tests/integration/classification/re-review-findings.test.ts > Re-review 2: another actor's date is a separate event, not the task deadline > other actor => no deadline, ask: John will review it by Friday 1ms
+ ✓ tests/integration/classification/re-review-findings.test.ts > Re-review 2: another actor's date is a separate event, not the task deadline > other actor => no deadline, ask: Our client needs to sign by Friday 1ms
+ ✓ tests/integration/classification/re-review-findings.test.ts > Re-review 2: another actor's date is a separate event, not the task deadline > other actor => no deadline, ask: The vendor pays by Friday 1ms
+ ✓ tests/integration/classification/re-review-findings.test.ts > Re-review 2: another actor's date is a separate event, not the task deadline > other actor => no deadline, ask: The landlord is expected to reply by Friday 1ms
+ ✓ tests/integration/classification/re-review-findings.test.ts > Re-review 2: another actor's date is a separate event, not the task deadline > the user's own deadline is still accepted: Send the build by Friday 1ms
+ ✓ tests/integration/classification/re-review-findings.test.ts > Re-review 2: another actor's date is a separate event, not the task deadline > the user's own deadline is still accepted: I must send the build by Friday 1ms
+ ✓ tests/integration/classification/re-review-findings.test.ts > Re-review 2: another actor's date is a separate event, not the task deadline > the user's own deadline is still accepted: We need to ship the build by Friday 1ms
+ ✓ tests/integration/classification/re-review-findings.test.ts > Re-review 2: another actor's date is a separate event, not the task deadline > the user's own deadline is still accepted: You must send the build by Friday 1ms
+ ✓ tests/integration/classification/re-review-findings.test.ts > Re-review 2: another actor's date is a separate event, not the task deadline > the user's own deadline is still accepted: The build must be sent by Friday 1ms
+ ✓ tests/integration/classification/re-review-findings.test.ts > Re-review 2: another actor's date is a separate event, not the task deadline > the user's own deadline is still accepted: Please send the build by Friday 3ms
+ ✓ tests/integration/classification/re-review-findings.test.ts > Re-review 2: another actor's date is a separate event, not the task deadline > with a clear task deadline, the vendor's date is context only (no question) 2ms
+ ✓ tests/integration/classification/re-review-findings.test.ts > Re-review 3: a flag needs a quote that actually shows it > 'Pick a wallpaper' is not evidence of a critical obligation (reported case) 2ms
+ ✓ tests/integration/classification/re-review-findings.test.ts > Re-review 3: a flag needs a quote that actually shows it > a quote that shows an obligation is still accepted 2ms
+ ✓ tests/integration/classification/re-review-findings.test.ts > Re-review 3: a flag needs a quote that actually shows it > only the supporting quotes are kept 1ms
+ ✓ tests/integration/classification/re-review-findings.test.ts > Re-review 3: a flag needs a quote that actually shows it > explicit_low_impact: an unrelated quote leaves the flag unknown 1ms
+ ✓ tests/integration/classification/re-review-findings.test.ts > Re-review 3: a flag needs a quote that actually shows it > time_sensitive_consequence: an unrelated quote leaves the flag unknown 1ms
+ ✓ tests/integration/classification/re-review-findings.test.ts > Re-review 3: a flag needs a quote that actually shows it > explicit_low_impact: a supporting quote is accepted 1ms
+ ✓ tests/integration/classification/re-review-findings.test.ts > Re-review 3: a flag needs a quote that actually shows it > time_sensitive_consequence: a supporting quote is accepted 1ms
+ ✓ tests/integration/classification/re-review-findings.test.ts > Re-review 3: a flag needs a quote that actually shows it > 'no' also needs supporting words; otherwise it stays unknown (never a silent Q4) 1ms
+ ✓ tests/integration/classification/re-review-findings.test.ts > Re-review 3: a flag needs a quote that actually shows it > flagSupported word lists 0ms
+ ✓ tests/integration/classification/follow-up-findings.test.ts > Follow-up 1: a negated action is not a deadline > 'Do not send the build by Friday' leaves the deadline unset and asks (reported case) 22ms
+ ✓ tests/integration/classification/follow-up-findings.test.ts > Follow-up 1: a negated action is not a deadline > negated: Don't send the build by Friday 1ms
+ ✓ tests/integration/classification/follow-up-findings.test.ts > Follow-up 1: a negated action is not a deadline > negated: Don’t send the build by Friday 1ms
+ ✓ tests/integration/classification/follow-up-findings.test.ts > Follow-up 1: a negated action is not a deadline > negated: Never send the build by Friday 1ms
+ ✓ tests/integration/classification/follow-up-findings.test.ts > Follow-up 1: a negated action is not a deadline > negated: You must not send the build by Friday 1ms
+ ✓ tests/integration/classification/follow-up-findings.test.ts > Follow-up 1: a negated action is not a deadline > negated: No need to send the build by Friday 1ms
+ ✓ tests/integration/classification/follow-up-findings.test.ts > Follow-up 1: a negated action is not a deadline > still a deadline: Send the build by Friday 2ms
+ ✓ tests/integration/classification/follow-up-findings.test.ts > Follow-up 1: a negated action is not a deadline > still a deadline: Don't forget to send the build by Friday 1ms
+ ✓ tests/integration/classification/follow-up-findings.test.ts > Follow-up 1: a negated action is not a deadline > still a deadline: Do not miss sending the build by Friday 1ms
+ ✓ tests/integration/classification/follow-up-findings.test.ts > Follow-up 1: a negated action is not a deadline > still a deadline: Send the build no later than Friday 1ms
+ ✓ tests/integration/classification/follow-up-findings.test.ts > Follow-up 1: a negated action is not a deadline > still a deadline: Send the build not later than Friday 1ms
+ ✓ tests/integration/classification/follow-up-findings.test.ts > Follow-up 1: a negated action is not a deadline > still a deadline: Do not panic, send the build by Friday 1ms
+ ✓ tests/integration/classification/follow-up-findings.test.ts > Follow-up 1: a negated action is not a deadline > deadlineRelation reports the negation 0ms
+ ✓ tests/integration/classification/follow-up-findings.test.ts > Follow-up 2: evidence that says the task is optional cannot support critical_obligation = true > 'Picking wallpaper is not required' => critical_obligation is not true (reported case) 2ms
+ ✓ tests/integration/classification/follow-up-findings.test.ts > Follow-up 2: evidence that says the task is optional cannot support critical_obligation = true > the model quoting only 'required' is rejected too (the clause is checked, not just the quote) 1ms
+ ✓ tests/integration/classification/follow-up-findings.test.ts > Follow-up 2: evidence that says the task is optional cannot support critical_obligation = true > not an obligation: Picking wallpaper isn't mandatory 0ms
+ ✓ tests/integration/classification/follow-up-findings.test.ts > Follow-up 2: evidence that says the task is optional cannot support critical_obligation = true > not an obligation: Picking wallpaper is optional 0ms
+ ✓ tests/integration/classification/follow-up-findings.test.ts > Follow-up 2: evidence that says the task is optional cannot support critical_obligation = true > not an obligation: Picking wallpaper is not necessary 0ms
+ ✓ tests/integration/classification/follow-up-findings.test.ts > Follow-up 2: evidence that says the task is optional cannot support critical_obligation = true > not an obligation: Picking wallpaper is nice to have 0ms
+ ✓ tests/integration/classification/follow-up-findings.test.ts > Follow-up 2: evidence that says the task is optional cannot support critical_obligation = true > the same evidence DOES support the opposite claims 1ms
+ ✓ tests/integration/classification/follow-up-findings.test.ts > Follow-up 2: evidence that says the task is optional cannot support critical_obligation = true > negation applies to the other flags as well 1ms
+ ✓ tests/integration/classification/follow-up-findings.test.ts > Follow-up 2: evidence that says the task is optional cannot support critical_obligation = true > real obligations still count: Pay the electricity bill 0ms
+ ✓ tests/integration/classification/follow-up-findings.test.ts > Follow-up 2: evidence that says the task is optional cannot support critical_obligation = true > real obligations still count: Don't forget to pay the electricity bill 0ms
+ ✓ tests/integration/classification/follow-up-findings.test.ts > Follow-up 2: evidence that says the task is optional cannot support critical_obligation = true > real obligations still count: The landlord requires it before move-in 0ms
+ ✓ tests/integration/classification/follow-up-findings.test.ts > Follow-up 2: evidence that says the task is optional cannot support critical_obligation = true > flagSupported ignores negated signal words and conflicting wording 0ms
+ ✓ tests/integration/classification/review-findings.test.ts > Finding 2: unrelated goal evidence is rejected > rejects 'Ask QA first' as evidence for 'Run a half marathon' (reported case) 24ms
+ ✓ tests/integration/classification/review-findings.test.ts > Finding 2: unrelated goal evidence is rejected > a shared generic verb alone is not support ('Run the regression tests' vs 'Run a half marathon') 1ms
+ ✓ tests/integration/classification/review-findings.test.ts > Finding 2: unrelated goal evidence is rejected > still accepts a quote that is about the goal 1ms
+ ✓ tests/integration/classification/review-findings.test.ts > Finding 2: unrelated goal evidence is rejected > accepts the original supported match unchanged 2ms
+ ✓ tests/integration/classification/review-findings.test.ts > Finding 2: unrelated goal evidence is rejected > goalSupport: plurals and verb forms align; unrelated words do not 0ms
+ ✓ tests/integration/classification/review-findings.test.ts > Finding 3: a date tied to a different event is not the task deadline > 'The office closes Friday, but send the build next week' (reported case) 2ms
+ ✓ tests/integration/classification/review-findings.test.ts > Finding 3: a date tied to a different event is not the task deadline > only the model saying 'Friday' (without 'next week') still does not make Friday the deadline 1ms
+ ✓ tests/integration/classification/review-findings.test.ts > Finding 3: a date tied to a different event is not the task deadline > another subject wins even with a cue: 'The office closes by Friday' 1ms
+ ✓ tests/integration/classification/review-findings.test.ts > Finding 3: a date tied to a different event is not the task deadline > a date that belongs to an event noun needs a cue to be the deadline 2ms
+ ✓ tests/integration/classification/review-findings.test.ts > Finding 3: a date tied to a different event is not the task deadline > no deadline cue => ask instead of assuming 1ms
+ ✓ tests/integration/classification/review-findings.test.ts > Finding 3: a date tied to a different event is not the task deadline > clear cue => deadline: Submit the report by Friday [Friday] 1ms
+ ✓ tests/integration/classification/review-findings.test.ts > Finding 3: a date tied to a different event is not the task deadline > clear cue => deadline: Submit the report by Friday [by Friday] 1ms
+ ✓ tests/integration/classification/review-findings.test.ts > Finding 3: a date tied to a different event is not the task deadline > clear cue => deadline: Report due Friday [Friday] 1ms
+ ✓ tests/integration/classification/review-findings.test.ts > Finding 3: a date tied to a different event is not the task deadline > clear cue => deadline: Friday deadline for the report [Friday] 1ms
+ ✓ tests/integration/classification/review-findings.test.ts > Finding 3: a date tied to a different event is not the task deadline > clear cue => deadline: Renew the passport no later than 2026-12-20 [2026-12-20] 1ms
+ ✓ tests/integration/classification/review-findings.test.ts > Finding 3: a date tied to a different event is not the task deadline > two different clear deadlines => ask which one applies 1ms
+ ✓ tests/integration/classification/review-findings.test.ts > Finding 3: a date tied to a different event is not the task deadline > a non-deadline mention is kept as context, never as the deadline 1ms
+ ✓ tests/integration/classification/review-findings.test.ts > Finding 3: a date tied to a different event is not the task deadline > clauseAround splits on commas and contrast words 0ms
+ ✓ tests/integration/classification/review-findings.test.ts > Finding 3: a date tied to a different event is not the task deadline > deadlineRelation classifies the reported sentence 0ms
+ ✓ tests/integration/classification/contract.test.ts > Finding 1: evidence matches the DC-002 Evidence contract > a normal result validates against the shared schema 25ms
+ ✓ tests/integration/classification/contract.test.ts > Finding 1: evidence matches the DC-002 Evidence contract > carries the verified values in contract form 3ms
+ ✓ tests/integration/classification/contract.test.ts > Finding 1: evidence matches the DC-002 Evidence contract > has no quadrant, importance or urgency: those belong to DC-010 2ms
+ ✓ tests/integration/classification/contract.test.ts > Finding 1: evidence matches the DC-002 Evidence contract > an explicit time becomes that instant in UTC 1ms
+ ✓ tests/integration/classification/contract.test.ts > Finding 1: evidence matches the DC-002 Evidence contract > clarification results validate and list the questions as ambiguities 1ms
+ ✓ tests/integration/classification/contract.test.ts > Finding 1: evidence matches the DC-002 Evidence contract > an unsupported 'yes' becomes null, never true without evidence 1ms
+ ✓ tests/integration/classification/contract.test.ts > Finding 1: evidence matches the DC-002 Evidence contract > skipped context validates with no goal matches 1ms
+ ✓ tests/integration/classification/contract.test.ts > Finding 1: evidence matches the DC-002 Evidence contract > never returns more than the contract's 5 goal matches 2ms
+ ✓ tests/integration/classification/contract.test.ts > Finding 1: evidence matches the DC-002 Evidence contract > an out-of-range duration is not passed on; it becomes an ambiguity 1ms
+ ✓ tests/integration/classification/contract.test.ts > DC-002 Task.consequence is citable evidence > a quote from the consequence field supports time_sensitive_consequence 1ms
+ ✓ tests/integration/classification/provider-and-schema.test.ts > OpenAI provider wrapper > sends strict json_schema, no tools, store:false, no SDK retries 3ms
+ ✓ tests/integration/classification/provider-and-schema.test.ts > OpenAI provider wrapper > maps completed output 0ms
+ ✓ tests/integration/classification/provider-and-schema.test.ts > OpenAI provider wrapper > maps a refusal content item 0ms
+ ✓ tests/integration/classification/provider-and-schema.test.ts > OpenAI provider wrapper > maps incomplete 0ms
+ ✓ tests/integration/classification/provider-and-schema.test.ts > OpenAI provider wrapper > maps SDK timeout 0ms
+ ✓ tests/integration/classification/provider-and-schema.test.ts > OpenAI provider wrapper > maps our own abort timer to timeout 27ms
+ ✓ tests/integration/classification/provider-and-schema.test.ts > OpenAI provider wrapper > maps HTTP 429 (retryable=true) 1ms
+ ✓ tests/integration/classification/provider-and-schema.test.ts > OpenAI provider wrapper > maps HTTP 503 (retryable=true) 0ms
+ ✓ tests/integration/classification/provider-and-schema.test.ts > OpenAI provider wrapper > maps HTTP 400 (retryable=false) 0ms
+ ✓ tests/integration/classification/provider-and-schema.test.ts > OpenAI provider wrapper > maps HTTP 401 (retryable=false) 0ms
+ ✓ tests/integration/classification/provider-and-schema.test.ts > model output schema > is strict-mode compatible: every object closes additionalProperties and requires all keys 1ms
+ ✓ tests/integration/classification/provider-and-schema.test.ts > model output schema > rejects extra and missing fields 1ms
+ ✓ tests/integration/classification/provider-and-schema.test.ts > locateQuote > finds exact quotes with offsets 0ms
+ ✓ tests/integration/classification/provider-and-schema.test.ts > locateQuote > tolerates whitespace and typographic punctuation, returning the original text 0ms
+ ✓ tests/integration/classification/provider-and-schema.test.ts > locateQuote > is case-sensitive and rejects too-short quotes 0ms
+ ✓ tests/integration/classification/dates.test.ts > resolveDatePhrase: resolved > by Friday -> 2026-12-04 null 16ms
+ ✓ tests/integration/classification/dates.test.ts > resolveDatePhrase: resolved > Fri -> 2026-12-04 null 1ms
+ ✓ tests/integration/classification/dates.test.ts > resolveDatePhrase: resolved > this Wednesday -> 2026-12-02 null 0ms
+ ✓ tests/integration/classification/dates.test.ts > resolveDatePhrase: resolved > coming Wednesday -> 2026-12-09 null 0ms
+ ✓ tests/integration/classification/dates.test.ts > resolveDatePhrase: resolved > Monday -> 2026-12-07 null 0ms
+ ✓ tests/integration/classification/dates.test.ts > resolveDatePhrase: resolved > today -> 2026-12-02 null 0ms
+ ✓ tests/integration/classification/dates.test.ts > resolveDatePhrase: resolved > EOD -> 2026-12-02 null 0ms
+ ✓ tests/integration/classification/dates.test.ts > resolveDatePhrase: resolved > tomorrow -> 2026-12-03 null 0ms
+ ✓ tests/integration/classification/dates.test.ts > resolveDatePhrase: resolved > tomorrow at 5pm -> 2026-12-03 17:00 0ms
+ ✓ tests/integration/classification/dates.test.ts > resolveDatePhrase: resolved > tomorrow 09:30 -> 2026-12-03 09:30 0ms
+ ✓ tests/integration/classification/dates.test.ts > resolveDatePhrase: resolved > by 5pm -> 2026-12-02 17:00 0ms
+ ✓ tests/integration/classification/dates.test.ts > resolveDatePhrase: resolved > at noon tomorrow -> 2026-12-03 12:00 0ms
+ ✓ tests/integration/classification/dates.test.ts > resolveDatePhrase: resolved > day after tomorrow -> 2026-12-04 null 0ms
+ ✓ tests/integration/classification/dates.test.ts > resolveDatePhrase: resolved > in 3 days -> 2026-12-05 null 0ms
+ ✓ tests/integration/classification/dates.test.ts > resolveDatePhrase: resolved > in three days -> 2026-12-05 null 0ms
+ ✓ tests/integration/classification/dates.test.ts > resolveDatePhrase: resolved > in 2 weeks -> 2026-12-16 null 0ms
+ ✓ tests/integration/classification/dates.test.ts > resolveDatePhrase: resolved > in a month -> 2027-01-02 null 0ms
+ ✓ tests/integration/classification/dates.test.ts > resolveDatePhrase: resolved > end of month -> 2026-12-31 null 0ms
+ ✓ tests/integration/classification/dates.test.ts > resolveDatePhrase: resolved > end of next month -> 2027-01-31 null 0ms
+ ✓ tests/integration/classification/dates.test.ts > resolveDatePhrase: resolved > 2026-12-20 -> 2026-12-20 null 0ms
+ ✓ tests/integration/classification/dates.test.ts > resolveDatePhrase: resolved > December 15 -> 2026-12-15 null 1ms
+ ✓ tests/integration/classification/dates.test.ts > resolveDatePhrase: resolved > Dec 15th -> 2026-12-15 null 0ms
+ ✓ tests/integration/classification/dates.test.ts > resolveDatePhrase: resolved > 15th of December 2027 -> 2027-12-15 null 0ms
+ ✓ tests/integration/classification/dates.test.ts > resolveDatePhrase: resolved > on 5 Jan -> 2027-01-05 null 0ms
+ ✓ tests/integration/classification/dates.test.ts > resolveDatePhrase: resolved > 15/01 -> 2027-01-15 null 0ms
+ ✓ tests/integration/classification/dates.test.ts > resolveDatePhrase: resolved > 01/15/2027 -> 2027-01-15 null 0ms
+ ✓ tests/integration/classification/dates.test.ts > resolveDatePhrase: resolved > 12/12 -> 2026-12-12 null 0ms
+ ✓ tests/integration/classification/dates.test.ts > resolveDatePhrase: resolved > the 15th -> 2026-12-15 null 0ms
+ ✓ tests/integration/classification/dates.test.ts > resolveDatePhrase: resolved > uses dateOrder for 03/04 0ms
+ ✓ tests/integration/classification/dates.test.ts > resolveDatePhrase: questions (never guesses) > 03/04 -> question 0ms
+ ✓ tests/integration/classification/dates.test.ts > resolveDatePhrase: questions (never guesses) > next Friday -> question 0ms
+ ✓ tests/integration/classification/dates.test.ts > resolveDatePhrase: questions (never guesses) > Wednesday -> question 0ms
+ ✓ tests/integration/classification/dates.test.ts > resolveDatePhrase: questions (never guesses) > by 9am -> question 0ms
+ ✓ tests/integration/classification/dates.test.ts > resolveDatePhrase: questions (never guesses) > Nov 30 -> question 0ms
+ ✓ tests/integration/classification/dates.test.ts > resolveDatePhrase: questions (never guesses) > next week -> question 0ms
+ ✓ tests/integration/classification/dates.test.ts > resolveDatePhrase: questions (never guesses) > end of week -> question 0ms
+ ✓ tests/integration/classification/dates.test.ts > resolveDatePhrase: questions (never guesses) > soon -> question 0ms
+ ✓ tests/integration/classification/dates.test.ts > resolveDatePhrase: questions (never guesses) > 31 Feb -> question 0ms
+ ✓ tests/integration/classification/dates.test.ts > resolveDatePhrase: questions (never guesses) > the 1st -> question 0ms
+ ✓ tests/integration/classification/dates.test.ts > resolveDatePhrase: questions (never guesses) > tomorrow at 25:00 -> question 0ms
+ ✓ tests/integration/classification/dates.test.ts > resolveDatePhrase: questions (never guesses) > 2026/12 -> question 0ms
+ ✓ tests/integration/classification/dates.test.ts > resolveDatePhrase: timezone > 'tomorrow' depends on the user's timezone 1ms
+ ✓ tests/integration/classification/durations-and-contract-inputs.test.ts > resolveDuration (duration_candidate_minutes, DC-002 range 15..480) > about 2 hours -> 120 2ms
+ ✓ tests/integration/classification/durations-and-contract-inputs.test.ts > resolveDuration (duration_candidate_minutes, DC-002 range 15..480) > 2h -> 120 0ms
+ ✓ tests/integration/classification/durations-and-contract-inputs.test.ts > resolveDuration (duration_candidate_minutes, DC-002 range 15..480) > 30 min -> 30 0ms
+ ✓ tests/integration/classification/durations-and-contract-inputs.test.ts > resolveDuration (duration_candidate_minutes, DC-002 range 15..480) > 45 minutes -> 45 0ms
+ ✓ tests/integration/classification/durations-and-contract-inputs.test.ts > resolveDuration (duration_candidate_minutes, DC-002 range 15..480) > 1.5 hours -> 90 0ms
+ ✓ tests/integration/classification/durations-and-contract-inputs.test.ts > resolveDuration (duration_candidate_minutes, DC-002 range 15..480) > 1 hour 30 minutes -> 90 0ms
+ ✓ tests/integration/classification/durations-and-contract-inputs.test.ts > resolveDuration (duration_candidate_minutes, DC-002 range 15..480) > 1h 30m -> 90 0ms
+ ✓ tests/integration/classification/durations-and-contract-inputs.test.ts > resolveDuration (duration_candidate_minutes, DC-002 range 15..480) > half an hour -> 30 0ms
+ ✓ tests/integration/classification/durations-and-contract-inputs.test.ts > resolveDuration (duration_candidate_minutes, DC-002 range 15..480) > an hour and a half -> 90 0ms
+ ✓ tests/integration/classification/durations-and-contract-inputs.test.ts > resolveDuration (duration_candidate_minutes, DC-002 range 15..480) > an hour -> 60 0ms
+ ✓ tests/integration/classification/durations-and-contract-inputs.test.ts > resolveDuration (duration_candidate_minutes, DC-002 range 15..480) > 8 hours -> 480 0ms
+ ✓ tests/integration/classification/durations-and-contract-inputs.test.ts > resolveDuration (duration_candidate_minutes, DC-002 range 15..480) > 5 minutes -> question 0ms
+ ✓ tests/integration/classification/durations-and-contract-inputs.test.ts > resolveDuration (duration_candidate_minutes, DC-002 range 15..480) > 10 hours -> question 0ms
+ ✓ tests/integration/classification/durations-and-contract-inputs.test.ts > resolveDuration (duration_candidate_minutes, DC-002 range 15..480) > 2-3 hours -> question 0ms
+ ✓ tests/integration/classification/durations-and-contract-inputs.test.ts > resolveDuration (duration_candidate_minutes, DC-002 range 15..480) > a while -> question 0ms
+ ✓ tests/integration/classification/durations-and-contract-inputs.test.ts > resolveDuration (duration_candidate_minutes, DC-002 range 15..480) > a couple of hours -> question 0ms
+ ✓ tests/integration/classification/durations-and-contract-inputs.test.ts > localToUtc (deadline_candidate is a UTC instant) > date only = end of that local day 16ms
+ ✓ tests/integration/classification/durations-and-contract-inputs.test.ts > localToUtc (deadline_candidate is a UTC instant) > explicit time 0ms
+ ✓ tests/integration/classification/durations-and-contract-inputs.test.ts > localToUtc (deadline_candidate is a UTC instant) > respects daylight saving time 1ms
+ ✓ tests/integration/classification/durations-and-contract-inputs.test.ts > localToUtc (deadline_candidate is a UTC instant) > matches the contract's UTCInstant pattern 0ms
+ ✓ tests/integration/classification/durations-and-contract-inputs.test.ts > DC-002 inputs -> adapter snapshots > keeps only active goals and owner-scopes them 1ms
+ ✓ tests/integration/classification/durations-and-contract-inputs.test.ts > DC-002 inputs -> adapter snapshots > represents skipped context explicitly 0ms
+ ✓ tests/integration/classification/durations-and-contract-inputs.test.ts > DC-002 inputs -> adapter snapshots > maps a DC-002 Task, including the consequence field 0ms
+
+ Test Files  8 passed (8)
+      Tests  208 passed (208)
+   Start at  23:48:47
+   Duration  2.38s (import 69%, tests 24%, transform 5%, worker 2%)
+
+    Isolate  8 workers spawned · ~116ms startup each (spawn + environment, per file)
+             at least ~811ms faster with isolate: false — reuses workers across files instead of one per file
+
+

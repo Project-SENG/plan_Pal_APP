@@ -1,0 +1,46 @@
+﻿# DC-009 evidence: Full test suite
+# command:   npm test
+# started:   2026-12-06T20:48:38Z
+# exit code: 0
+
+
+> plan-pal@0.0.0 pretest
+> npm run build --workspace @plan-pal/api
+
+
+> @plan-pal/api@0.0.0 build
+> tsc --project tsconfig.json
+
+
+> plan-pal@0.0.0 test
+> vitest run
+
+
+ RUN  v5.1.0 C:/Users/HUAWEI/OneDrive/Документы/GitHub/plan_Pal_APP
+
+ ✓ tests/integration/classification/acceptance.test.ts (40 tests) 137ms
+ ✓ tests/integration/classification/re-review-findings.test.ts (34 tests) 49ms
+ ✓ tests/integration/classification/review-findings.test.ts (19 tests) 41ms
+ ✓ tests/integration/classification/follow-up-findings.test.ts (25 tests) 43ms
+ ✓ tests/integration/classification/contract.test.ts (10 tests) 40ms
+ ✓ tests/integration/classification/provider-and-schema.test.ts (15 tests) 35ms
+ ✓ tests/foundation/web-shell.test.ts (12 tests) 11ms
+ ✓ tests/integration/classification/durations-and-contract-inputs.test.ts (23 tests) 28ms
+ ✓ tests/foundation/startup.test.ts (2 tests) 777ms
+   ✓ starts the built API and serves liveness while an unavailable database keeps readiness false 462ms
+   ✓ the built process fails on missing environment configuration without printing secrets 314ms
+ ✓ tests/integration/classification/dates.test.ts (42 tests) 30ms
+ ✓ tests/foundation/api.test.ts (5 tests) 91ms
+ ✓ tests/foundation/database-safety.test.ts (4 tests) 216ms
+ ✓ tests/foundation/config.test.ts (11 tests) 9ms
+ ↓ tests/evaluation/classification/live.test.ts (3 tests | 3 skipped)
+
+ Test Files  13 passed | 1 skipped (14)
+      Tests  242 passed | 3 skipped (245)
+   Start at  23:48:41
+   Duration  5.20s (tests 43%, import 43%, transform 12%, worker 2%)
+
+    Isolate  14 workers spawned · ~114ms startup each (spawn + environment, per file)
+             at least ~1.48s faster with isolate: false — reuses workers across files instead of one per file
+
+

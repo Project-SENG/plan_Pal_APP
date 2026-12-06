@@ -1,0 +1,18 @@
+﻿# DC-009 evidence: Live provider evaluation
+# command:   npx vitest run tests/evaluation/classification --reporter=verbose
+# started:   2026-12-06T20:48:52Z
+# exit code: 0
+
+
+ RUN  v5.1.0 C:/Users/HUAWEI/OneDrive/Документы/GitHub/plan_Pal_APP
+
+ ↓ tests/evaluation/classification/live.test.ts > live demo (real provider) > classifies c0000000-0000-4000-8000-000000000001
+ ↓ tests/evaluation/classification/live.test.ts > live demo (real provider) > classifies c0000000-0000-4000-8000-000000000002
+ ↓ tests/evaluation/classification/live.test.ts > live demo (real provider) > classifies c0000000-0000-4000-8000-000000000003
+
+ Test Files  1 skipped (1)
+      Tests  3 skipped (3)
+   Start at  23:48:53
+   Duration  417ms (import 80%, transform 18%, worker 2%)
+
+
