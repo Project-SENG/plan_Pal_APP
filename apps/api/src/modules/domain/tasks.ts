@@ -1,6 +1,8 @@
 import type { FastifyInstance } from 'fastify';
 import type { DatabaseDependency } from '../../database.js';
-import { checkVersion, invalid, lockProfile, missing, route, type Client } from './http.js';
+import { checkVersion, invalid, lockProfile, missing, route, stale, type Client } from './http.js';
+import { saveClassification } from './classifications.js';
+import type { Classification } from '../classification/policy-service.js';
 
 type Fields = Record<string, unknown>;
 const taskFields = ['title','notes','duration_minutes','due_at','goal_id','consequence','list_id','status'];
@@ -56,6 +58,120 @@ export async function patchTask(client: Client, owner: string, id: string, data:
   return task(client,owner,id);
 }
 
+export type PriorityPatch = {
+  expected_version: number;
+  quadrant?: 'Q1' | 'Q2' | 'Q3' | 'Q4';
+  important?: boolean;
+  urgent?: boolean;
+  important_lock?: boolean;
+  urgent_lock?: boolean;
+};
+
+export function priorityDimensions(patch: PriorityPatch): { important: boolean; urgent: boolean } {
+  if (patch.quadrant === 'Q1') return { important: true, urgent: true };
+  if (patch.quadrant === 'Q2') return { important: true, urgent: false };
+  if (patch.quadrant === 'Q3') return { important: false, urgent: true };
+  if (patch.quadrant === 'Q4') return { important: false, urgent: false };
+  if (typeof patch.important !== 'boolean' || typeof patch.urgent !== 'boolean') {
+    throw invalid();
+  }
+  return { important: patch.important, urgent: patch.urgent };
+}
+
+async function readClassification(client: Client, owner: string, id: string) {
+  const { rows } = await client.query<{
+    important: boolean | null;
+    urgent: boolean | null;
+    quadrant: 'Q1' | 'Q2' | 'Q3' | 'Q4' | null;
+    state: Classification['state'];
+    source: Classification['source'];
+    explanation: string;
+    reason_codes: string[];
+    evidence_refs: string[];
+    evidence: Classification['evidence'];
+    policy_version: string | null;
+    model_id: string | null;
+    classified_at: string | null;
+    important_lock: boolean;
+    urgent_lock: boolean;
+  }>(`
+    SELECT important, urgent, quadrant, state, source, explanation, reason_codes, evidence_refs, evidence,
+      policy_version, model_id, classified_at, important_lock, urgent_lock
+    FROM classifications WHERE owner_id=$1 AND task_id=$2 FOR UPDATE`,
+  [owner, id]);
+  return rows[0] ?? null;
+}
+
+export async function patchPriority(client: Client, owner: string, id: string, data: PriorityPatch) {
+  const profile = await lockProfile(client, owner);
+  const beforeTask = await row(client, 'tasks', owner, id);
+  checkVersion(beforeTask.version, data.expected_version);
+
+  await client.query(
+    'UPDATE tasks SET version=version+1,updated_at=now() WHERE owner_id=$1 AND id=$2',
+    [owner, id],
+  );
+  const previous = await readClassification(client, owner, id);
+  const hasDimensionPatch = Object.hasOwn(data, 'quadrant') ||
+    Object.hasOwn(data, 'important') || Object.hasOwn(data, 'urgent');
+
+  let important: boolean | null = previous?.important ?? null;
+  let urgent: boolean | null = previous?.urgent ?? null;
+  if (hasDimensionPatch) {
+    if (Object.hasOwn(data, 'quadrant')) {
+      const dimensions = priorityDimensions(data);
+      important = dimensions.important;
+      urgent = dimensions.urgent;
+    } else {
+      if (Object.hasOwn(data, 'important')) important = data.important ?? null;
+      if (Object.hasOwn(data, 'urgent')) urgent = data.urgent ?? null;
+    }
+  }
+
+  const importantLock = Object.hasOwn(data, 'important_lock')
+    ? Boolean(data.important_lock)
+    : hasDimensionPatch ? true : previous?.important_lock ?? false;
+  const urgentLock = Object.hasOwn(data, 'urgent_lock')
+    ? Boolean(data.urgent_lock)
+    : hasDimensionPatch ? true : previous?.urgent_lock ?? false;
+
+  const quadrant = important === null || urgent === null ? null
+    : important && urgent ? 'Q1'
+      : important && !urgent ? 'Q2'
+        : !important && urgent ? 'Q3' : 'Q4';
+  const classified = quadrant !== null;
+  const unclassified = !classified;
+  const preservePrevious = unclassified && previous?.state !== 'manual_required' && previous !== null;
+  const classification: Classification = {
+    task_id: id,
+    important,
+    urgent,
+    quadrant,
+    state: classified ? 'classified' : preservePrevious ? previous.state : 'manual_required',
+    source: classified ? 'manual' : preservePrevious ? previous.source : null,
+    explanation: preservePrevious ? previous.explanation : '',
+    reason_codes: preservePrevious ? previous.reason_codes : [],
+    evidence_refs: preservePrevious ? previous.evidence_refs : [],
+    evidence: preservePrevious ? previous.evidence : null,
+    policy_version: preservePrevious ? previous.policy_version : null,
+    context_version: Number(profile.context_version),
+    model_id: preservePrevious ? previous.model_id : null,
+    classified_at: classified ? new Date().toISOString().replace('.000Z', 'Z') : preservePrevious ? previous.classified_at : null,
+    important_lock: importantLock,
+    urgent_lock: urgentLock,
+    stale: false,
+  };
+
+  const saved = await saveClassification(client, owner, classification, Number(beforeTask.version) + 1, null, true);
+  if (saved === 'stale') throw stale();
+
+  const { rows } = await client.query<{ classification: unknown }>(`
+    SELECT to_jsonb(c)-'owner_id' AS classification
+    FROM classifications c WHERE owner_id=$1 AND task_id=$2`, [owner, id]);
+  if (!rows[0]) throw missing();
+  return rows[0].classification;
+}
+
 function cursor(value: unknown): [string | null, string | null] {
   if (!value) return [null,null];
   try {
@@ -103,6 +219,8 @@ export function registerTasks(app: FastifyInstance, db: DatabaseDependency) {
   });
   route(app,db,'PATCH','/tasks/:id','patchTask',200,(client,owner,req) =>
     patchTask(client,owner,(req.params as { id:string }).id,req.body as Fields));
+  route(app,db,'PATCH','/tasks/:id/priority','patchPriority',200,(client,owner,req) =>
+    patchPriority(client,owner,(req.params as { id:string }).id,req.body as PriorityPatch));
   route(app,db,'DELETE','/tasks/:id','deleteTask',204,async (client,owner,req) => {
     const { id } = req.params as { id:string };
     await lockProfile(client,owner);

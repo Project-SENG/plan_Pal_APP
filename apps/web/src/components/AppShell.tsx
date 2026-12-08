@@ -1,6 +1,7 @@
 import { useIdentity } from '../features/identity/IdentityContext';
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { Link, Outlet, useLocation } from 'react-router-dom';
+import { useQueryClient } from '@tanstack/react-query';
 import { APP_ROUTES, SAMPLE_LISTS, activeNavTarget, mobileTabs, navByGroup, pageTitle } from '../shell/routes';
 import { ShellContext, type ShellApi } from '../shell/ShellContext';
 import { BrandMark, Icon } from './Icons';
@@ -40,41 +41,59 @@ function SideNav({ onNavigate }: { onNavigate?: () => void }) {
   );
 }
 
-function AddTaskForm({ onDone }: { onDone: (title: string | null) => void }) {
+function AddTaskForm({ onCreate, onCreated, onCancel }: {
+  onCreate: (title: string, due: string | null) => Promise<void>;
+  onCreated: () => void;
+  onCancel: () => void;
+}) {
   const [error, setError] = useState('');
+  const [saving, setSaving] = useState(false);
   const input = useRef<HTMLInputElement>(null);
-  const submit = (e: FormEvent<HTMLFormElement>) => {
+  const submit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    const title = String(new FormData(e.currentTarget).get('title') ?? '').trim();
+    const form = new FormData(e.currentTarget);
+    const title = String(form.get('title') ?? '').trim();
     if (!title) {
       setError('Enter a title.');
       input.current?.focus();
       return;
     }
-    onDone(title);
+    const due = String(form.get('due') ?? '') || null;
+    setSaving(true);
+    setError('');
+    try {
+      await onCreate(title, due);
+      setSaving(false);
+      onCreated();
+    } catch {
+      setSaving(false);
+      setError('Could not add the task. Check your connection and try again.');
+      window.requestAnimationFrame(() => input.current?.focus());
+    }
   };
   return (
-    <form onSubmit={submit} noValidate className="sh-form">
+    <form onSubmit={(event) => void submit(event)} noValidate className="sh-form" aria-busy={saving}>
       <div className="pp-field">
         <label className="pp-label" htmlFor="add-title">Title</label>
-        <input id="add-title" name="title" ref={input} className="pp-input" data-autofocus placeholder="What needs doing?" aria-invalid={error ? true : undefined} aria-describedby={error ? 'add-title-err' : undefined} onChange={() => setError('')} />
-        {error && <span id="add-title-err" className="pp-error-text">{error}</span>}
+        <input id="add-title" name="title" ref={input} className="pp-input" data-autofocus placeholder="What needs doing?" aria-invalid={error ? true : undefined} aria-describedby={error ? 'add-title-err' : undefined} disabled={saving} onChange={() => setError('')} />
+        {error && <span id="add-title-err" className="pp-error-text" role="alert">{error}</span>}
       </div>
       <div className="pp-field">
         <label className="pp-label" htmlFor="add-due">Due</label>
-        <input id="add-due" name="due" type="date" className="pp-input" />
+        <input id="add-due" name="due" type="date" className="pp-input" disabled={saving} />
       </div>
       <p className="pp-hint">Priority can be set later. Tasks stay unclassified until you set them.</p>
       <div className="sh-actions">
-        <button type="submit" className="pp-btn pp-btn--primary">Add task</button>
-        <button type="button" className="pp-btn pp-btn--ghost" onClick={() => onDone(null)}>Cancel</button>
+        <button type="submit" className="pp-btn pp-btn--primary" disabled={saving}>{saving ? 'Adding…' : 'Add task'}</button>
+        <button type="button" className="pp-btn pp-btn--ghost" disabled={saving} onClick={onCancel}>Cancel</button>
       </div>
     </form>
   );
 }
 
 export function AppShell() {
-  const { session } = useIdentity();
+  const { session, account } = useIdentity();
+  const queryClient = useQueryClient();
   const { pathname } = useLocation();
   const [addOpen, setAddOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -90,6 +109,17 @@ export function AppShell() {
     toastTimer.current = window.setTimeout(() => setToast(null), 8000);
   }, []);
   const api = useMemo<ShellApi>(() => ({ openAddTask: () => setAddOpen(true), notify }), [notify]);
+  const createTask = async (title: string, due: string | null) => {
+    const body: { title: string; due_at?: string } = { title };
+    if (due) body.due_at = new Date(`${due}T00:00:00`).toISOString();
+    await account.request('/api/v1/tasks', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    });
+    await queryClient.invalidateQueries({ queryKey: ['matrix'] });
+    notify('Task added.');
+  };
 
   // On every route change: update the document title, close the mobile menu and move focus to the page heading.
   useEffect(() => {
@@ -144,7 +174,7 @@ export function AppShell() {
           {toast && <div className={`pp-toast pp-toast--${toast.tone}`}>{toast.message}<button type="button" className="pp-btn pp-btn--ghost" onClick={() => setToast(null)}>Dismiss</button></div>}
         </div>
         <Modal open={addOpen} title="Add task" variant="drawer" onClose={() => setAddOpen(false)}>
-          <AddTaskForm onDone={(title) => { setAddOpen(false); if (title) notify('Task not saved yet: storage is not connected.', 'warning'); }} />
+          <AddTaskForm onCreate={createTask} onCreated={() => setAddOpen(false)} onCancel={() => setAddOpen(false)} />
         </Modal>
         <Modal open={menuOpen} title="Menu" variant="drawer" onClose={() => setMenuOpen(false)} shouldReturnFocus={() => !leftViaMenu.current}>
           <nav aria-label="All sections"><SideNav onNavigate={() => { leftViaMenu.current = true; setMenuOpen(false); }} /></nav>

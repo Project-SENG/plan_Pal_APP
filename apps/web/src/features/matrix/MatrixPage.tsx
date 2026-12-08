@@ -1,0 +1,204 @@
+import { useQuery } from '@tanstack/react-query';
+import { useState } from 'react';
+import { Link } from 'react-router-dom';
+import { useIdentity } from '../identity/IdentityContext';
+import { Banner, EmptyState, LoadingRows } from '../../components/Parts';
+import { useShell } from '../../shell/ShellContext';
+import {
+  QUADRANTS,
+  QUADRANT_LABELS,
+  filterMatrix,
+  partitionMatrix,
+  type MatrixTaskDetail,
+  type Quadrant,
+  type TaskStatus,
+} from './model';
+
+type TaskPage = { items: Array<{ id: string }>; nextCursor: string | null };
+
+async function listTaskDetails(request: (path: string, init?: RequestInit) => Promise<unknown>): Promise<MatrixTaskDetail[]> {
+  const details: MatrixTaskDetail[] = [];
+  let cursor: string | null = null;
+  do {
+    const params = new URLSearchParams({ limit: '50' });
+    if (cursor) params.set('cursor', cursor);
+    const page = await request(`/api/v1/tasks?${params}`) as TaskPage;
+    const batch = await Promise.all(page.items.map((item) => request(`/api/v1/tasks/${item.id}`) as Promise<MatrixTaskDetail>));
+    details.push(...batch);
+    cursor = page.nextCursor;
+  } while (cursor);
+  return details;
+}
+
+export function MatrixPage() {
+  const { session, account } = useIdentity();
+  const shell = useShell();
+  const [status, setStatus] = useState<'all' | TaskStatus>('open');
+  const [quadrant, setQuadrant] = useState<'all' | Quadrant>('all');
+  const [search, setSearch] = useState('');
+  const [undo, setUndo] = useState<{ taskId: string; quadrant: Quadrant } | null>(null);
+
+  const matrix = useQuery({
+    queryKey: ['matrix', session?.user.id],
+    enabled: Boolean(session),
+    queryFn: () => listTaskDetails(account.request.bind(account)),
+  });
+
+  if (!session) {
+    return <EmptyState title="Sign in to view your matrix" text="Your priorities are private to your account." />;
+  }
+  if (matrix.isLoading) return <LoadingRows />;
+  if (matrix.isError) return <Banner kind="err" action={<button type="button" className="pp-btn" onClick={() => void matrix.refetch()}>Try again</button>}>We could not load your matrix.</Banner>;
+
+  const allItems = matrix.data ?? [];
+  const filtered = filterMatrix(allItems, status, quadrant, search);
+  const countsBase = filterMatrix(allItems, status, 'all', search);
+  const partition = partitionMatrix(filtered);
+  const basePartition = partitionMatrix(countsBase);
+
+  const move = async (item: MatrixTaskDetail, target: Quadrant) => {
+    const previous = item.classification.quadrant;
+    try {
+      await account.request(`/api/v1/tasks/${item.task.id}/priority`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ expected_version: item.task.version, quadrant: target }),
+      });
+      await matrix.refetch();
+      if (previous) setUndo({ taskId: item.task.id, quadrant: previous });
+      else setUndo(null);
+      shell.notify(`Moved to ${QUADRANT_LABELS[target]}.`);
+    } catch (error) {
+      shell.notify(error instanceof Error ? error.message : 'Could not move the task.', 'error');
+    }
+  };
+
+  const undoMove = async () => {
+    if (!undo) return;
+    try {
+      const detail = await account.request(`/api/v1/tasks/${undo.taskId}`) as MatrixTaskDetail;
+      await account.request(`/api/v1/tasks/${undo.taskId}/priority`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ expected_version: detail.task.version, quadrant: undo.quadrant }),
+      });
+      await matrix.refetch();
+      setUndo(null);
+      shell.notify(`Moved back to ${QUADRANT_LABELS[undo.quadrant]}.`);
+    } catch (error) {
+      shell.notify(error instanceof Error ? error.message : 'Could not undo the move.', 'error');
+    }
+  };
+
+  const setTaskStatus = async (item: MatrixTaskDetail, nextStatus: TaskStatus) => {
+    try {
+      await account.request(`/api/v1/tasks/${item.task.id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ expected_version: item.task.version, status: nextStatus }),
+      });
+      await matrix.refetch();
+      shell.notify(nextStatus === 'completed' ? 'Task completed.' : 'Task reopened.');
+    } catch (error) {
+      shell.notify(error instanceof Error ? error.message : 'Could not update the task.', 'error');
+    }
+  };
+
+  const renderTask = (item: MatrixTaskDetail) => (
+    <article className="matrix-row" key={item.task.id}>
+      <Link className="matrix-row-title" to={`/tasks/${item.task.id}`}>{item.task.title}</Link>
+      {item.task.status === 'completed' && <span className="pp-tag pp-tag--unknown">Completed</span>}
+      {item.classification.source === 'evidence_policy' && item.classification.explanation && (
+        <p className="matrix-context">Paid contextual assignment: {item.classification.explanation}</p>
+      )}
+      <label className="matrix-control">
+        <span>Move to</span>
+        <select
+          value={item.classification.quadrant ?? ''}
+          onChange={(event) => void move(item, event.currentTarget.value as Quadrant)}
+          aria-label={`Move ${item.task.title} to a quadrant`}
+        >
+          {item.classification.quadrant === null && <option value="" disabled>Needs clarification</option>}
+          {QUADRANTS.map((value) => <option key={value} value={value}>{QUADRANT_LABELS[value]}</option>)}
+        </select>
+      </label>
+      {item.task.status === 'open'
+        ? <button type="button" className="pp-btn pp-btn--ghost" onClick={() => void setTaskStatus(item, 'completed')}>Complete</button>
+        : <button type="button" className="pp-btn pp-btn--ghost" onClick={() => void setTaskStatus(item, 'open')}>Reopen</button>}
+    </article>
+  );
+
+  return (
+    <div className="sh-page matrix-page">
+      <div className="sh-page-head">
+        <h1 tabIndex={-1}>Matrix</h1>
+      </div>
+      <div className="matrix-toolbar" aria-label="Matrix filters">
+        <label>
+          <span>Search</span>
+          <input className="pp-input" type="search" value={search} onChange={(event) => setSearch(event.currentTarget.value)} placeholder="Search tasks" />
+        </label>
+        <label>
+          <span>Status</span>
+          <select value={status} onChange={(event) => setStatus(event.currentTarget.value as 'all' | TaskStatus)}>
+            <option value="open">Open</option>
+            <option value="completed">Completed</option>
+            <option value="all">All</option>
+          </select>
+        </label>
+        <label>
+          <span>Quadrant</span>
+          <select value={quadrant} onChange={(event) => setQuadrant(event.currentTarget.value as 'all' | Quadrant)}>
+            <option value="all">All quadrants</option>
+            {QUADRANTS.map((value) => <option key={value} value={value}>{QUADRANT_LABELS[value]}</option>)}
+          </select>
+        </label>
+      </div>
+
+      {allItems.length > 0 && (
+        <div className="matrix-summary" aria-label="Matrix counts">
+          {QUADRANTS.map((value) => (
+            <span key={value}>{QUADRANT_LABELS[value]}: {basePartition.quadrants[value].length}</span>
+          ))}
+          <span>Clarification: {basePartition.clarification.length}</span>
+        </div>
+      )}
+
+      {undo && (
+        <div className="matrix-undo" role="status">
+          <span>Priority moved.</span>
+          <button type="button" className="pp-btn pp-btn--ghost" onClick={() => void undoMove()}>Undo</button>
+        </div>
+      )}
+
+      {allItems.length === 0 ? (
+        <EmptyState title="No tasks to prioritise" text="Add a task, then place it in a quadrant.">
+          <button type="button" className="pp-btn pp-btn--primary" onClick={shell.openAddTask}>Add task</button>
+        </EmptyState>
+      ) : filtered.length === 0 ? (
+        <EmptyState title="No tasks match" text="Change the filters or add a task.">
+          <button type="button" className="pp-btn" onClick={() => { setStatus('open'); setQuadrant('all'); setSearch(''); }}>Clear filters</button>
+        </EmptyState>
+      ) : (
+        <>
+          <section className="matrix-clarification" aria-labelledby="clarification-heading">
+            <h2 id="clarification-heading">Needs clarification <span>{partition.clarification.length}</span></h2>
+            {partition.clarification.length === 0
+              ? <p>Everything has a priority.</p>
+              : partition.clarification.map(renderTask)}
+          </section>
+          <div className="matrix-grid">
+            {QUADRANTS.map((value) => (
+              <section className="pp-panel-q matrix-quadrant" key={value} aria-labelledby={`quadrant-${value}`}>
+                <h2 id={`quadrant-${value}`}>{QUADRANT_LABELS[value]} <span>{partition.quadrants[value].length}</span></h2>
+                {partition.quadrants[value].length === 0
+                  ? <p className="matrix-empty">No tasks</p>
+                  : partition.quadrants[value].map(renderTask)}
+              </section>
+            ))}
+          </div>
+        </>
+      )}
+    </div>
+  );
+}

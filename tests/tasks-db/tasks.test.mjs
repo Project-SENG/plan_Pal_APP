@@ -160,3 +160,38 @@ it('can list and open a legacy task without an existing classification', async (
   const detail = await request(a,'GET','/tasks/'+id,200);
   expect(detail.classification).toMatchObject({task_id:id,state:'manual_required'});
 });
+
+it('persists priority changes, advances task versions, and rejects stale priority edits', async () => {
+  const task = await request(a, 'POST', '/tasks', 201, { title: 'Priority persistence test' });
+  const moved = await request(a, 'PATCH', `/tasks/${task.id}/priority`, 200, {
+    expected_version: task.version,
+    quadrant: 'Q2',
+  });
+  expect(moved).toMatchObject({
+    task_id: task.id,
+    important: true,
+    urgent: false,
+    quadrant: 'Q2',
+    state: 'classified',
+    source: 'manual',
+  });
+
+  const detail = await request(a, 'GET', `/tasks/${task.id}`, 200);
+  expect(detail.task.version).toBe(task.version + 1);
+  expect(detail.classification).toMatchObject({ quadrant: 'Q2', source: 'manual' });
+
+  const history = await db.transaction(client => client.query(
+    'SELECT snapshot FROM classification_history WHERE owner_id=$1 AND task_id=$2',
+    [a, task.id],
+  ));
+  expect(history.rows).toHaveLength(1);
+  expect(history.rows[0].snapshot.current).toMatchObject({ quadrant: 'Q2', source: 'manual' });
+
+  await request(a, 'PATCH', `/tasks/${task.id}/priority`, 409, {
+    expected_version: task.version,
+    quadrant: 'Q4',
+  });
+  const unchanged = await request(a, 'GET', `/tasks/${task.id}`, 200);
+  expect(unchanged.task.version).toBe(task.version + 1);
+  expect(unchanged.classification.quadrant).toBe('Q2');
+});

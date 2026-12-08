@@ -5,6 +5,7 @@ import { SAMPLE_LISTS, parsePageState, type RouteDef } from '../shell/routes';
 import { useShell } from '../shell/ShellContext';
 import { useTheme } from '../shell/useTheme';
 import type { ThemePreference } from '../shell/routes';
+import { MatrixPage } from './matrix/MatrixPage';
 
 const THEME_CHOICES: readonly { value: ThemePreference; label: string }[] = [
   { value: 'light', label: 'Light' },
@@ -36,6 +37,7 @@ export function RoutePage({ route }: { route: RouteDef }) {
   const state = parsePageState(params.get('state'));
 
   if (route.id === 'account') return <ProfilePage />;
+  if (route.id === 'matrix') return <MatrixPage />;
 
   let title = route.title;
   let empty = route.empty;

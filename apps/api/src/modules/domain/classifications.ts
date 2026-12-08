@@ -106,7 +106,8 @@ type PreviousRow = {
  * DC-014's module replaces that adapter.
  */
 export async function saveClassification(
-  client: Client, owner: string, c: Classification, expectedTaskVersion: number, expectedAvailabilityVersion: number | null = null,
+  client: Client, owner: string, c: Classification, expectedTaskVersion: number,
+  expectedAvailabilityVersion: number | null = null, manualOverride = false,
 ): Promise<'saved' | 'stale'> {
   // Lock order is the same as task and profile editing (createTask / patchTask in tasks.ts):
   // user_profiles (the team's lockProfile, FOR UPDATE) -> tasks -> classifications.
@@ -129,10 +130,13 @@ export async function saveClassification(
     `SELECT important, urgent, quadrant, state, important_lock, urgent_lock
      FROM classifications WHERE owner_id=$1 AND task_id=$2 FOR UPDATE`, [owner, c.task_id])).rows[0];
   if (previous) {
-    if (previous.important_lock !== c.important_lock || previous.urgent_lock !== c.urgent_lock) return 'stale';
+    if (!manualOverride && c.source === 'evidence_policy' &&
+        (previous.important_lock !== c.important_lock || previous.urgent_lock !== c.urgent_lock)) return 'stale';
     // A locked value the user changed meanwhile is never overwritten.
-    if (previous.important_lock && previous.important !== null && previous.important !== c.important) return 'stale';
-    if (previous.urgent_lock && previous.urgent !== null && previous.urgent !== c.urgent) return 'stale';
+    if (!manualOverride && c.source === 'evidence_policy') {
+      if (previous.important_lock && previous.important !== null && previous.important !== c.important) return 'stale';
+      if (previous.urgent_lock && previous.urgent !== null && previous.urgent !== c.urgent) return 'stale';
+    }
   }
 
   const written = await client.query(`
@@ -145,7 +149,7 @@ export async function saveClassification(
       source=EXCLUDED.source, explanation=EXCLUDED.explanation, reason_codes=EXCLUDED.reason_codes,
       evidence_refs=EXCLUDED.evidence_refs, evidence=EXCLUDED.evidence, policy_version=EXCLUDED.policy_version,
       context_version=EXCLUDED.context_version, model_id=EXCLUDED.model_id, classified_at=EXCLUDED.classified_at,
-      stale=false
+      important_lock=EXCLUDED.important_lock, urgent_lock=EXCLUDED.urgent_lock, stale=false
     WHERE cl.owner_id=EXCLUDED.owner_id`, [
     c.task_id, owner, c.important, c.urgent, c.quadrant, c.state, c.source, c.explanation,
     c.reason_codes, JSON.stringify(c.evidence_refs), c.evidence === null ? null : JSON.stringify(c.evidence),

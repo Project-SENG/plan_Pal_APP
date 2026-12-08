@@ -96,6 +96,28 @@
 .pp-tag--q3, .pp-tag--q4 { border-left-color: var(--pp-control-border); }
 .pp-tag--unknown { border-style: dashed; color: var(--pp-text-secondary); }
 
+.matrix-page { max-width: 1120px; }
+.matrix-toolbar { display: grid; grid-template-columns: minmax(180px, 1fr) repeat(2, minmax(150px, 200px)); gap: var(--pp-space-3); }
+.matrix-toolbar label, .matrix-control { display: grid; gap: var(--pp-space-1); color: var(--pp-text-secondary); font-size: 12px; }
+.matrix-toolbar select, .matrix-control select { min-height: var(--pp-control-h); border: 1px solid var(--pp-control-border); border-radius: var(--pp-radius-control); background: var(--pp-surface); color: var(--pp-text-primary); }
+.matrix-summary { display: flex; flex-wrap: wrap; gap: var(--pp-space-2) var(--pp-space-4); color: var(--pp-text-secondary); }
+.matrix-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--pp-space-3); }
+.matrix-quadrant { min-width: 0; }
+.matrix-quadrant h2, .matrix-clarification h2 { display: flex; justify-content: space-between; gap: var(--pp-space-2); margin: 0 0 var(--pp-space-3); }
+.matrix-clarification { border: 1px solid var(--pp-divider); border-radius: var(--pp-radius-surface); background: var(--pp-surface); padding: var(--pp-space-4); }
+.matrix-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(150px, 180px) auto; align-items: center; gap: var(--pp-space-2); padding: var(--pp-space-2) 0; border-top: 1px solid var(--pp-divider); }
+.matrix-row:first-of-type { border-top: 0; }
+.matrix-row-title { min-width: 0; overflow-wrap: anywhere; font-weight: 600; }
+.matrix-context { grid-column: 1 / -1; color: var(--pp-text-secondary); font-size: 12px; }
+.matrix-empty { color: var(--pp-text-secondary); }
+.matrix-undo { display: flex; align-items: center; justify-content: space-between; padding: var(--pp-space-2) var(--pp-space-3); border: 1px solid var(--pp-control-border); border-radius: var(--pp-radius-surface); background: var(--pp-surface); }
+@media (max-width: 900px) {
+  .matrix-toolbar { grid-template-columns: 1fr; }
+  .matrix-grid { grid-template-columns: 1fr; }
+  .matrix-row { grid-template-columns: 1fr; }
+  .matrix-control { max-width: none; }
+}
+
 /* ---------- Surfaces ---------- */
 .pp-card { background: var(--pp-surface); border: 1px solid var(--pp-divider); border-radius: var(--pp-radius-surface); padding: var(--pp-space-4); }
 .pp-panel-q { background: var(--pp-surface); border: 1px solid var(--pp-divider); border-radius: var(--pp-radius-surface); padding: var(--pp-space-4); }
