@@ -271,6 +271,8 @@ describe('DC-013 manual priority mapping', () => {
       reason_codes: ['state.failed', 'evidence.timeout'],
       policy_version: 'dc010-policy-1',
       model_id: 'test-model',
+      important_lock: true,
+      urgent_lock: false,
     });
   });
 });

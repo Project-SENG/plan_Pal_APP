@@ -130,10 +130,10 @@ export async function patchPriority(client: Client, owner: string, id: string, d
 
   const importantLock = Object.hasOwn(data, 'important_lock')
     ? Boolean(data.important_lock)
-    : hasDimensionPatch ? true : previous?.important_lock ?? false;
+    : Object.hasOwn(data, 'quadrant') || Object.hasOwn(data, 'important') ? true : previous?.important_lock ?? false;
   const urgentLock = Object.hasOwn(data, 'urgent_lock')
     ? Boolean(data.urgent_lock)
-    : hasDimensionPatch ? true : previous?.urgent_lock ?? false;
+    : Object.hasOwn(data, 'quadrant') || Object.hasOwn(data, 'urgent') ? true : previous?.urgent_lock ?? false;
 
   const quadrant = important === null || urgent === null ? null
     : important && urgent ? 'Q1'

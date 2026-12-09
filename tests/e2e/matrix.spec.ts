@@ -64,7 +64,12 @@ function makeTask(id: string, title: string): Task {
   };
 }
 
-function makeClassification(taskId: string, quadrant: Quadrant | null, source: Classification['source'] = 'manual'): Classification {
+function makeClassification(
+  taskId: string,
+  quadrant: Quadrant | null,
+  source: Classification['source'] = 'manual',
+  state?: Classification['state'],
+): Classification {
   const dimensionMap: Record<Quadrant, [boolean, boolean]> = {
     Q1: [true, true],
     Q2: [true, false],
@@ -72,20 +77,23 @@ function makeClassification(taskId: string, quadrant: Quadrant | null, source: C
     Q4: [false, false],
   };
   const dimensions: [boolean | null, boolean | null] = quadrant ? dimensionMap[quadrant] : [null, null];
+  const classificationState = state ?? (quadrant ? 'classified' : 'manual_required');
   return {
     task_id: taskId,
     important: dimensions[0],
     urgent: dimensions[1],
     quadrant,
-    state: quadrant ? 'classified' : 'manual_required',
-    source: quadrant ? source : null,
-    explanation: source === 'evidence_policy' ? 'Critical milestone tied to the launch.' : '',
+    state: classificationState,
+    source: quadrant || classificationState === 'failed' ? source : null,
+    explanation: source === 'evidence_policy'
+      ? classificationState === 'failed' ? 'Provider timed out.' : 'Critical milestone tied to the launch.'
+      : '',
     reason_codes: source === 'evidence_policy' ? ['goal.match'] : [],
     evidence_refs: [],
     evidence: null,
     policy_version: source === 'evidence_policy' ? 'dc010-policy-1' : null,
     model_id: source === 'evidence_policy' ? 'test-model' : null,
-    classified_at: quadrant ? '2026-12-01T12:00:00.000Z' : null,
+    classified_at: classificationState === 'classified' ? '2026-12-01T12:00:00.000Z' : null,
     context_version: 1,
     important_lock: Boolean(quadrant),
     urgent_lock: Boolean(quadrant),
@@ -93,12 +101,18 @@ function makeClassification(taskId: string, quadrant: Quadrant | null, source: C
   };
 }
 
-async function setUpMatrix(page: Page, initial: Array<{ id: string; title: string; quadrant: Quadrant | null; source?: Classification['source'] }> = []) {
+async function setUpMatrix(page: Page, initial: Array<{
+  id: string;
+  title: string;
+  quadrant: Quadrant | null;
+  source?: Classification['source'];
+  state?: Classification['state'];
+}> = []) {
   const tasks = new Map<string, Task>();
   const classifications = new Map<string, Classification>();
   for (const item of initial) {
     tasks.set(item.id, makeTask(item.id, item.title));
-    classifications.set(item.id, makeClassification(item.id, item.quadrant, item.source));
+    classifications.set(item.id, makeClassification(item.id, item.quadrant, item.source, item.state));
   }
   let createdCount = 0;
 
@@ -213,27 +227,47 @@ test('empty Matrix Add task creates, prioritises, completes, and reopens a task'
 
   let taskRow = page.locator('.matrix-row').filter({ hasText: 'Publish the launch plan' });
   await expect(taskRow).toBeVisible();
+  await expect(page.locator('.matrix-summary')).toContainText('Clarification: 1');
   await taskRow.getByRole('combobox', { name: 'Move Publish the launch plan to a quadrant' }).selectOption('Q1');
   await expect(page.getByRole('heading', { name: /Q1 Do first/ })).toBeVisible();
+  await expect(page.locator('.matrix-summary')).toContainText('Q1 Do first: 1');
+  await expect(page.locator('.matrix-summary')).toContainText('Clarification: 0');
   await expect(taskRow).toContainText('Publish the launch plan');
 
-  await taskRow.getByRole('button', { name: 'Complete', exact: true }).click();
+  await page.reload();
+  taskRow = page.locator('.matrix-row').filter({ hasText: 'Publish the launch plan' });
+  await expect(taskRow).toBeVisible();
+  await expect(page.locator('.matrix-summary')).toContainText('Q1 Do first: 1');
+  await taskRow.getByRole('link', { name: 'Publish the launch plan' }).click();
+  await expect(page.getByRole('heading', { name: 'Publish the launch plan' })).toBeVisible();
+  await expect(page.getByText('Q1 Do first', { exact: true })).toBeVisible();
+  await expect(page.getByText('Manual', { exact: true })).toBeVisible();
+  await page.getByRole('link', { name: 'Back to Matrix' }).click();
+
+  taskRow = page.locator('.matrix-row').filter({ hasText: 'Publish the launch plan' });
+  await taskRow.getByRole('button', { name: 'Complete Publish the launch plan', exact: true }).click();
   await page.getByLabel('Status').selectOption('completed');
   taskRow = page.locator('.matrix-row').filter({ hasText: 'Publish the launch plan' });
-  await expect(taskRow.getByRole('button', { name: 'Reopen', exact: true })).toBeVisible();
-  await taskRow.getByRole('button', { name: 'Reopen', exact: true }).click();
+  await expect(taskRow.getByRole('button', { name: 'Reopen Publish the launch plan', exact: true })).toBeVisible();
+  await taskRow.getByRole('button', { name: 'Reopen Publish the launch plan', exact: true }).click();
   await page.getByLabel('Status').selectOption('open');
   taskRow = page.locator('.matrix-row').filter({ hasText: 'Publish the launch plan' });
-  await expect(taskRow.getByRole('button', { name: 'Complete', exact: true })).toBeVisible();
+  await expect(taskRow.getByRole('button', { name: 'Complete Publish the launch plan', exact: true })).toBeVisible();
 });
 
 test('Matrix remains readable at mobile, tablet, and desktop widths', async ({ page }) => {
-  const tasks = [
+  const tasks: Array<{
+    id: string;
+    title: string;
+    quadrant: Quadrant | null;
+    source?: Classification['source'];
+    state?: Classification['state'];
+  }> = [
     { id: '10000000-0000-4000-8000-000000000101', title: 'Resolve launch-blocking issue', quadrant: 'Q1' as const, source: 'evidence_policy' as const },
     { id: '10000000-0000-4000-8000-000000000102', title: 'Prepare next sprint plan', quadrant: 'Q2' as const },
     { id: '10000000-0000-4000-8000-000000000103', title: 'Reply to time-sensitive customer', quadrant: 'Q3' as const },
     { id: '10000000-0000-4000-8000-000000000104', title: 'Review optional reading list', quadrant: 'Q4' as const },
-    { id: '10000000-0000-4000-8000-000000000105', title: 'Clarify the provider failure', quadrant: null },
+    { id: '10000000-0000-4000-8000-000000000105', title: 'Clarify the provider failure', quadrant: null, source: 'evidence_policy', state: 'failed' },
   ];
   await setUpMatrix(page, tasks);
   await expect(page.getByRole('heading', { name: /Q1 Do first/ })).toBeVisible();
@@ -242,6 +276,7 @@ test('Matrix remains readable at mobile, tablet, and desktop widths', async ({ p
   await expect(page.getByRole('heading', { name: /Q4 Consider later/ })).toBeVisible();
   await expect(page.getByRole('heading', { name: /Needs clarification/ })).toBeVisible();
   await expect(page.getByText('Paid contextual assignment: Critical milestone tied to the launch.')).toBeVisible();
+  await expect(page.getByText('Automated classification failed: Provider timed out.')).toBeVisible();
 
   const screenshotDirectory = process.env.MATRIX_SCREENSHOT_DIR;
   if (screenshotDirectory) await mkdir(screenshotDirectory, { recursive: true });
@@ -260,4 +295,10 @@ test('Matrix remains readable at mobile, tablet, and desktop widths', async ({ p
       });
     }
   }
+
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  const priorityControl = page.getByRole('combobox', { name: 'Move Resolve launch-blocking issue to a quadrant' });
+  await priorityControl.focus();
+  await priorityControl.press('ArrowDown');
+  await expect(page.locator('.matrix-summary')).toContainText('Q2 Schedule: 2');
 });

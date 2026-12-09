@@ -109,7 +109,13 @@ export function MatrixPage() {
       <Link className="matrix-row-title" to={`/tasks/${item.task.id}`}>{item.task.title}</Link>
       {item.task.status === 'completed' && <span className="pp-tag pp-tag--unknown">Completed</span>}
       {item.classification.source === 'evidence_policy' && item.classification.explanation && (
-        <p className="matrix-context">Paid contextual assignment: {item.classification.explanation}</p>
+        <p className="matrix-context">
+          {item.classification.state === 'classified'
+            ? 'Paid contextual assignment'
+            : item.classification.state === 'failed'
+              ? 'Automated classification failed'
+              : 'Classification note'}: {item.classification.explanation}
+        </p>
       )}
       <label className="matrix-control">
         <span>Move to</span>
@@ -123,8 +129,8 @@ export function MatrixPage() {
         </select>
       </label>
       {item.task.status === 'open'
-        ? <button type="button" className="pp-btn pp-btn--ghost" onClick={() => void setTaskStatus(item, 'completed')}>Complete</button>
-        : <button type="button" className="pp-btn pp-btn--ghost" onClick={() => void setTaskStatus(item, 'open')}>Reopen</button>}
+        ? <button type="button" className="pp-btn pp-btn--ghost" aria-label={`Complete ${item.task.title}`} onClick={() => void setTaskStatus(item, 'completed')}>Complete</button>
+        : <button type="button" className="pp-btn pp-btn--ghost" aria-label={`Reopen ${item.task.title}`} onClick={() => void setTaskStatus(item, 'open')}>Reopen</button>}
     </article>
   );
 
@@ -133,7 +139,7 @@ export function MatrixPage() {
       <div className="sh-page-head">
         <h1 tabIndex={-1}>Matrix</h1>
       </div>
-      <div className="matrix-toolbar" aria-label="Matrix filters">
+      <div className="matrix-toolbar" role="group" aria-label="Matrix filters">
         <label>
           <span>Search</span>
           <input className="pp-input" type="search" value={search} onChange={(event) => setSearch(event.currentTarget.value)} placeholder="Search tasks" />
@@ -156,7 +162,7 @@ export function MatrixPage() {
       </div>
 
       {allItems.length > 0 && (
-        <div className="matrix-summary" aria-label="Matrix counts">
+        <div className="matrix-summary" role="status" aria-label="Matrix counts">
           {QUADRANTS.map((value) => (
             <span key={value}>{QUADRANT_LABELS[value]}: {basePartition.quadrants[value].length}</span>
           ))}

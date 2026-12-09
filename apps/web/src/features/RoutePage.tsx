@@ -6,6 +6,7 @@ import { useShell } from '../shell/ShellContext';
 import { useTheme } from '../shell/useTheme';
 import type { ThemePreference } from '../shell/routes';
 import { MatrixPage } from './matrix/MatrixPage';
+import { TaskDetailPage } from './tasks/TaskDetailPage';
 
 const THEME_CHOICES: readonly { value: ThemePreference; label: string }[] = [
   { value: 'light', label: 'Light' },
@@ -38,6 +39,7 @@ export function RoutePage({ route }: { route: RouteDef }) {
 
   if (route.id === 'account') return <ProfilePage />;
   if (route.id === 'matrix') return <MatrixPage />;
+  if (route.id === 'task-detail') return <TaskDetailPage taskId={taskId ?? ''} />;
 
   let title = route.title;
   let empty = route.empty;
@@ -46,8 +48,6 @@ export function RoutePage({ route }: { route: RouteDef }) {
     title = found ? found.name : 'List not found';
     if (!found) empty = { title: 'List not found', text: 'It may have been deleted. Choose another list from the sidebar.', actions: [] };
   }
-  if (route.id === 'task-detail') empty = { title: 'Task not found', text: `No task with id "${taskId ?? ''}" is available yet.`, actions: [] };
-
   const act = (label: string): (() => void) | null => {
     switch (label) {
       case 'Add task':
@@ -90,7 +90,6 @@ export function RoutePage({ route }: { route: RouteDef }) {
                   </button>
                 );
               })}
-              {route.id === 'task-detail' && <Link className="pp-btn" to="/tasks">Back to tasks</Link>}
             </EmptyState>
           )}
         </>
