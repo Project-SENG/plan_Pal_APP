@@ -1,0 +1,18 @@
+.plan-page { max-width: 960px; }
+.plan-zone, .plan-empty, .plan-why, .plan-summary { color: var(--pp-text-secondary); margin: 0; }
+.plan-why { font-size: 13px; }
+.sh-card h2 span { color: var(--pp-text-secondary); font-weight: 400; }
+.plan-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--pp-space-2); }
+.plan-list li { display: grid; gap: var(--pp-space-1); padding: var(--pp-space-2) 0; border-top: 1px solid var(--pp-divider); min-width: 0; }
+.plan-list li:first-child { border-top: 0; }
+.plan-list li > .pp-btn, .plan-list li > .pp-tag { justify-self: start; }
+.plan-off .plan-title, .plan-off .plan-change { color: var(--pp-text-secondary); text-decoration: line-through; }
+.plan-pick { display: flex; align-items: center; gap: var(--pp-space-2); }
+.plan-title { font-weight: 600; overflow-wrap: anywhere; }
+.plan-change { overflow-wrap: anywhere; }
+.plan-summary { font-weight: 600; color: var(--pp-text-primary); }
+.plan-notes { margin: 0; padding-left: var(--pp-space-4); }
+.plan-options { display: grid; gap: var(--pp-space-3); }
+.plan-fieldset { border: 0; margin: 0; padding: 0; display: grid; gap: var(--pp-space-2); }
+.plan-fieldset legend { font-weight: 600; margin-bottom: var(--pp-space-1); }
+.plan-actions { flex-wrap: wrap; }

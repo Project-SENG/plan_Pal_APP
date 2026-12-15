@@ -1,0 +1,13 @@
+
+> plan-pal@0.0.0 test:apply:db
+> node --env-file-if-exists=.env node_modules/vitest/vitest.mjs run --config vitest.apply-db.config.ts
+
+
+ RUN  v5.1.0 <repo>
+
+
+ Test Files  1 passed (1)
+      Tests  21 passed (21)
+   Start at  02:32:28
+   Duration  42.73s (tests 99%, import 1%)
+

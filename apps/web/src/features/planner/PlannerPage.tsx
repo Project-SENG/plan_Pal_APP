@@ -15,13 +15,13 @@ type Request = (path: string, init?: RequestInit) => Promise<unknown>;
 type Profile = { timezone: string };
 type SchedulePage = { items: Block[]; schedule_version: number };
 type TaskPage = { items: Array<{ id: string }>; nextCursor: string | null };
-type TaskDetail = { task: PlannerTask; block: Block | null };
+type TaskDetail = { task: PlannerTask; block: Block | null; classification: { quadrant: 'Q1' | 'Q2' | 'Q3' | 'Q4' | null } | null };
 
 const JSON_HEADERS = { 'Content-Type': 'application/json' };
 
 // GET /schedule is limited to 31 days, so a task's block in another week comes from its task detail.
 // That is how no task can look unscheduled by mistake.
-async function loadTasks(request: Request): Promise<{ tasks: PlannerTask[]; blocks: Block[] }> {
+export async function loadTasks(request: Request): Promise<{ tasks: PlannerTask[]; blocks: Block[]; quadrants: Map<string, 'Q1' | 'Q2' | 'Q3' | 'Q4' | null> }> {
   const details: TaskDetail[] = [];
   let cursor: string | null = null;
   do {
@@ -34,6 +34,7 @@ async function loadTasks(request: Request): Promise<{ tasks: PlannerTask[]; bloc
   return {
     tasks: details.map(({ task: { id, version, title, duration_minutes, due_at, status } }) => ({ id, version, title, duration_minutes, due_at, status })),
     blocks: details.flatMap((detail) => (detail.block ? [detail.block] : [])),
+    quadrants: new Map(details.map((detail) => [detail.task.id, detail.classification?.quadrant ?? null])),
   };
 }
 

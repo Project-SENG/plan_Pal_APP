@@ -1,0 +1,37 @@
+
+> plan-pal@0.0.0 test:e2e
+> node scripts/run-e2e.mjs
+
+
+Running 28 tests using 7 workers
+
+  ok  2 [chromium] › tests\e2e\foundation.spec.ts:3:1 › loads the shared shell and its connected sign-in screen (1.1s)
+  ok  8 [chromium] › tests\e2e\foundation.spec.ts:10:1 › offers a recovery path for an unknown route (643ms)
+  ok  1 [chromium] › tests\e2e\matrix.spec.ts:260:1 › empty Matrix Add task creates, prioritises, completes, and reopens a task (2.0s)
+  ok  4 [chromium] › tests\e2e\plan-review.spec.ts:167:1 › generate changes nothing; the selected changes are applied and the success shows what was saved (1.5s)
+  ok  9 [chromium] › tests\e2e\foundation.spec.ts:16:1 › offers registration and password recovery (688ms)
+  ok  3 [chromium] › tests\e2e\profile.spec.ts:16:1 › saves profile fields in the shell and reloads persisted form data (2.9s)
+  ok 10 [chromium] › tests\e2e\matrix.spec.ts:302:1 › Matrix remains readable at mobile, tablet, and desktop widths (1.2s)
+  ok 11 [chromium] › tests\e2e\plan-review.spec.ts:197:1 › unplaced tasks stay visible with a plain fix, and an excluded quadrant can be included (1.1s)
+  ok 12 [chromium] › tests\e2e\profile.spec.ts:64:1 › skipping onboarding preserves previously saved context (865ms)
+  ok 13 [chromium] › tests\e2e\matrix.spec.ts:350:1 › Undo returns an automatic classification to automatic and keeps its reason (1.1s)
+  ok 14 [chromium] › tests\e2e\plan-review.spec.ts:218:1 › discarding a preview changes nothing (1.1s)
+  ok 15 [chromium] › tests\e2e\profile.spec.ts:92:1 › preserves unsaved input on conflict and reloads only on request (695ms)
+  ok 16 [chromium] › tests\e2e\plan-review.spec.ts:231:1 › a stale proposal keeps the existing schedule and offers a fresh plan (1.0s)
+  ok 17 [chromium] › tests\e2e\profile.spec.ts:107:1 › clears private profile on logout and restores it after sign-in (1.6s)
+  ok 18 [chromium] › tests\e2e\plan-review.spec.ts:250:1 › re-placing an automatic block shows the exact move, and a manual block is never moved (1.0s)
+  ok 19 [chromium] › tests\e2e\plan-review.spec.ts:266:1 › a lost answer is retried safely: the plan is not applied twice (1.0s)
+  ok 20 [chromium] › tests\e2e\plan-review.spec.ts:280:1 › the review works from the keyboard and on a phone (964ms)
+  ok  5 [chromium] › tests\e2e\planner.spec.ts:183:1 › plan a week: add availability, schedule, move and unschedule, and it survives a reload (10.4s)
+  ok 21 [chromium] › tests\e2e\planner.spec.ts:232:1 › everything works from the keyboard, without dragging (931ms)
+  ok 22 [chromium] › tests\e2e\planner.spec.ts:265:1 › a rejected conflict is readable and changes nothing (936ms)
+  ok 23 [chromium] › tests\e2e\planner.spec.ts:291:1 › availability that still holds a block cannot be removed, and the reason is shown (978ms)
+  ok 24 [chromium] › tests\e2e\planner.spec.ts:312:1 › a block after the deadline needs an explicit acknowledgment (834ms)
+  ok 25 [chromium] › tests\e2e\planner.spec.ts:330:1 › a change made elsewhere refreshes the planner instead of overwriting it (873ms)
+  ok  7 [chromium] › tests\e2e\plan-review-live.spec.ts:39:1 › real API and database: generate saves nothing, only the selected change is applied, and a stale plan saves nothing (8.8s)
+  ok 26 [chromium] › tests\e2e\planner.spec.ts:345:1 › missing duration is a plain fix on the task, not an upsell, and other weeks stay visible (830ms)
+  ok 27 [chromium] › tests\e2e\planner.spec.ts:366:1 › slow availability keeps the page loading instead of claiming there is none (2.6s)
+  ok  6 [chromium] › tests\e2e\planner-live.spec.ts:21:1 › real API and database: create, move and unschedule a block, and each change survives a reload (14.3s)
+  ok 28 [chromium] › tests\e2e\planner.spec.ts:382:1 › the agenda stays usable at mobile, tablet and desktop widths (954ms)
+
+  28 passed (21.3s)

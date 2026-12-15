@@ -1,0 +1,102 @@
+{
+  "task": "SCRUM-25 / DC-019",
+  "date": "2026-12-15",
+  "branch": "ahmet-dc-019",
+  "base": "ahmet-dc-018 (PR #22, local head 8f45e3cfa608082540f72dac4f1e1077b3b90ced, merged in) on main 3c2568312e6242e855b3d2602bc1e4b3aa937fd7",
+  "tested": "The base plus exactly the files below, identified by git blob SHA. Compare with the PR head.",
+  "reviewFollowUp": "The Group C review of DC-018 (PR #22, 14 Dec) asked for a real API and database run and screenshots; both are added for DC-019 too, and the evidence is re-run on the pinned runtime.",
+  "runtime": {
+    "node": "v24.21.0",
+    "npm": "11.19.0",
+    "typescript": "6.0.3",
+    "vitest": "5.1.0",
+    "playwright": "1.65.0",
+    "browser": "Google Chrome (system channel, as playwright.config.ts selects on Windows), Vite dev server via scripts/run-e2e.mjs",
+    "database": "PostgreSQL 18.7 (local, loopback); each DB suite and each live e2e create and drop their own database",
+    "planner": "packages/domain/planner blob e876cc00561376025d91197ba9ee18a9c3eda030 (index.ts)",
+    "os": "Windows 11"
+  },
+  "changed": {
+    "apps/web/src/features/plan/PlanReviewPage.tsx": "faf1ce2be433a0b62ed5521699db12863b0c6dc7",
+    "apps/web/src/features/plan/review.ts": "a544481d5ee2b7b9770cac799738f329697f8eff",
+    "apps/web/src/features/plan/plan.css": "7954947ee7e285080387a6a292d9df6f28707c30",
+    "apps/web/src/features/planner/PlannerPage.tsx": "511c4dff369885050a54e6f495d35486e97e2a67",
+    "apps/web/src/features/RoutePage.tsx": "ab45e8e602696d6d1741712b1127d4476adfbce9",
+    "tests/foundation/plan-review.test.ts": "d96dfff759135487007c48dd302ca111e2f12282",
+    "tests/e2e/plan-review.spec.ts": "c6564813dd28601b75a162914506e97fc768df5c",
+    "tests/e2e/plan-review-live.spec.ts": "2f45c7fea69fc3b0a2e7802bd2d23dea409302ac",
+    "tests/e2e/live-stack.ts": "38891a4b728bafd78014923e1c4ea5e60ce36c5a",
+    "docs/evidence/dc019/screenshots/dc-019-applied-1440.png": "10f2c9180a51586795d08435367774c144585ede",
+    "docs/evidence/dc019/screenshots/dc-019-live-1-preview.png": "98984050c3a619c4642e056ed95f0e7b08018325",
+    "docs/evidence/dc019/screenshots/dc-019-live-2-applied.png": "66f4e1315feb4cea7bd286a11319a100a4aa68fc",
+    "docs/evidence/dc019/screenshots/dc-019-live-3-stale.png": "d92f025b13811267b91cc8103fc9fa5b5fc30c42",
+    "docs/evidence/dc019/screenshots/dc-019-review-1440.png": "09e2da1886b751600da8fca754c4c264a8f43a51",
+    "docs/evidence/dc019/screenshots/dc-019-review-390.png": "4afa2a01c16437cea3613a115fe1b33556764869",
+    "docs/evidence/dc019/screenshots/dc-019-review-768.png": "7abed8fae1689892758824ab3d92ebfb35d82276"
+  },
+  "commands": [
+    {
+      "command": "npm run build",
+      "log": "logs/build.log",
+      "exit": 0,
+      "result": "all workspaces built"
+    },
+    {
+      "command": "npm run typecheck",
+      "log": "logs/typecheck.log",
+      "exit": 0,
+      "result": "clean"
+    },
+    {
+      "command": "npm run lint",
+      "log": "logs/lint.log",
+      "exit": 0,
+      "result": "clean (whole repository)"
+    },
+    {
+      "command": "npm test",
+      "log": "logs/test-unit.log",
+      "exit": 0,
+      "result": "512 passed, 3 skipped (live AI provider test, off without approval)"
+    },
+    {
+      "command": "npm run test:planner:db",
+      "log": "logs/test-planner-db.log",
+      "exit": 0,
+      "result": "7 passed"
+    },
+    {
+      "command": "npm run test:apply:db",
+      "log": "logs/test-apply-db.log",
+      "exit": 0,
+      "result": "21 passed"
+    },
+    {
+      "command": "DATABASE_URL=<loopback postgres> PLAN_SCREENSHOT_DIR=docs/evidence/dc019/screenshots npm run test:e2e",
+      "log": "logs/test-e2e.log",
+      "exit": 0,
+      "result": "28 passed, including plan-review-live.spec.ts and planner-live.spec.ts against the built API and PostgreSQL"
+    }
+  ],
+  "mutations": [
+    {
+      "change": "apply sends every placement instead of the selected ones",
+      "failed": "e2e: generate changes nothing...; keyboard and phone"
+    },
+    {
+      "change": "a new idempotency key on every apply",
+      "failed": "e2e: a lost answer is retried safely"
+    },
+    {
+      "change": "success shown before the API answers",
+      "failed": "e2e: stale proposal; lost answer"
+    },
+    {
+      "change": "apply sends every placement instead of the selected ones (live run)",
+      "failed": "e2e live: \"1 block was saved to your schedule.\" never appears; the real API saved both"
+    }
+  ],
+  "notRunLocally": [
+    "PostgreSQL suites unrelated to planning (profile, tasks, classification, identity, contracts) were run once on main, not re-run on this branch; CI runs all of them"
+  ]
+}

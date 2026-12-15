@@ -6,6 +6,7 @@ import { useShell } from '../shell/ShellContext';
 import { useTheme } from '../shell/useTheme';
 import type { ThemePreference } from '../shell/routes';
 import { MatrixPage } from './matrix/MatrixPage';
+import { PlanReviewPage } from './plan/PlanReviewPage';
 import { PlannerPage } from './planner/PlannerPage';
 import { TaskDetailPage } from './tasks/TaskDetailPage';
 
@@ -41,6 +42,7 @@ export function RoutePage({ route }: { route: RouteDef }) {
   if (route.id === 'account') return <ProfilePage />;
   if (route.id === 'matrix') return <MatrixPage />;
   if (route.id === 'schedule') return <PlannerPage />;
+  if (route.id === 'plan') return <PlanReviewPage />;
   if (route.id === 'task-detail') return <TaskDetailPage taskId={taskId ?? ''} />;
 
   let title = route.title;
