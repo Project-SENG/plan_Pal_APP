@@ -1,0 +1,162 @@
+{
+  "task": "DC-029",
+  "date": "2026-12-16",
+  "branch": "arda-dc-029",
+  "base": "72230c5606b6ffc6c941887bf0f04463e58dcace",
+  "tested": "f0a57530baf6a21a3c52586af11b6cd1614f8546",
+  "runtime": {
+    "node": "v24.21.0",
+    "npm": "11.19.0",
+    "database": "Loopback PostgreSQL 18.6, disposable databases for DB suites; shared migrated database for test:integration"
+  },
+  "changed": [
+    ".env.example",
+    ".github/workflows/ci.yml",
+    "apps/api/src/app.ts",
+    "apps/api/src/modules/commands/route.ts",
+    "apps/api/src/modules/identity/boundary.ts",
+    "apps/api/src/modules/transcription/route.ts",
+    "apps/api/src/security/access-log.ts",
+    "apps/api/src/security/limits.ts",
+    "apps/api/src/server.ts",
+    "docs/architecture/command-interpretation.md",
+    "docs/architecture/voice-transcription.md",
+    "docs/runbooks/privacy-and-provider-limits.md",
+    "package.json",
+    "scripts/security/scan-secrets.mjs",
+    "tests/fixtures/security/audio.ts",
+    "tests/fixtures/security/fakes.mjs",
+    "tests/foundation/secret-scan.test.ts",
+    "tests/foundation/security-hardening.test.ts",
+    "tests/security-db/hardening.test.mjs",
+    "vitest.security-db.config.ts"
+  ],
+  "commands": [
+    {
+      "command": "npm run lint",
+      "log": "logs/lint.log",
+      "exit": 0,
+      "result": "passed"
+    },
+    {
+      "command": "npm run typecheck",
+      "log": "logs/typecheck.log",
+      "exit": 0,
+      "result": "passed"
+    },
+    {
+      "command": "npm run build",
+      "log": "logs/build.log",
+      "exit": 0,
+      "result": "passed"
+    },
+    {
+      "command": "npm run security:scan",
+      "log": "logs/security-scan.log",
+      "exit": 0,
+      "result": "347 files (3 in the web bundle), 0 findings"
+    },
+    {
+      "command": "npm test",
+      "log": "logs/test.log",
+      "exit": 0,
+      "result": "669 passed | 3 skipped (672)"
+    },
+    {
+      "command": "npm run test:identity",
+      "log": "logs/test-identity.log",
+      "exit": 0,
+      "result": "68 passed (68)"
+    },
+    {
+      "command": "npm run contracts:check",
+      "log": "logs/contracts-check.log",
+      "exit": 0,
+      "result": "passed"
+    },
+    {
+      "command": "npm run test:contracts",
+      "log": "logs/test-contracts.log",
+      "exit": 0,
+      "result": "50 passed (50)"
+    },
+    {
+      "command": "npm run test:security:db -- --reporter=verbose",
+      "log": "logs/test-security-db.log",
+      "exit": 0,
+      "result": "5 passed (5)"
+    },
+    {
+      "command": "npm run test:integration",
+      "log": "logs/test-integration.log",
+      "exit": 0,
+      "result": "319 passed (319)"
+    },
+    {
+      "command": "npm run test:identity:db",
+      "log": "logs/test-identity-db.log",
+      "exit": 0,
+      "result": "35 passed (35)"
+    },
+    {
+      "command": "npm run test:profile:db",
+      "log": "logs/test-profile-db.log",
+      "exit": 0,
+      "result": "10 passed (10)"
+    },
+    {
+      "command": "npm run test:tasks:db",
+      "log": "logs/test-tasks-db.log",
+      "exit": 0,
+      "result": "8 passed (8)"
+    },
+    {
+      "command": "npm run test:availability:db",
+      "log": "logs/test-availability-db.log",
+      "exit": 0,
+      "result": "6 passed (6)"
+    },
+    {
+      "command": "npm run test:planner:db",
+      "log": "logs/test-planner-db.log",
+      "exit": 0,
+      "result": "7 passed (7)"
+    },
+    {
+      "command": "npm run test:apply:db",
+      "log": "logs/test-apply-db.log",
+      "exit": 0,
+      "result": "21 passed (21)"
+    },
+    {
+      "command": "npm run test:schedule:db",
+      "log": "logs/test-schedule-db.log",
+      "exit": 0,
+      "result": "7 passed (7)"
+    },
+    {
+      "command": "npm run test:classification:db",
+      "log": "logs/test-classification-db.log",
+      "exit": 0,
+      "result": "23 passed (23)"
+    },
+    {
+      "command": "npm run test:commands:db",
+      "log": "logs/test-commands-db.log",
+      "exit": 0,
+      "result": "17 passed (17)"
+    },
+    {
+      "command": "npm run test:contracts:db",
+      "log": "logs/test-contracts-db.log",
+      "exit": 0,
+      "result": "DC-002 database: 39 checks passed; scratch database removed."
+    }
+  ],
+  "notRun": [
+    {
+      "command": "npm run test:e2e",
+      "reason": "No web code changed. The e2e runner on this branch hardcodes Vite port 5173 (no E2E_WEB_PORT support); running it could collide with the parallel DC-026 worktree."
+    }
+  ]
+}

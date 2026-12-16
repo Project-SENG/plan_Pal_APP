@@ -6,8 +6,8 @@
  *   2. the feature is enabled on this server           -> else 503 PROVIDER_UNAVAILABLE
  *   3. the owner is funded for transcription           -> else 429 QUOTA_EXHAUSTED (Free has no AI/voice, Section 21)
  *   4. one recording, a valid 16 kHz mono PCM WAV, <= 30 s  -> else 422 VALIDATION_ERROR
- *   5. one transcription in flight per owner           -> else 429 RATE_LIMITED
- *   6. provider call, 20 s timeout, no retries         -> failure 503 PROVIDER_UNAVAILABLE
+ *   5. one transcription in flight per owner, and at most N a minute / a day (DC-029) -> else 429 RATE_LIMITED + Retry-After
+ *   6. provider call, 20 s timeout, ONE attempt (the page promises the recording is sent once) -> failure 503 PROVIDER_UNAVAILABLE
  * The text is returned once and never stored. The request buffer is overwritten afterwards.
  * Nothing about the request is logged (the API runs with logging off).
  */
@@ -21,6 +21,7 @@ import { requireIdentity } from '../identity/boundary.js';
 import { AudioForm, parseAudioForm } from './multipart.js';
 import type { TranscriptionProvider } from './provider.js';
 import { checkWav, MAX_UPLOAD_BYTES, WAV_MESSAGES } from './wav.js';
+import { LIMITS, OwnerThrottle, withBoundedRetry, type OwnerLimits } from '../../security/limits.js';
 
 export const PROVIDER_TIMEOUT_MS = 20_000; // Section 12: 20-second server timeout
 const MAX_TEXT = 2000; // DC-002 Transcription.text
@@ -30,6 +31,9 @@ export interface TranscriptionOptions {
   model: string;
   allowedOwners: ReadonlySet<string>;
   timeoutMs?: number;
+  /** DC-029 per-owner limits; defaults to LIMITS.transcriptionsPerMinute / PerDay. */
+  limits?: OwnerLimits;
+  now?: () => number;
 }
 
 const validator = createValidator(Ajv2020, formats) as { response(operation: string, status: number, output: unknown): { valid: boolean } };
@@ -37,6 +41,7 @@ const unavailable = (message: string) => new DomainError(503, 'PROVIDER_UNAVAILA
 
 export function registerTranscription(app: FastifyInstance, options: TranscriptionOptions | undefined) {
   const inFlight = new Set<string>();
+  const throttle = new OwnerThrottle(options?.limits ?? { perMinute: LIMITS.transcriptionsPerMinute, perDay: LIMITS.transcriptionsPerDay });
   void app.register(async (scope) => {
     // Multipart is accepted on this route only. The limit is checked while the body streams in.
     scope.addContentTypeParser('multipart/form-data', { parseAs: 'buffer', bodyLimit: MAX_UPLOAD_BYTES + 16_384 }, (request, body, done) => {
@@ -70,9 +75,18 @@ export function registerTranscription(app: FastifyInstance, options: Transcripti
         const check = checkWav(form.audio.bytes());
         if (!check.ok) throw new DomainError(422, 'VALIDATION_ERROR', WAV_MESSAGES[check.reason]);
         if (inFlight.has(owner)) throw new DomainError(429, 'RATE_LIMITED', 'A recording is already being transcribed. Wait for it to finish.');
+        const admitted = throttle.take(owner, options.now?.() ?? Date.now());
+        if (!admitted.ok) {
+          void reply.header('Retry-After', String(admitted.retryAfterSeconds));
+          throw new DomainError(429, 'RATE_LIMITED', admitted.window === 'minute'
+            ? 'Too many recordings in the last minute. Wait a moment and try again, or type the task.'
+            : 'You have reached the daily limit for voice capture. You can still add tasks by typing.');
+        }
         inFlight.add(owner);
         try {
-          const outcome = await options.provider.transcribe({ audio: form.audio.bytes(), model: options.model, timeoutMs: options.timeoutMs ?? PROVIDER_TIMEOUT_MS });
+          const audio = form.audio;
+          const outcome = await withBoundedRetry((timeoutMs) => options.provider.transcribe({ audio: audio.bytes(), model: options.model, timeoutMs }),
+            { timeoutMs: options.timeoutMs ?? PROVIDER_TIMEOUT_MS, maxAttempts: LIMITS.transcriptionMaxAttempts });
           if (outcome.kind === 'timeout') throw unavailable('Transcription took too long. Nothing was saved. Try again or type the task.');
           if (outcome.kind === 'error') throw unavailable('Transcription is unavailable right now. Nothing was saved. Try again or type the task.');
           const text = outcome.text.trim();

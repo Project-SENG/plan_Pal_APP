@@ -1,0 +1,17 @@
+$ npm run test:identity
+
+> plan-pal@0.0.0 test:identity
+> vitest run --config vitest.identity.config.ts
+
+
+ RUN  v5.1.0 <repo>
+
+
+ Test Files  5 passed (5)
+      Tests  68 passed (68)
+   Start at  10:37:24
+   Duration  2.01s (import 45%, transform 36%, tests 16%, worker 2%)
+
+    Isolate  5 workers spawned · ~128ms startup each (spawn + environment, per file)
+             at least ~514ms faster with isolate: false — reuses workers across files instead of one per file
+

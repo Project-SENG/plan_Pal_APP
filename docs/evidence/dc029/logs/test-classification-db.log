@@ -1,0 +1,15 @@
+$ npm run test:classification:db
+
+> plan-pal@0.0.0 test:classification:db
+> node --env-file-if-exists=.env node_modules/vitest/vitest.mjs run --config vitest.classification-db.config.ts
+
+.env not found. Continuing without it.
+
+ RUN  v5.1.0 <repo>
+
+
+ Test Files  1 passed (1)
+      Tests  23 passed (23)
+   Start at  10:40:26
+   Duration  47.83s (tests 98%, transform 1%, import 1%)
+

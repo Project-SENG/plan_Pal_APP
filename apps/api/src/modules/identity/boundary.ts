@@ -12,6 +12,19 @@ function containsOwnership(value: unknown): boolean {
     ['ownerid', 'userid', 'accountid'].includes(key.replace(/[^a-z]/gi, '').toLowerCase()) || containsOwnership(nested));
 }
 
+/** DC-029: deeper than any contract body. Checked without recursion, before the recursive scans below. */
+export const MAX_INPUT_DEPTH = 32;
+function deeperThan(value: unknown, limit: number): boolean {
+  const stack: Array<[unknown, number]> = [[value, 1]];
+  while (stack.length) {
+    const [item, depth] = stack.pop()!;
+    if (!item || typeof item !== 'object') continue;
+    if (depth > limit) return true;
+    for (const nested of Object.values(item)) stack.push([nested, depth + 1]);
+  }
+  return false;
+}
+
 export function requireIdentity(request: FastifyRequest): Identity {
   if (!request.identity) throw new IdentityError();
   return request.identity;
@@ -67,6 +80,10 @@ export function registerIdentity(app: FastifyInstance, verifier: IdentityVerifie
     }
   });
   app.addHook('preValidation', async (request, reply) => {
+    // DC-029: a small but deeply nested body made the recursive scans overflow the stack (500).
+    if (deeperThan(request.body, MAX_INPUT_DEPTH) || deeperThan(request.query, MAX_INPUT_DEPTH)) {
+      return reply.code(422).send({ error: { code: 'VALIDATION_ERROR', message: 'Invalid request.', requestId: request.id } });
+    }
     if (containsOwnership(request.body) || containsOwnership(request.query)) {
       return reply.code(422).send({ error: { code: 'VALIDATION_ERROR', message: 'Ownership is assigned by the server.', requestId: request.id } });
     }

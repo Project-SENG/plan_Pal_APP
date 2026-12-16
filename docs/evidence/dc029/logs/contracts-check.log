@@ -1,0 +1,6 @@
+$ npm run contracts:check
+
+> plan-pal@0.0.0 contracts:check
+> node scripts/contracts/build.mjs --check
+
+Checked 77 schemas and 35 HTTP operations.

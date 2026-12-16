@@ -28,7 +28,7 @@
    | 4 | Body ≤ 1 MiB + 16 KiB (checked while streaming) | 422 `VALIDATION_ERROR` |
    | 5 | Exactly one `audio` part, `audio/wav` | 422 |
    | 6 | Valid WAV: RIFF/WAVE, PCM, mono, 16 kHz, 16-bit, consistent chunk sizes, **real duration 0.25–30 s measured from the bytes** | 422 |
-   | 7 | One transcription in flight per owner | 429 `RATE_LIMITED` |
+   | 7 | One transcription in flight per owner; DC-029: at most 6 a minute and 300 a day per owner (`TRANSCRIPTIONS_PER_MINUTE`/`_PER_DAY`) | 429 `RATE_LIMITED` (+ `Retry-After` for the rolling limits) |
    | 8 | Provider call: 20-second timeout, no retries | 503 `PROVIDER_UNAVAILABLE` |
    | 9 | Text ≤ 2000 characters (DC-002), never truncated silently | 503 |
 
@@ -54,7 +54,7 @@
 | Rule | How |
 |---|---|
 | No raw audio in storage | Samples live in JS memory only and are zeroed on stop, cancel or error. The server overwrites the request buffer (`fill(0)`) after the provider call. Nothing is written to a database, file, cache, localStorage, sessionStorage or IndexedDB. The text is returned once and not stored either. |
-| No raw audio in logs | The API runs with `logger: false`. The upload object has no enumerable fields and serialises as `"[audio form]"`, so neither error handlers nor the DC-003 body walkers can print it. A unit test bans `console.*`, logger calls and storage APIs in the voice code. |
+| No raw audio in logs | The API runs with `logger: false`; DC-029's access log writes only allow-listed fields (request id, method, route template, status, duration, error code/class). The upload object has no enumerable fields and serialises as `"[audio form]"`, so neither error handlers nor the DC-003 body walkers can print it. A unit test bans `console.*`, logger calls and storage APIs in the voice code. |
 | Key absent from frontend | `OPENAI_API_KEY` is read by the API only. The browser talks to Plan Pal's API, never to the provider. A unit test scans `apps/web/src` (and `apps/web/dist` when built) for the key name, the provider host and `sk-` strings. An e2e test asserts the page makes no request to any other host. |
 | Free never triggers provider calls | Off by default, plus an allowlist checked before the body is read. A test asserts the provider is never called for a Free account. |
 

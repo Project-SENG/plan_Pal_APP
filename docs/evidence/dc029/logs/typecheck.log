@@ -1,0 +1,29 @@
+$ npm run typecheck
+
+> plan-pal@0.0.0 typecheck
+> npm run typecheck --workspaces && tsc --project tsconfig.tests.json
+
+
+> @plan-pal/domain@0.1.0 typecheck
+> tsc --project tsconfig.json --noEmit
+
+
+> @plan-pal/api@0.0.0 pretypecheck
+> npm run build --workspace @plan-pal/domain
+
+
+> @plan-pal/domain@0.1.0 build
+> tsc --project tsconfig.json
+
+
+> @plan-pal/api@0.0.0 typecheck
+> tsc --project tsconfig.json --noEmit
+
+
+> @plan-pal/web@0.0.0 typecheck
+> tsc --project tsconfig.json
+
+
+> @plan-pal/contracts@0.1.0 typecheck
+> node --check src/definitions.mjs && node --check src/semantics.mjs && node --check src/validation.mjs
+

@@ -1,0 +1,36 @@
+$ npm run test:security:db -- --reporter=verbose
+
+> plan-pal@0.0.0 pretest:security:db
+> npm run build --workspace @plan-pal/api
+
+
+> @plan-pal/api@0.0.0 prebuild
+> npm run build --workspace @plan-pal/domain
+
+
+> @plan-pal/domain@0.1.0 build
+> tsc --project tsconfig.json
+
+
+> @plan-pal/api@0.0.0 build
+> tsc --project tsconfig.json
+
+
+> plan-pal@0.0.0 test:security:db
+> node --env-file-if-exists=.env node_modules/vitest/vitest.mjs run --config vitest.security-db.config.ts --reporter=verbose
+
+.env not found. Continuing without it.
+
+ RUN  v5.1.0 <repo>
+
+ ✓ tests/security-db/hardening.test.mjs > DC-029 provider outage never blocks manual work > manual CRUD, scheduling and planning succeed while an interpretation hangs and voice is down 4298ms
+ ✓ tests/security-db/hardening.test.mjs > DC-029 resource IDs: a foreign ID is indistinguishable from a missing one > every contract {id} route, in path and body, with case and encoding variants 4804ms
+ ✓ tests/security-db/hardening.test.mjs > DC-029 authentication fails safe on write routes (real verifier, loopback Supabase) > expired, about-to-expire, revoked, forged and outage cases write nothing 3765ms
+ ✓ tests/security-db/hardening.test.mjs > DC-029 the built API process logs no private content > task text, search text, command text, transcript, audio and tokens never reach stdout or stderr 2389ms
+ ✓ tests/security-db/hardening.test.mjs > DC-029 the built API process logs no private content > a bad API_ACCESS_LOG or limit value stops startup naming the variable only 1458ms
+
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+   Start at  10:37:35
+   Duration  18.45s (tests 96%, import 3%, transform 1%)
+

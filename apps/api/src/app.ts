@@ -12,10 +12,21 @@ import Fastify from 'fastify';
 import { registerIdentity } from './modules/identity/boundary.js';
 import type { IdentityVerifier } from './modules/identity/auth.js';
 import { type DatabaseDependency, unavailableDatabase } from './database.js';
+import { LIMITS } from './security/limits.js';
+import { noteError, registerAccessLog, type AccessLogSink } from './security/access-log.js';
 
-export function createApp(dependencies: { database?: DatabaseDependency; identity?: IdentityVerifier; allowedOrigins?: readonly string[]; transcription?: TranscriptionOptions; commands?: CommandOptions } = {}) {
+export function createApp(dependencies: { database?: DatabaseDependency; identity?: IdentityVerifier; allowedOrigins?: readonly string[]; transcription?: TranscriptionOptions; commands?: CommandOptions; accessLog?: AccessLogSink } = {}) {
   const database = dependencies.database ?? unavailableDatabase;
+  // DC-029: no framework logger (it would record URLs with search text); the
+  // access log below writes allow-listed fields only.
   const app = Fastify({ logger: false });
+  // DC-029: JSON and text bodies are capped well above the largest contract-valid
+  // body (instead of Fastify's 1 MiB default); the audio route keeps its own parser and limit.
+  const json = app.getDefaultJsonParser('error', 'error');
+  app.removeContentTypeParser(['application/json', 'text/plain']);
+  app.addContentTypeParser('application/json', { parseAs: 'string', bodyLimit: LIMITS.jsonBodyBytes }, json);
+  app.addContentTypeParser('text/plain', { parseAs: 'string', bodyLimit: LIMITS.jsonBodyBytes }, (_request, body, done) => { done(null, body); });
+  registerAccessLog(app, dependencies.accessLog);
   registerIdentity(app, dependencies.identity, dependencies.allowedOrigins ?? [], database);
   registerProfiles(app, database);
   registerAvailability(app, database);
@@ -27,16 +38,21 @@ export function createApp(dependencies: { database?: DatabaseDependency; identit
   registerCommandExecution(app, database);
   registerCommands(app, database, dependencies.commands);
   app.addHook('onClose', async () => database.close());
-  app.setNotFoundHandler(async (request, reply) => reply.code(404).send({
-    error: { code: 'NOT_FOUND', message: 'Resource not found.', requestId: request.id },
-  }));
+  app.setNotFoundHandler(async (request, reply) => {
+    noteError(request, 'NOT_FOUND');
+    return reply.code(404).send({ error: { code: 'NOT_FOUND', message: 'Resource not found.', requestId: request.id } });
+  });
   app.setErrorHandler(async (error, request, reply) => {
     const code = typeof error === 'object' && error !== null && 'code' in error ? error.code : undefined;
     const domain = error instanceof DomainError ? error
       : code === 'FST_ERR_CTP_BODY_TOO_LARGE' ? new DomainError(422, 'VALIDATION_ERROR', 'The upload is too large.') // DC-020: bounded uploads
       : ['23514','22003','22007','22008'].includes(String(code)) ? invalid() : undefined;
-    if (domain) return reply.code(domain.status).send({ error: { code: domain.code, message: domain.message, requestId: request.id } });
+    if (domain) {
+      noteError(request, domain.code, error);
+      return reply.code(domain.status).send({ error: { code: domain.code, message: domain.message, requestId: request.id } });
+    }
     const validation = typeof error === 'object' && error !== null && 'validation' in error && Array.isArray(error.validation);
+    noteError(request, validation ? 'VALIDATION_ERROR' : 'INTERNAL_ERROR', error);
     return reply.code(validation ? 422 : 500).send({
       error: { code: validation ? 'VALIDATION_ERROR' : 'INTERNAL_ERROR', message: validation ? 'Invalid request.' : 'Internal server error.', requestId: request.id },
     });

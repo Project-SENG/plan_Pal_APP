@@ -1,0 +1,6 @@
+$ npm run security:scan
+
+> plan-pal@0.0.0 security:scan
+> node scripts/security/scan-secrets.mjs
+
+Secret scan: 347 files (3 in the web bundle), 0 findings.
