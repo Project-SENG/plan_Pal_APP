@@ -43,6 +43,7 @@ export function RoutePage({ route }: { route: RouteDef }) {
   const state = parsePageState(params.get('state'));
 
   const { session } = useIdentity();
+  if (session && route.id === 'today') return <TasksPage key={session.user.id} today />;
   if (session && (route.id === 'tasks' || route.id === 'list')) return <TasksPage key={session.user.id + listId} listId={listId} />;
   if (route.id === 'account') return <ProfilePage />;
   if (route.id === 'matrix') return <MatrixPage />;
@@ -68,7 +69,8 @@ export function RoutePage({ route }: { route: RouteDef }) {
       case 'Browse templates': return () => navigate('/templates');
       case 'Invite friends': return () => navigate('/referrals');
       case 'Set priorities manually': return () => navigate('/matrix');
-      case 'Try again': return () => setParams({});
+      // Retry only clears a shown error or offline state; with none shown it would do nothing (DC-028).
+      case 'Try again': return state === 'default' ? null : () => setParams({});
       default: return null;
     }
   };

@@ -1,0 +1,22 @@
+> plan-pal@0.0.0 test:e2e
+> node scripts/run-e2e.mjs
+
+
+Running 72 tests using 1 worker
+npm.cmd : (node:22204) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+At line:10 char:9
++  $raw = npm.cmd run $suite 2>&1 | Out-String -Width 4096
++         ~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ((node:22204) Wa... env being set.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:51840) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:50272) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:3948) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+········································································
+  72 passed (5.5m)
+::notice title=🎭 Playwright Run Summary::  72 passed (5.5m)

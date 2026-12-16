@@ -1,0 +1,33 @@
+
+> plan-pal@0.0.0 pretest
+> npm run build --workspace @plan-pal/api
+
+
+> @plan-pal/api@0.0.0 prebuild
+> npm run build --workspace @plan-pal/domain
+
+
+> @plan-pal/domain@0.1.0 build
+> tsc --project tsconfig.json
+
+
+> @plan-pal/api@0.0.0 build
+> tsc --project tsconfig.json
+
+
+> plan-pal@0.0.0 test
+> vitest run
+
+
+ RUN  v5.1.0 C:/Users/Ahmet/Desktop/planpal-dc028
+
+
+ Test Files  36 passed | 1 skipped (37)
+      Tests  656 passed | 3 skipped (659)
+   Start at  13:16:37
+   Duration  17.93s (tests 50%, import 42%, transform 7%, worker 1%)
+
+     Import  129 modules were evaluated 164 times · 5.46s total, 42% of tracked time
+             ~1.16s faster with isolate: false — shared modules are evaluated once per worker instead of once per file
+             learn more: https://vitest.dev/guide/improving-performance#test-isolation
+

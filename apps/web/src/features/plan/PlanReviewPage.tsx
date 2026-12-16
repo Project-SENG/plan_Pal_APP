@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Banner, EmptyState, LoadingRows } from '../../components/Parts';
 import { useIdentity } from '../identity/IdentityContext';
@@ -41,6 +41,15 @@ export function PlanReviewPage() {
   const [applyKey, setApplyKey] = useState<string>(() => incoming ? newApplyKey() : '');
   const [busy, setBusy] = useState<'generate' | 'apply' | null>(null);
   const [problem, setProblem] = useState<{ message: string; regenerate: boolean } | null>(null);
+
+  // Each step replaces the control that was just used, so focus moves to the new step's heading (DC-028).
+  const stepHeading = useRef<HTMLHeadingElement>(null);
+  const shownPhase = useRef(phase);
+  useEffect(() => {
+    if (shownPhase.current === phase) return;
+    shownPhase.current = phase;
+    stepHeading.current?.focus();
+  }, [phase]);
 
   const profile = useQuery({ queryKey: [owner, 'planning-profile'], enabled: Boolean(session), retry: false,
     queryFn: () => request('/api/v1/me') as Promise<{ timezone: string }> });
@@ -121,7 +130,7 @@ export function PlanReviewPage() {
       <div className="sh-page plan-page">
         {head}
         <section className="sh-card" aria-labelledby="saved-heading">
-          <h2 id="saved-heading">Plan applied</h2>
+          <h2 id="saved-heading" ref={stepHeading} tabIndex={-1}>Plan applied</h2>
           {result.blocks.length === 0
             ? <Banner kind="info">No block was saved. Your schedule is unchanged.</Banner>
             : <Banner kind="ok">{result.blocks.length} {result.blocks.length === 1 ? 'block was' : 'blocks were'} saved to your schedule.</Banner>}
@@ -149,7 +158,7 @@ export function PlanReviewPage() {
         {head}
         <Banner kind="info">This is a preview. Nothing is saved until you apply it. It expires at {stampLabel(proposal.expires_at, timezone)}.</Banner>
         <section className="sh-card" aria-labelledby="proposed-heading">
-          <h2 id="proposed-heading">Proposed changes <span>{rows.length}</span></h2>
+          <h2 id="proposed-heading" ref={stepHeading} tabIndex={-1}>Proposed changes <span>{rows.length}</span></h2>
           {rows.length === 0
             ? <p className="plan-empty">No new placement. Every task that can be placed already has a block, or nothing fits.</p>
             : (
@@ -225,7 +234,7 @@ export function PlanReviewPage() {
       {head}
       {planId != null && !incoming && <Banner kind="info">This plan preview is no longer available. Generate it again.</Banner>}
       <form className="sh-card plan-options" onSubmit={submit} aria-label="Plan options">
-        <h2>Build a plan</h2>
+        <h2 ref={stepHeading} tabIndex={-1}>Build a plan</h2>
         <p className="plan-empty">Plan Pal proposes times for your open tasks inside your availability. You review every change before anything is saved.</p>
         <fieldset className="plan-fieldset">
           <legend>Range</legend>

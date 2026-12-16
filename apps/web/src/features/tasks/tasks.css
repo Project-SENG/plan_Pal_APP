@@ -27,3 +27,23 @@
 .task-editor dl div { display: flex; justify-content: space-between; gap: var(--pp-space-3); }
 .task-editor dt { text-transform: capitalize; }
 .task-editor dd { margin: 0; }
+
+.workspace { grid-template-columns: minmax(0, 1fr); overflow-wrap: anywhere; }
+.workspace-filters { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: var(--pp-space-3); }
+.workspace-filters label { display: grid; min-width: 0; gap: var(--pp-space-1); }
+.workspace-filters .pp-input { min-width: 0; width: 100%; }
+.workspace-summary { display: flex; flex-wrap: wrap; gap: var(--pp-space-3) var(--pp-space-5);
+  padding-block: var(--pp-space-3); border-block: 1px solid var(--pp-divider); }
+.workspace a:not(.pp-btn) { color: var(--pp-primary); }
+.workspace h2 { margin: 0 0 var(--pp-space-2); }
+.workspace-item { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center;
+  background: var(--pp-surface); padding-inline: var(--pp-space-2);
+  border-bottom: 1px solid var(--pp-divider); }
+.workspace-item .task-row { border: 0; flex-direction: column; align-items: start; gap: var(--pp-space-1); }
+@media (max-width: 1024px) {
+  .workspace-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .workspace-filters label:first-child { grid-column: 1 / -1; }
+  .workspace-filters .pp-input, .workspace .pp-btn { min-height: var(--pp-space-7); }
+}
+/* DC-028: summary links are standalone targets; 44px hit area on touch screens. */
+@media (pointer: coarse) { .workspace-summary a { display: inline-flex; align-items: center; min-height: 44px; } }

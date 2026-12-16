@@ -22,3 +22,5 @@
   .matrix-row-title, .matrix-row .matrix-control, .matrix-row > button, .matrix-context { grid-column: auto; grid-row: auto; }
   .matrix-control { max-width: none; }
 }
+/* DC-028: the task title link is the row's main target; give it a 44px hit area on touch screens. */
+@media (pointer: coarse) { .matrix-row-title { display: flex; align-items: center; min-height: 44px; } }
