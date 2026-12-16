@@ -1,6 +1,6 @@
 ﻿# DC-020 evidence: Full unit test suite
 # command:   npm test
-# started:   2026-12-15T20:56:37Z
+# started:   2026-12-15T21:47:56Z
 # exit code: 0
 
 
@@ -26,57 +26,57 @@
 
  RUN  v5.1.0 <repo>
 
- ✓ tests/integration/classification/policy-service.test.ts (29 tests) 64ms
- ✓ tests/domain/classification/policy-rules.test.ts (113 tests) 55ms
- ✓ tests/foundation/transcription.test.ts (23 tests) 296ms
- ✓ tests/integration/classification/acceptance.test.ts (40 tests) 72ms
- ✓ tests/integration/classification/re-review-findings.test.ts (34 tests) 50ms
+ ✓ tests/integration/classification/policy-service.test.ts (29 tests) 65ms
+ ✓ tests/domain/classification/policy-rules.test.ts (113 tests) 54ms
+ ✓ tests/foundation/transcription.test.ts (23 tests) 305ms
+ ✓ tests/integration/classification/acceptance.test.ts (40 tests) 52ms
+ ✓ tests/integration/classification/re-review-findings.test.ts (34 tests) 48ms
  ✓ tests/integration/classification/consequence-timing.test.ts (23 tests) 44ms
  ✓ tests/integration/classification/review-findings.test.ts (19 tests) 39ms
- ✓ tests/integration/classification/follow-up-findings.test.ts (25 tests) 43ms
- ✓ tests/integration/classification/contract.test.ts (10 tests) 40ms
- ✓ tests/domain/classification/lifecycle-rules.test.ts (25 tests) 28ms
- ✓ tests/domain/classification/invariants.test.ts (11 tests) 4761ms
+ ✓ tests/integration/classification/follow-up-findings.test.ts (25 tests) 42ms
+ ✓ tests/integration/classification/contract.test.ts (10 tests) 39ms
+ ✓ tests/domain/classification/lifecycle-rules.test.ts (25 tests) 27ms
+ ✓ tests/domain/classification/invariants.test.ts (11 tests) 5095ms
    ✓ Section 4 invariants hold for 3000 generated inputs (11)
-     ✓ quadrant is set exactly when both dimensions are known, and matches 4.5 542ms
-     ✓ Q4 only with an explicit 'not important' AND an explicit 'not urgent' basis (never from missing input) 457ms
-     ✓ every unresolved dimension asks at least one targeted question 513ms
-     ✓ a user lock with a value always wins 487ms
-     ✓ an open timing question never coexists with a decided urgency, unless the user locked urgency 484ms
-     ✓ a verified consequence within 48h is never ignored: urgency is never false unless locked 479ms
-     ✓ a consequence with unknown timing never makes the task 'not urgent', unless locked 494ms
-     ✓ never invents a deadline 536ms
-     ✓ DC-002 bounds hold: explanation, unique reason codes, unique evidence refs 550ms
- ✓ tests/foundation/voice-recorder.test.ts (7 tests) 220ms
- ✓ tests/foundation/planner-model.test.ts (10 tests) 11ms
- ✓ tests/foundation/voice-audio.test.ts (12 tests) 32ms
- ✓ packages/domain/planner/planner.test.mjs (7 tests) 20ms
- ✓ tests/integration/classification/provider-and-schema.test.ts (15 tests) 45ms
- ✓ tests/domain/classification/reference-examples.test.ts (6 tests) 24ms
- ✓ tests/foundation/matrix.test.ts (10 tests) 6ms
+     ✓ quadrant is set exactly when both dimensions are known, and matches 4.5 585ms
+     ✓ Q4 only with an explicit 'not important' AND an explicit 'not urgent' basis (never from missing input) 529ms
+     ✓ every unresolved dimension asks at least one targeted question 524ms
+     ✓ a user lock with a value always wins 474ms
+     ✓ an open timing question never coexists with a decided urgency, unless the user locked urgency 528ms
+     ✓ a verified consequence within 48h is never ignored: urgency is never false unless locked 536ms
+     ✓ a consequence with unknown timing never makes the task 'not urgent', unless locked 510ms
+     ✓ never invents a deadline 593ms
+     ✓ DC-002 bounds hold: explanation, unique reason codes, unique evidence refs 589ms
+ ✓ tests/foundation/voice-recorder.test.ts (7 tests) 218ms
+ ✓ tests/foundation/planner-model.test.ts (10 tests) 12ms
+ ✓ tests/foundation/voice-audio.test.ts (12 tests) 34ms
+ ✓ packages/domain/planner/planner.test.mjs (7 tests) 22ms
+ ✓ tests/integration/classification/provider-and-schema.test.ts (15 tests) 36ms
+ ✓ tests/domain/classification/reference-examples.test.ts (6 tests) 27ms
+ ✓ tests/foundation/matrix.test.ts (10 tests) 7ms
  ✓ tests/foundation/plan-review.test.ts (7 tests) 10ms
  ✓ tests/foundation/web-shell.test.ts (12 tests) 7ms
- ✓ tests/foundation/planner-time.test.ts (8 tests) 150ms
- ✓ tests/integration/classification/lock-order.test.ts (2 tests) 8ms
- ✓ tests/integration/classification/durations-and-contract-inputs.test.ts (23 tests) 22ms
- ✓ tests/integration/classification/dates.test.ts (42 tests) 31ms
- ✓ tests/foundation/startup.test.ts (2 tests) 1048ms
-   ✓ starts the built API and serves liveness while an unavailable database keeps readiness false 588ms
-   ✓ the built process fails on missing environment configuration without printing secrets 459ms
- ✓ tests/domain/time.test.ts (10 tests) 24ms
+ ✓ tests/foundation/planner-time.test.ts (8 tests) 152ms
+ ✓ tests/integration/classification/lock-order.test.ts (2 tests) 7ms
+ ✓ tests/integration/classification/durations-and-contract-inputs.test.ts (23 tests) 23ms
+ ✓ tests/integration/classification/dates.test.ts (42 tests) 29ms
+ ✓ tests/foundation/startup.test.ts (2 tests) 1047ms
+   ✓ starts the built API and serves liveness while an unavailable database keeps readiness false 583ms
+   ✓ the built process fails on missing environment configuration without printing secrets 462ms
+ ✓ tests/domain/time.test.ts (10 tests) 29ms
  ✓ tests/domain/classification/capacity.test.ts (6 tests) 4ms
- ✓ tests/foundation/api.test.ts (5 tests) 93ms
- ✓ tests/foundation/database-safety.test.ts (4 tests) 214ms
+ ✓ tests/foundation/api.test.ts (5 tests) 100ms
+ ✓ tests/foundation/database-safety.test.ts (4 tests) 220ms
  ✓ tests/foundation/config.test.ts (11 tests) 9ms
  ↓ tests/evaluation/classification/live.test.ts (3 tests | 3 skipped)
  ✓ tests/foundation/matrix-labels.test.ts (3 tests) 3ms
 
  Test Files  31 passed | 1 skipped (32)
       Tests  554 passed | 3 skipped (557)
-   Start at  23:56:41
-   Duration  14.98s (tests 67%, import 24%, transform 7%, worker 1%)
+   Start at  00:47:59
+   Duration  15.41s (tests 68%, import 24%, transform 7%, worker 1%)
 
     Isolate  32 workers spawned · ~113ms startup each (spawn + environment, per file)
-             at least ~3.50s faster with isolate: false — reuses workers across files instead of one per file
+             at least ~3.51s faster with isolate: false — reuses workers across files instead of one per file
 
 

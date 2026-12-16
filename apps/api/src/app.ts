@@ -6,6 +6,8 @@ import { registerProfiles } from './modules/domain/profiles.js';
 import { registerClassificationLifecycle } from './modules/domain/classification-lifecycle.js';
 import { DomainError, invalid } from './modules/domain/http.js';
 import { registerTranscription, type TranscriptionOptions } from './modules/transcription/route.js';
+import { registerCommandExecution } from './modules/commands/apply.js';
+import { registerCommands, type CommandOptions } from './modules/commands/route.js';
 import Fastify from 'fastify';
 import { registerIdentity } from './modules/identity/boundary.js';
 import type { IdentityVerifier } from './modules/identity/auth.js';

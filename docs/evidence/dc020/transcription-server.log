@@ -1,6 +1,6 @@
 ﻿# DC-020 evidence: DC-020 server tests (verbose)
 # command:   npx vitest run tests/foundation/transcription.test.ts --reporter=verbose
-# started:   2026-12-15T20:56:56Z
+# started:   2026-12-15T21:48:15Z
 # exit code: 0
 
 
@@ -10,29 +10,29 @@
  ✓ tests/foundation/transcription.test.ts > WAV check (exact format, real duration from bytes) > refuses longer, shorter, other formats and damaged files 1ms
  ✓ tests/foundation/transcription.test.ts > multipart reader > reads exactly one audio part and exposes no enumerable data to identity hooks 5ms
  ✓ tests/foundation/transcription.test.ts > multipart reader > refuses other fields, two files, non-WAV parts and broken bodies 4ms
- ✓ tests/foundation/transcription.test.ts > POST /api/v1/transcriptions > returns contract-valid editable text for a funded owner, and wipes the upload buffer 59ms
- ✓ tests/foundation/transcription.test.ts > POST /api/v1/transcriptions > requires sign-in before anything else (401) 6ms
+ ✓ tests/foundation/transcription.test.ts > POST /api/v1/transcriptions > returns contract-valid editable text for a funded owner, and wipes the upload buffer 63ms
+ ✓ tests/foundation/transcription.test.ts > POST /api/v1/transcriptions > requires sign-in before anything else (401) 7ms
  ✓ tests/foundation/transcription.test.ts > POST /api/v1/transcriptions > is off by default: 503 PROVIDER_UNAVAILABLE, no provider exists 6ms
  ✓ tests/foundation/transcription.test.ts > POST /api/v1/transcriptions > never calls the provider for an owner without funded voice (Free): 429 QUOTA_EXHAUSTED 5ms
- ✓ tests/foundation/transcription.test.ts > POST /api/v1/transcriptions > refuses an ineligible upload before reading the body (even one over the size limit) 12ms
- ✓ tests/foundation/transcription.test.ts > POST /api/v1/transcriptions > bounds the upload size: 422 VALIDATION_ERROR, provider not called 11ms
+ ✓ tests/foundation/transcription.test.ts > POST /api/v1/transcriptions > refuses an ineligible upload before reading the body (even one over the size limit) 14ms
+ ✓ tests/foundation/transcription.test.ts > POST /api/v1/transcriptions > bounds the upload size: 422 VALIDATION_ERROR, provider not called 14ms
  ✓ tests/foundation/transcription.test.ts > POST /api/v1/transcriptions > checks the decoded duration and format: > 30 s, other formats and a missing file are 422 20ms
- ✓ tests/foundation/transcription.test.ts > POST /api/v1/transcriptions > readiness probe: an empty upload tells the page off / not eligible / ready without the microphone 12ms
- ✓ tests/foundation/transcription.test.ts > POST /api/v1/transcriptions > rejects ownership fields in the form like every other route (DC-003) 4ms
+ ✓ tests/foundation/transcription.test.ts > POST /api/v1/transcriptions > readiness probe: an empty upload tells the page off / not eligible / ready without the microphone 13ms
+ ✓ tests/foundation/transcription.test.ts > POST /api/v1/transcriptions > rejects ownership fields in the form like every other route (DC-003) 5ms
  ✓ tests/foundation/transcription.test.ts > POST /api/v1/transcriptions > maps provider timeout and failure to 503 and never returns partial text 15ms
- ✓ tests/foundation/transcription.test.ts > POST /api/v1/transcriptions > allows one transcription in flight per owner (429 RATE_LIMITED) 26ms
- ✓ tests/foundation/transcription.test.ts > POST /api/v1/transcriptions > a wrong Content-Type is 422, not 500, and never reaches the provider (review fix) 9ms
+ ✓ tests/foundation/transcription.test.ts > POST /api/v1/transcriptions > allows one transcription in flight per owner (429 RATE_LIMITED) 36ms
+ ✓ tests/foundation/transcription.test.ts > POST /api/v1/transcriptions > a wrong Content-Type is 422, not 500, and never reaches the provider (review fix) 8ms
  ✓ tests/foundation/transcription.test.ts > POST /api/v1/transcriptions > does not change other routes: multipart elsewhere is still refused 4ms
  ✓ tests/foundation/transcription.test.ts > OpenAI transcriber adapter (no network) > sends a WAV file with the configured model, no retries and the 20 s timeout 1ms
  ✓ tests/foundation/transcription.test.ts > OpenAI transcriber adapter (no network) > turns an abort into a timeout and other failures into errors 37ms
  ✓ tests/foundation/transcription.test.ts > transcription configuration > is off unless TRANSCRIPTION_ENABLED=true 1ms
  ✓ tests/foundation/transcription.test.ts > transcription configuration > fails startup naming fields only, never values 2ms
  ✓ tests/foundation/transcription.test.ts > transcription configuration > reads a complete configuration 1ms
- ✓ tests/foundation/transcription.test.ts > OpenAI transcriber over real HTTP (local stand-in for the provider, no key, no internet) > posts the WAV as multipart with the model, once, and reads the text 40ms
+ ✓ tests/foundation/transcription.test.ts > OpenAI transcriber over real HTTP (local stand-in for the provider, no key, no internet) > posts the WAV as multipart with the model, once, and reads the text 48ms
 
  Test Files  1 passed (1)
       Tests  23 passed (23)
-   Start at  23:56:57
-   Duration  1.00s (import 54%, tests 33%, transform 12%, worker 1%)
+   Start at  00:48:16
+   Duration  979ms (import 50%, tests 38%, transform 11%, worker 1%)
 
 

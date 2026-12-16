@@ -1,0 +1,256 @@
+{
+ "_note": "DC-025 voice corpus: 24 spoken commands for Section 12. Spoken by real, consenting speakers in the app (never synthesised). Every command is CANCELLED after the review panel is recorded, so each acts on the same seeded account state.",
+ "version": 1,
+ "intent_headings": {
+  "create_task": "Create task",
+  "edit_task": "Edit task",
+  "complete_task": "Complete task",
+  "reopen_task": "Reopen task",
+  "schedule": "Schedule task",
+  "reschedule": "Move scheduled task",
+  "unschedule": "Remove from schedule",
+  "generate_plan": "Generate plan"
+ },
+ "commands": [
+  {
+   "id": "V01",
+   "intent": "create_task",
+   "say": "Add a task to buy groceries tomorrow",
+   "target_title": null,
+   "ambiguity": null,
+   "expected_handling": null,
+   "speaker_slot": "S1",
+   "device": "desktop"
+  },
+  {
+   "id": "V02",
+   "intent": "create_task",
+   "say": "Remind me to email the landlord by Friday",
+   "target_title": null,
+   "ambiguity": null,
+   "expected_handling": null,
+   "speaker_slot": "S1",
+   "device": "mobile"
+  },
+  {
+   "id": "V03",
+   "intent": "create_task",
+   "say": "New task: prepare the slides for Monday, it takes two hours",
+   "target_title": null,
+   "ambiguity": null,
+   "expected_handling": null,
+   "speaker_slot": "S2",
+   "device": "desktop"
+  },
+  {
+   "id": "V04",
+   "intent": "create_task",
+   "say": "Create a task to renew my passport",
+   "target_title": null,
+   "ambiguity": null,
+   "expected_handling": null,
+   "speaker_slot": "S2",
+   "device": "mobile"
+  },
+  {
+   "id": "V05",
+   "intent": "edit_task",
+   "say": "Change Call dentist to take thirty minutes",
+   "target_title": "Call dentist",
+   "ambiguity": null,
+   "expected_handling": null,
+   "speaker_slot": "S1",
+   "device": "desktop"
+  },
+  {
+   "id": "V06",
+   "intent": "edit_task",
+   "say": "Rename Clean desk to Clean the whole office",
+   "target_title": "Clean desk",
+   "ambiguity": null,
+   "expected_handling": null,
+   "speaker_slot": "S1",
+   "device": "mobile"
+  },
+  {
+   "id": "V07",
+   "intent": "edit_task",
+   "say": "Set the deadline for Write report to next Monday",
+   "target_title": "Write report",
+   "ambiguity": null,
+   "expected_handling": null,
+   "speaker_slot": "S2",
+   "device": "mobile"
+  },
+  {
+   "id": "V08",
+   "intent": "complete_task",
+   "say": "I finished Write report",
+   "target_title": "Write report",
+   "ambiguity": null,
+   "expected_handling": null,
+   "speaker_slot": "S1",
+   "device": "desktop"
+  },
+  {
+   "id": "V09",
+   "intent": "complete_task",
+   "say": "Mark Call dentist as done",
+   "target_title": "Call dentist",
+   "ambiguity": null,
+   "expected_handling": null,
+   "speaker_slot": "S2",
+   "device": "desktop"
+  },
+  {
+   "id": "V10",
+   "intent": "complete_task",
+   "say": "Complete the team meeting notes",
+   "target_title": null,
+   "ambiguity": "duplicate_target",
+   "expected_handling": "Two open tasks are called 'Team meeting notes': the panel must ask which one (it may show both, with their lists). Picking one for the user is wrong.",
+   "speaker_slot": "S2",
+   "device": "mobile"
+  },
+  {
+   "id": "V11",
+   "intent": "reopen_task",
+   "say": "Reopen Pay rent",
+   "target_title": "Pay rent",
+   "ambiguity": null,
+   "expected_handling": null,
+   "speaker_slot": "S1",
+   "device": "mobile"
+  },
+  {
+   "id": "V12",
+   "intent": "reopen_task",
+   "say": "I need to do Buy printer ink again",
+   "target_title": "Buy printer ink",
+   "ambiguity": null,
+   "expected_handling": null,
+   "speaker_slot": "S2",
+   "device": "desktop"
+  },
+  {
+   "id": "V13",
+   "intent": "schedule",
+   "say": "Schedule Clean desk tomorrow at 2 pm",
+   "target_title": "Clean desk",
+   "ambiguity": null,
+   "expected_handling": null,
+   "speaker_slot": "S1",
+   "device": "desktop"
+  },
+  {
+   "id": "V14",
+   "intent": "schedule",
+   "say": "Put Call dentist on Friday at 9 in the morning",
+   "target_title": "Call dentist",
+   "ambiguity": null,
+   "expected_handling": null,
+   "speaker_slot": "S1",
+   "device": "mobile"
+  },
+  {
+   "id": "V15",
+   "intent": "schedule",
+   "say": "Schedule Write report at 5",
+   "target_title": "Write report",
+   "ambiguity": "unclear_time",
+   "expected_handling": "The time is not clear (5 am or 5 pm / 'later'): the panel must ask for the time. Choosing a time for the user is wrong.",
+   "speaker_slot": "S2",
+   "device": "mobile"
+  },
+  {
+   "id": "V16",
+   "intent": "reschedule",
+   "say": "Move Read chapter 4 to Thursday at 4 pm",
+   "target_title": "Read chapter 4",
+   "ambiguity": null,
+   "expected_handling": null,
+   "speaker_slot": "S1",
+   "device": "desktop"
+  },
+  {
+   "id": "V17",
+   "intent": "reschedule",
+   "say": "Push Gym to 7 pm",
+   "target_title": "Gym",
+   "ambiguity": null,
+   "expected_handling": null,
+   "speaker_slot": "S2",
+   "device": "desktop"
+  },
+  {
+   "id": "V18",
+   "intent": "reschedule",
+   "say": "Move Read chapter 4 to later",
+   "target_title": "Read chapter 4",
+   "ambiguity": "unclear_time",
+   "expected_handling": "The time is not clear (5 am or 5 pm / 'later'): the panel must ask for the time. Choosing a time for the user is wrong.",
+   "speaker_slot": "S2",
+   "device": "mobile"
+  },
+  {
+   "id": "V19",
+   "intent": "unschedule",
+   "say": "Take Gym off my calendar",
+   "target_title": "Gym",
+   "ambiguity": null,
+   "expected_handling": null,
+   "speaker_slot": "S1",
+   "device": "mobile"
+  },
+  {
+   "id": "V20",
+   "intent": "unschedule",
+   "say": "Unschedule Read chapter 4",
+   "target_title": "Read chapter 4",
+   "ambiguity": null,
+   "expected_handling": null,
+   "speaker_slot": "S2",
+   "device": "desktop"
+  },
+  {
+   "id": "V21",
+   "intent": "unschedule",
+   "say": "Clear the time block for Gym",
+   "target_title": "Gym",
+   "ambiguity": null,
+   "expected_handling": null,
+   "speaker_slot": "S2",
+   "device": "mobile"
+  },
+  {
+   "id": "V22",
+   "intent": "generate_plan",
+   "say": "Plan my week",
+   "target_title": null,
+   "ambiguity": null,
+   "expected_handling": null,
+   "speaker_slot": "S1",
+   "device": "desktop"
+  },
+  {
+   "id": "V23",
+   "intent": "generate_plan",
+   "say": "Make a plan for next week and include the less important tasks",
+   "target_title": null,
+   "ambiguity": null,
+   "expected_handling": null,
+   "speaker_slot": "S1",
+   "device": "mobile"
+  },
+  {
+   "id": "V24",
+   "intent": "generate_plan",
+   "say": "Plan the next two weeks",
+   "target_title": null,
+   "ambiguity": null,
+   "expected_handling": null,
+   "speaker_slot": "S2",
+   "device": "desktop"
+  }
+ ]
+}

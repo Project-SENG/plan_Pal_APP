@@ -18,7 +18,7 @@ h1 { margin: 0; font-size: 28px; line-height: 36px; }
 h2 { font-size: 18px; line-height: 26px; }
 p { margin: 0; }
 a { color: var(--pp-primary); }
-a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible {
+a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible, summary:focus-visible {
   outline: var(--pp-focus-width) solid var(--pp-primary);
   outline-offset: var(--pp-focus-offset);
 }

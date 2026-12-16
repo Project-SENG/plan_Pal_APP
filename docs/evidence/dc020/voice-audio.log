@@ -1,27 +1,27 @@
 ﻿# DC-020 evidence: DC-020 audio + key/log guards
 # command:   npx vitest run tests/foundation/voice-audio.test.ts --reporter=verbose
-# started:   2026-12-15T20:56:58Z
+# started:   2026-12-15T21:48:17Z
 # exit code: 0
 
 
  RUN  v5.1.0 <repo>
 
  ✓ tests/foundation/voice-audio.test.ts > WAV encoding in the browser matches what the server accepts > encodes 16-bit mono 16 kHz PCM with an exact header 3ms
- ✓ tests/foundation/voice-audio.test.ts > WAV encoding in the browser matches what the server accepts > clamps and scales samples to 16-bit 1ms
- ✓ tests/foundation/voice-audio.test.ts > WAV encoding in the browser matches what the server accepts > a full 30-second recording passes the server check; one sample more does not 15ms
- ✓ tests/foundation/voice-audio.test.ts > downsampling and joining > converts 48 kHz and 44.1 kHz input to 16 kHz with the right length 7ms
+ ✓ tests/foundation/voice-audio.test.ts > WAV encoding in the browser matches what the server accepts > clamps and scales samples to 16-bit 0ms
+ ✓ tests/foundation/voice-audio.test.ts > WAV encoding in the browser matches what the server accepts > a full 30-second recording passes the server check; one sample more does not 12ms
+ ✓ tests/foundation/voice-audio.test.ts > downsampling and joining > converts 48 kHz and 44.1 kHz input to 16 kHz with the right length 6ms
  ✓ tests/foundation/voice-audio.test.ts > downsampling and joining > averages each window (keeps a steady level, removes alternating noise) 0ms
  ✓ tests/foundation/voice-audio.test.ts > downsampling and joining > never keeps more than the 30-second cap 0ms
  ✓ tests/foundation/voice-audio.test.ts > capture problems are explicit > maps browser errors 0ms
  ✓ tests/foundation/voice-audio.test.ts > capture problems are explicit > checks the browser before asking for the microphone 0ms
- ✓ tests/foundation/voice-audio.test.ts > transcript to task > uses short text as the title and keeps long text in notes 0ms
- ✓ tests/foundation/voice-audio.test.ts > transcript to task > formats the timer 0ms
- ✓ tests/foundation/voice-audio.test.ts > security guards > the provider key, model settings and provider host never appear in frontend code 8ms
+ ✓ tests/foundation/voice-audio.test.ts > the voice page stops at the editable transcript (Section 6 pipeline) > never writes a task itself: no /api/v1/tasks call in the voice code (actions go interpret -> preview -> confirm) 1ms
+ ✓ tests/foundation/voice-audio.test.ts > timer > formats the timer 0ms
+ ✓ tests/foundation/voice-audio.test.ts > security guards > the provider key, model settings and provider host never appear in frontend code 9ms
  ✓ tests/foundation/voice-audio.test.ts > security guards > the voice path neither logs nor stores audio 2ms
 
  Test Files  1 passed (1)
       Tests  12 passed (12)
-   Start at  23:56:59
-   Duration  255ms (tests 52%, import 24%, transform 17%, worker 7%)
+   Start at  00:48:18
+   Duration  194ms (tests 56%, import 22%, transform 16%, worker 6%)
 
 

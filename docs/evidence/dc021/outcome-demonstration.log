@@ -1,0 +1,159 @@
+﻿# DC-021 evidence: Outcome demonstration
+# command:   node --import tsx docs/evidence/dc021/outcome-demo.ts
+# started:   2026-12-15T22:55:40Z
+# exit code: 0
+
+Reference: Wed 16 Dec, 13:00 Europe/Istanbul. Every line is a DRAFT; nothing is changed until DC-022 confirms it.
+
+OK   "Add "Prepare slides" for 90 minutes, due Friday, note: for the Monday review"
+      model copied: "due Friday"
+      -> create_task: create "Prepare slides", 90 min, due Fri 18 Dec, 23:59
+OK   "Rename call dentist to Call the dentist and make it due tomorrow at 5pm"
+      model copied: "tomorrow at 5pm"
+      -> edit_task: edit "Call dentist": title="Call the dentist", due_at=Thu 17 Dec, 17:00
+OK   "Mark write report as done"
+      -> complete_task: complete "Write report"
+OK   "Reopen pay rent"
+      -> reopen_task: reopen "Pay rent"
+OK   "Schedule write report tomorrow at 09:00"
+      model copied: "tomorrow at 09:00"
+      -> schedule: schedule "Write report" Thu 17 Dec, 09:00 to Thu 17 Dec, 10:00
+OK   "Move read chapter 4 to Friday 2pm"
+      model copied: "Friday 2pm"
+      -> reschedule: move "Read chapter 4" to Fri 18 Dec, 14:00 to Fri 18 Dec, 14:30
+OK   "Take read chapter 4 off my calendar"
+      -> unschedule: unschedule "Read chapter 4"
+OK   "Plan my week"
+      -> generate_plan: propose a plan Mon 14 Dec, 00:00 to Mon 21 Dec, 00:00 (nothing applied)
+OK   "Plan next week and include quick tasks"
+      -> generate_plan: propose a plan Mon 21 Dec, 00:00 to Mon 28 Dec, 00:00 (nothing applied)
+OK   "Complete team meeting notes"
+      -> complete_task: (nothing to confirm yet)
+      ?  You have 2 tasks called "Team meeting notes". Which one do you mean? Choices: "Team meeting notes" (05), "Team meeting notes" (06).
+OK   "Schedule gym tomorrow at 5"
+      model copied: "tomorrow at 5"
+      -> schedule: (nothing to confirm yet)
+      ?  Did you mean 5 in the morning or 5 in the evening?
+OK   "Schedule gym tomorrow"
+      model copied: "tomorrow"
+      -> schedule: (nothing to confirm yet)
+      ?  At what time on 2026-12-17?
+OK   "Complete task 99999999-9999-4999-8999-999999999999"
+      -> complete_task: (nothing to confirm yet)
+      ?  Which task do you mean?
+OK   "Complete task 30000000-0000-4000-8000-000000000007"
+      -> complete_task: complete "Gym"
+OK   "Delete write report"
+      -> no intent: (nothing to confirm yet)
+      ?  Deleting isn't available by command, to avoid removing the wrong task. Open the task to delete it. I can add, edit, complete or reopen a task, schedule, move or unschedule it, or plan your week.
+OK   "What is the weather?"
+      -> no intent: (nothing to confirm yet)
+      ?  I couldn't tell what to do. I can add, edit, complete or reopen a task, schedule, move or unschedule it, or plan your week.
+OK   "Complete buy flowers"
+      -> complete_task: (nothing to confirm yet)
+      ?  I couldn't find a task matching "buy flowers". Which task do you mean?
+OK   "Complete pay rent"
+      -> complete_task: (nothing to confirm yet)
+      ?  "Pay rent" is already completed.
+OK   "Add a task"
+      -> create_task: (nothing to confirm yet)
+      ?  What should the new task be called?
+OK   "Schedule team meeting notes tomorrow 15:00"
+      model copied: "tomorrow 15:00"
+      -> schedule: (nothing to confirm yet)
+      ?  You have 2 tasks called "Team meeting notes". Which one do you mean? Choices: "Team meeting notes" (05), "Team meeting notes" (06).
+OK   "Schedule clean desk tomorrow at 15:00"
+      model copied: "tomorrow at 15:00"
+      -> schedule: (nothing to confirm yet)
+      ?  "Clean desk" has no duration yet. Set how long it takes on the task first, then schedule it.
+OK   "Schedule gym today at 08:00"
+      model copied: "today at 08:00"
+      -> schedule: (nothing to confirm yet)
+      ?  That time has already passed. Choose a later time.
+OK   "Schedule write report on Saturday at 16:00"
+      model copied: "on Saturday at 16:00"
+      -> schedule: schedule "Write report" Sat 19 Dec, 16:00 to Sat 19 Dec, 17:00
+      ?  This ends after the deadline of "Write report". Confirm only if that is what you want.
+OK   "Schedule read chapter 4 tomorrow at 16:00"
+      model copied: "tomorrow at 16:00"
+      -> reschedule: move "Read chapter 4" to Thu 17 Dec, 16:00 to Thu 17 Dec, 16:30
+OK   "Edit gym"
+      -> edit_task: (nothing to confirm yet)
+      ?  What should change on "Gym": the title, notes, duration or deadline?
+OK   "Schedule gym next Friday at 3pm"
+      model copied: "next Friday at 3pm"
+      -> schedule: (nothing to confirm yet)
+      ?  Which date do you mean by "next Friday at 3pm"? Friday 18 December 2026 or Friday 25 December 2026?
+OK   "Make write report due 03/04"
+      model copied: "03/04"
+      -> edit_task: (nothing to confirm yet)
+      ?  Which date do you mean by "03/04"? 3 April or March 4?
+OK   "Add buy milk, due by 5pm"
+      model copied: "by 5pm"
+      -> create_task: create "Buy milk", due Wed 16 Dec, 17:00
+OK   "Write report is due tomorrow at 5"
+      model copied: "tomorrow at 5"
+      -> edit_task: (nothing to confirm yet)
+      ?  Did you mean 5 in the morning or 5 in the evening?
+OK   "Schedule gym next Monday at 9am"
+      model copied: "2026-12-28 at 09:00"
+      -> schedule: (nothing to confirm yet)
+      ?  When should it happen? Give a day and a time.
+OK   "Put gym in my calendar tomorrow at 5"
+      model copied: "tomorrow at 5pm"
+      -> schedule: (nothing to confirm yet)
+      ?  When should it happen? Give a day and a time.
+OK   "Make write report due tomorrow at 5"
+      model copied: "tomorrow"
+      -> edit_task: (nothing to confirm yet)
+      ?  Did you mean 5 in the morning or 5 in the evening?
+OK   "Schedule gym tomorrow at 5:30"
+      model copied: "tomorrow at 5:30"
+      -> schedule: (nothing to confirm yet)
+      ?  Did you mean 5:30 in the morning or 5:30 in the evening?
+OK   "Make write report due Friday at 5:30"
+      model copied: "Friday at 5:30"
+      -> edit_task: (nothing to confirm yet)
+      ?  Did you mean 5:30 in the morning or 5:30 in the evening?
+OK   "Schedule gym tomorrow at 12:30"
+      model copied: "tomorrow at 12:30"
+      -> schedule: (nothing to confirm yet)
+      ?  Did you mean 12:30 in the afternoon or just after midnight?
+OK   "Schedule gym tomorrow at 17:30"
+      model copied: "tomorrow at 17:30"
+      -> schedule: schedule "Gym" Thu 17 Dec, 17:30 to Thu 17 Dec, 18:15
+OK   "Schedule gym tomorrow 5"
+      model copied: "tomorrow 5"
+      -> schedule: (nothing to confirm yet)
+      ?  Did you mean 5 in the morning or 5 in the evening?
+OK   "Schedule gym tomorrow around 5"
+      model copied: "tomorrow around 5"
+      -> schedule: (nothing to confirm yet)
+      ?  Did you mean 5 in the morning or 5 in the evening?
+OK   "Add buy apples at 2 shops"
+      -> create_task: create "buy apples at 2 shops"
+OK   "Add review by 5 people, due Friday"
+      model copied: "due Friday"
+      -> create_task: create "review by 5 people", due Fri 18 Dec, 23:59
+OK   "Schedule gym tomorrow at 5pm or 6pm"
+      model copied: "tomorrow at 5pm"
+      -> schedule: (nothing to confirm yet)
+      ?  5pm or 6pm?
+OK   "Schedule gym tomorrow at 5 or 6"
+      model copied: "tomorrow at 5"
+      -> schedule: (nothing to confirm yet)
+      ?  Did you mean 5 in the morning or 5 in the evening? 5 or 6?
+OK   "Add stretch for 5 minutes"
+      -> create_task: (nothing to confirm yet)
+      ?  A task can last from 15 minutes to 8 hours. How long should it take?
+OK   "Complete the report, or maybe the slides"
+      -> complete_task: (nothing to confirm yet)
+      ?  Did you mean the report or the slides?
+OK   "Move the report somewhere later"
+      -> schedule: (nothing to confirm yet)
+      ?  When should it happen? Give a day and a time. When should it move to?
+OK   "Done with the report"
+      -> complete_task: complete "Write report"
+
+46 sentences, 0 mismatches. OUTCOME: PASS
+

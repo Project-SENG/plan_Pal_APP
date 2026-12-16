@@ -1,0 +1,19 @@
+$ npm run test:profile:db
+
+> plan-pal@0.0.0 test:profile:db
+> node --env-file-if-exists=.env node_modules/vitest/vitest.mjs run --config vitest.profile-db.config.ts
+
+
+ RUN  v5.1.0 <repo>
+
+
+ Test Files  1 passed (1)
+      Tests  10 passed (10)
+   Start at  02:51:06
+   Duration  8.04s (tests 94%, import 4%, transform 2%)
+
+
+.env not found. Continuing without it.
+
+
+Exit code: 0

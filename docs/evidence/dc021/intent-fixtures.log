@@ -1,0 +1,78 @@
+﻿# DC-021 evidence: DC-021 intent fixtures (verbose)
+# command:   npx vitest run tests/foundation/command-resolve.test.ts --reporter=verbose
+# started:   2026-12-15T22:55:37Z
+# exit code: 0
+
+
+ RUN  v5.1.0 <repo>
+
+ ✓ tests/foundation/command-resolve.test.ts > intent fixtures > cover all eight supported intents 1ms
+ ✓ tests/foundation/command-resolve.test.ts > intent fixtures > every fixture sentence is unique (the fake interpreter answers by sentence) 0ms
+ ✓ tests/foundation/command-resolve.test.ts > intent fixtures > create a task with notes, duration and a day-only deadline 45ms
+ ✓ tests/foundation/command-resolve.test.ts > intent fixtures > edit a task title and deadline time 2ms
+ ✓ tests/foundation/command-resolve.test.ts > intent fixtures > complete an open task 0ms
+ ✓ tests/foundation/command-resolve.test.ts > intent fixtures > reopen a completed task 0ms
+ ✓ tests/foundation/command-resolve.test.ts > intent fixtures > schedule a task tomorrow morning (end = start + task duration) 1ms
+ ✓ tests/foundation/command-resolve.test.ts > intent fixtures > reschedule a scheduled task (keeps the block length) 1ms
+ ✓ tests/foundation/command-resolve.test.ts > intent fixtures > unschedule a scheduled task 0ms
+ ✓ tests/foundation/command-resolve.test.ts > intent fixtures > plan this week (a proposal request only) 1ms
+ ✓ tests/foundation/command-resolve.test.ts > intent fixtures > plan next week including Q3 1ms
+ ✓ tests/foundation/command-resolve.test.ts > intent fixtures > duplicate title asks the user to choose 1ms
+ ✓ tests/foundation/command-resolve.test.ts > intent fixtures > ambiguous time (no am/pm) asks a question 0ms
+ ✓ tests/foundation/command-resolve.test.ts > intent fixtures > missing time asks a question 0ms
+ ✓ tests/foundation/command-resolve.test.ts > intent fixtures > model-supplied foreign id is rejected and never used 0ms
+ ✓ tests/foundation/command-resolve.test.ts > intent fixtures > a typed id of the owner's own task is accepted 0ms
+ ✓ tests/foundation/command-resolve.test.ts > intent fixtures > deletion is not a supported command 0ms
+ ✓ tests/foundation/command-resolve.test.ts > intent fixtures > unknown request asks what to do 0ms
+ ✓ tests/foundation/command-resolve.test.ts > intent fixtures > no matching task asks which one 0ms
+ ✓ tests/foundation/command-resolve.test.ts > intent fixtures > completing an already completed task explains instead of guessing 0ms
+ ✓ tests/foundation/command-resolve.test.ts > intent fixtures > create without a title asks for one 0ms
+ ✓ tests/foundation/command-resolve.test.ts > intent fixtures > duplicate titles are resolved before anything else is decided 0ms
+ ✓ tests/foundation/command-resolve.test.ts > intent fixtures > scheduling a task without a duration asks for one first 0ms
+ ✓ tests/foundation/command-resolve.test.ts > intent fixtures > a time in the past asks for a later one 0ms
+ ✓ tests/foundation/command-resolve.test.ts > intent fixtures > scheduling past the deadline keeps the draft but asks to confirm 0ms
+ ✓ tests/foundation/command-resolve.test.ts > intent fixtures > scheduling an already scheduled task becomes a move 1ms
+ ✓ tests/foundation/command-resolve.test.ts > intent fixtures > edit without any change asks what to change 0ms
+ ✓ tests/foundation/command-resolve.test.ts > intent fixtures > "next Friday" could mean two dates, so it is asked, not guessed 0ms
+ ✓ tests/foundation/command-resolve.test.ts > intent fixtures > a numeric date with unknown day/month order is asked 0ms
+ ✓ tests/foundation/command-resolve.test.ts > intent fixtures > a time alone means today when it is still ahead 0ms
+ ✓ tests/foundation/command-resolve.test.ts > intent fixtures > an ambiguous deadline hour asks am or pm 0ms
+ ✓ tests/foundation/command-resolve.test.ts > intent fixtures > a model that changes the user's date words is not trusted (a week-wrong "next Monday") 0ms
+ ✓ tests/foundation/command-resolve.test.ts > intent fixtures > a model that adds "pm" the user never said is not trusted 0ms
+ ✓ tests/foundation/command-resolve.test.ts > intent fixtures > a bare hour in the user's text is asked even if the model leaves it out of the phrase 0ms
+ ✓ tests/foundation/command-resolve.test.ts > intent fixtures > "at 5:30" (hour and minutes, no am/pm) asks morning or evening 0ms
+ ✓ tests/foundation/command-resolve.test.ts > intent fixtures > a deadline "Friday at 5:30" asks instead of becoming 05:30 0ms
+ ✓ tests/foundation/command-resolve.test.ts > intent fixtures > "12:30" asks afternoon or just after midnight 0ms
+ ✓ tests/foundation/command-resolve.test.ts > intent fixtures > a 24-hour time ("17:30") is clear and drafted 0ms
+ ✓ tests/foundation/command-resolve.test.ts > intent fixtures > "tomorrow 5" asks about the time, not the date 0ms
+ ✓ tests/foundation/command-resolve.test.ts > intent fixtures > "around 5" asks about the time, not the date 0ms
+ ✓ tests/foundation/command-resolve.test.ts > intent fixtures > a number in the task title is not a time ("at 2 shops") 0ms
+ ✓ tests/foundation/command-resolve.test.ts > intent fixtures > a number in the task title is not a time ("by 5 people"), and the real deadline still resolves 0ms
+ ✓ tests/foundation/command-resolve.test.ts > intent fixtures > reviewer example: "gym tomorrow at 5pm or 6pm" with the model picking one is asked 0ms
+ ✓ tests/foundation/command-resolve.test.ts > intent fixtures > reviewer example: "gym tomorrow at 5 or 6" asks am/pm and which time 0ms
+ ✓ tests/foundation/command-resolve.test.ts > intent fixtures > a duration out of range asks and drafts nothing (same as a bad deadline) 0ms
+ ✓ tests/foundation/command-resolve.test.ts > intent fixtures > a model-reported ambiguity blocks an otherwise complete action 0ms
+ ✓ tests/foundation/command-resolve.test.ts > intent fixtures > model ambiguities are added to the server's own questions 0ms
+ ✓ tests/foundation/command-resolve.test.ts > intent fixtures > partial title words find the one matching task 0ms
+ ✓ tests/foundation/command-resolve.test.ts > safety rules > never copies a model-supplied foreign id anywhere into the draft 1ms
+ ✓ tests/foundation/command-resolve.test.ts > safety rules > a foreign id with a valid title phrase still resolves only to the owner's task 0ms
+ ✓ tests/foundation/command-resolve.test.ts > safety rules > every draft without a payload asks at least one question (DC-002) 7ms
+ ✓ tests/foundation/command-resolve.test.ts > safety rules > candidates are capped at 10 1ms
+ ✓ tests/foundation/command-resolve.test.ts > clock times without am/pm (re-review) > asks for an hour 1-12 with or without minutes, after a day word or a preposition 0ms
+ ✓ tests/foundation/command-resolve.test.ts > clock times without am/pm (re-review) > leaves clear times and non-times alone 0ms
+ ✓ tests/foundation/command-resolve.test.ts > clock times without am/pm (re-review) > 12:30 is asked as afternoon or just after midnight 0ms
+ ✓ tests/foundation/command-resolve.test.ts > clock times without am/pm (re-review) > a clock time in the user's text outside the task name is still asked, even if the model drops it 0ms
+ ✓ tests/foundation/command-resolve.test.ts > exact local times across clock changes (America/New_York) > a skipped local time (spring forward) asks for another time 1ms
+ ✓ tests/foundation/command-resolve.test.ts > exact local times across clock changes (America/New_York) > a repeated local time (fall back) asks for another time 0ms
+ ✓ tests/foundation/command-resolve.test.ts > exact local times across clock changes (America/New_York) > an ordinary time converts with the right offset on each side of the change 1ms
+ ✓ tests/foundation/command-resolve.test.ts > exact local times across clock changes (America/New_York) > an invalid calendar date asks instead of rolling over 0ms
+ ✓ tests/foundation/command-resolve.test.ts > interpreter output schema > accepts exactly the schema 1ms
+ ✓ tests/foundation/command-resolve.test.ts > interpreter output schema > rejects extra fields, wrong types, bad times and non-JSON 0ms
+ ✓ tests/foundation/command-resolve.test.ts > interpreter output schema > the prompt gives the model no date to compute from, and never task ids (review: no model date arithmetic) 0ms
+
+ Test Files  1 passed (1)
+      Tests  63 passed (63)
+   Start at  01:55:38
+   Duration  337ms (import 51%, tests 33%, transform 14%, worker 2%)
+
+

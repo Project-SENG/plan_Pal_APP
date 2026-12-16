@@ -1,0 +1,18 @@
+> plan-pal@0.0.0 test:schedule:db
+> node --env-file-if-exists=.env node_modules/vitest/vitest.mjs run --config vitest.schedule-db.config.ts
+
+npm.cmd : .env not found. Continuing without it.
+At line:10 char:9
++  $raw = npm.cmd run $suite 2>&1 | Out-String -Width 4096
++         ~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (.env not found. Continuing without it.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+
+
+ RUN  v5.1.0 <repo>
+
+
+ Test Files  1 passed (1)
+      Tests  7 passed (7)
+   Start at  09:39:46
+   Duration  27.30s (tests 97%, import 2%, transform 1%)

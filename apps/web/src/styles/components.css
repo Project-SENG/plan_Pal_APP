@@ -46,7 +46,7 @@
   border: 1px solid transparent; border-radius: var(--pp-radius-control); background: transparent; color: var(--pp-text-primary); cursor: pointer; }
 .pp-icon-btn:hover { background: var(--pp-selected-surface); }
 .pp-icon-btn svg { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.75; fill: none; stroke-linecap: round; stroke-linejoin: round; }
-@media (pointer: coarse) { .pp-icon-btn, .pp-btn, .pp-input { min-height: 44px; min-width: 44px; } }
+/* The coarse-pointer 44px minimum is declared after the input and navigation rules below so their base min-height does not override it (DC-028). */
 
 /* ---------- Input ---------- */
 .pp-field { display: grid; gap: var(--pp-space-1); }
@@ -123,3 +123,9 @@
 .pp-nav-item:hover { background: var(--pp-canvas); }
 .pp-nav-item[aria-current="page"] { background: var(--pp-selected-surface); font-weight: 600; box-shadow: inset 3px 0 0 var(--pp-primary); }
 .pp-link { color: var(--pp-primary); text-decoration: underline; }
+
+/* ---------- Touch targets: 44px minimum on coarse pointers (after the base rules it overrides) ---------- */
+@media (pointer: coarse) {
+  .pp-icon-btn, .pp-btn, .pp-input { min-height: 44px; min-width: 44px; }
+  .pp-nav-item { min-height: 44px; }
+}

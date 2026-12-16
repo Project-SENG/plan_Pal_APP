@@ -1,0 +1,94 @@
+{
+  "task": "DC-023",
+  "date": "2026-12-16",
+  "branch": "arda-dc-023",
+  "base": "2d7a9c612f3471930e9fa10666a2a41e048bc668",
+  "tested": "61b3badedcb19f6fc4c341d142e865d13fdbacef",
+  "runtime": {
+    "node": "v24.21.0",
+    "npm": "11.19.0",
+    "database": "Loopback PostgreSQL, disposable databases",
+    "browser": "Playwright Chromium project, system Chrome, fake audio device",
+    "provider": "Local HTTP fixtures only"
+  },
+  "changed": [
+    "apps/web/src/features/RoutePage.tsx",
+    "apps/web/src/features/command/CommandPanel.tsx",
+    "apps/web/src/features/command/ReviewFields.tsx",
+    "apps/web/src/features/command/command.css",
+    "apps/web/src/features/command/draft.ts",
+    "apps/web/src/features/plan/PlanReviewPage.tsx",
+    "apps/web/src/features/voice/VoicePage.tsx",
+    "apps/web/src/features/voice/recorder.ts",
+    "docs/architecture/command-interpretation.md",
+    "tests/e2e/command-live.spec.ts",
+    "tests/e2e/voice-live.spec.ts",
+    "tests/e2e/voice.spec.ts",
+    "tests/foundation/command-panel.test.ts",
+    "tsconfig.tests.json"
+  ],
+  "commands": [
+    {
+      "command": "npm run lint",
+      "log": "logs/lint.log",
+      "exit": 0,
+      "result": "passed"
+    },
+    {
+      "command": "npm run typecheck",
+      "log": "logs/typecheck.log",
+      "exit": 0,
+      "result": "passed"
+    },
+    {
+      "command": "npm test",
+      "log": "logs/test.log",
+      "exit": 0,
+      "result": "640 passed | 3 skipped (643)"
+    },
+    {
+      "command": "npm run build",
+      "log": "logs/build.log",
+      "exit": 0,
+      "result": "passed"
+    },
+    {
+      "command": "npm run test:e2e",
+      "log": "logs/test-e2e.log",
+      "exit": 0,
+      "result": "60 passed"
+    },
+    {
+      "command": "npm run test:integration",
+      "log": "logs/test-integration.log",
+      "exit": 0,
+      "result": "319 passed (319)"
+    },
+    {
+      "command": "npm run test:commands:db",
+      "log": "logs/test-commands-db.log",
+      "exit": 0,
+      "result": "17 passed (17)"
+    }
+  ],
+  "screenshots": [
+    "screenshots/clarification-1440.png",
+    "screenshots/clarification-390.png",
+    "screenshots/clarification-768.png",
+    "screenshots/done-1440.png",
+    "screenshots/done-390.png",
+    "screenshots/done-768.png",
+    "screenshots/listening-1440.png",
+    "screenshots/listening-390.png",
+    "screenshots/listening-768.png",
+    "screenshots/preview-1440.png",
+    "screenshots/preview-390.png",
+    "screenshots/preview-768.png",
+    "screenshots/schedule-1440.png",
+    "screenshots/schedule-390.png",
+    "screenshots/schedule-768.png",
+    "screenshots/transcript-1440.png",
+    "screenshots/transcript-390.png",
+    "screenshots/transcript-768.png"
+  ]
+}

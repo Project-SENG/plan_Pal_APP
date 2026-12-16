@@ -1,0 +1,51 @@
+# DC-021 evidence: mutation check WITH the PostgreSQL mutations
+# where:     the assistant's Linux sandbox (NOT a team machine: the team machines have no local PostgreSQL)
+# database:  embedded PostgreSQL 18, migrations 001-003 applied by scripts/db/migrate.mjs
+# command:   node --env-file-if-exists=.env docs/evidence/dc021/mutation-check.mjs --with-database
+# date:      2026-12-15T22:28:25Z
+
+DC-021 mutation check: 20 deliberate bugs (including PostgreSQL)
+
+CAUGHT  duplicate titles: take the first match instead of asking
+        tests: tests/foundation/command-resolve.test.ts  ->  3 failed | 60 passed (63)
+CAUGHT  trust a model-supplied task id that is not the owner's
+        tests: tests/foundation/command-resolve.test.ts  ->  3 failed | 60 passed (63)
+CAUGHT  ignore the model's reported ambiguities
+        tests: tests/foundation/command-resolve.test.ts  ->  4 failed | 59 passed (63)
+CAUGHT  trust date words the user never said (no check against the text)
+        tests: tests/foundation/command-resolve.test.ts  ->  2 failed | 61 passed (63)
+CAUGHT  trust the model on am/pm (no bare-hour check in the user's text)
+        tests: tests/foundation/command-resolve.test.ts  ->  2 failed | 61 passed (63)
+CAUGHT  an unclear time inside the date phrase is not asked
+        tests: tests/foundation/command-resolve.test.ts  ->  5 failed | 58 passed (63)
+CAUGHT  "5:30" / "12:30" (hour with minutes) not treated as unclear (re-review)
+        tests: tests/foundation/command-resolve.test.ts  ->  6 failed | 57 passed (63)
+CAUGHT  "tomorrow 5" (bare number after a day word) not treated as unclear (re-review)
+        tests: tests/foundation/command-resolve.test.ts  ->  2 failed | 61 passed (63)
+CAUGHT  task titles are scanned for clock times ("at 2 shops" asked) (re-review)
+        tests: tests/foundation/command-resolve.test.ts  ->  2 failed | 61 passed (63)
+CAUGHT  a day-only deadline becomes the start of the day
+        tests: tests/foundation/command-resolve.test.ts  ->  2 failed | 61 passed (63)
+CAUGHT  allow a start time in the past
+        tests: tests/foundation/command-resolve.test.ts  ->  1 failed | 62 passed (63)
+CAUGHT  an out-of-range duration is silently dropped on create
+        tests: tests/foundation/command-resolve.test.ts  ->  1 failed | 62 passed (63)
+CAUGHT  skip the clock-change (nonexistent time) check
+        tests: tests/foundation/command-resolve.test.ts  ->  1 failed | 62 passed (63)
+CAUGHT  send the strict local schema (with maxLength) to the provider
+        tests: tests/foundation/commands-route.test.ts  ->  1 failed | 15 passed (16)
+CAUGHT  let the provider store the request (store: true)
+        tests: tests/foundation/commands-route.test.ts  ->  1 failed | 15 passed (16)
+CAUGHT  let Free (not allowlisted) owners through to the provider
+        tests: tests/foundation/commands-route.test.ts  ->  1 failed | 15 passed (16)
+CAUGHT  no per-minute limit
+        tests: tests/foundation/commands-route.test.ts  ->  1 failed | 15 passed (16)
+CAUGHT  no one-in-flight limit
+        tests: tests/foundation/commands-route.test.ts  ->  1 failed | 15 passed (16)
+CAUGHT  hidden task write during interpretation (PostgreSQL)
+        tests: --config vitest.integration.config.ts tests/integration/commands  ->  12 failed | 42 passed (54)
+CAUGHT  use the client's timezone_hint instead of the profile time zone (PostgreSQL)
+        tests: --config vitest.integration.config.ts tests/integration/commands  ->  12 failed | 42 passed (54)
+
+20 planted, 20 caught, 0 missed or not applied. Files restored: yes.
+MUTATION CHECK: PASS

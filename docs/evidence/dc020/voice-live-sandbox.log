@@ -4,14 +4,12 @@
 # api:       apps/api built with tsc (apps/api/dist/server.js), started by tests/e2e/live-stack.ts
 # provider:  local stand-in via OPENAI_BASE_URL (no key, no internet)
 # command:   npx playwright test tests/e2e/voice-live.spec.ts --reporter=list
-# date:      2026-12-15T20:40:02Z
+# date:      2026-12-15T21:30:11Z
 
 
 Running 1 test using 1 worker
 
-(node:5358) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
-(Use `node --trace-warnings ...` to show where the warning was created)
-  ✓  1 [chromium] › tests/e2e/voice-live.spec.ts:56:1 › real API and database: speech becomes editable text, then a saved task; no audio is stored or logged (3.7s)
+  ✓  1 [chromium] › tests/e2e/voice-live.spec.ts:56:1 › real API and database: speech becomes editable text; nothing is saved, and no audio is stored or logged (3.7s)
 
-  1 passed (5.6s)
+  1 passed (5.8s)
 exit code: 0

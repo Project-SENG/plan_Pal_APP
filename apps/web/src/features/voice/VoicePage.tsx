@@ -1,16 +1,10 @@
-/**
- * DC-020 voice capture: record up to 30 seconds, send it once for
- * transcription, then edit the text and add it as a task.
- * Audio stays in memory on this page only; nothing is stored or logged.
- */
+import { CommandPanel } from '../command/CommandPanel';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { useQueryClient } from '@tanstack/react-query';
 import { Banner, EmptyState, LoadingRows } from '../../components/Parts';
 import { useShell } from '../../shell/ShellContext';
 import { useIdentity } from '../identity/IdentityContext';
-import { ApiError } from '../identity/session';
-import { CAPTURE_MESSAGES, formatSeconds, MAX_SECONDS, taskFromTranscript, type CaptureProblem } from './audio';
+import { CAPTURE_MESSAGES, formatSeconds, MAX_SECONDS, type CaptureProblem } from './audio';
 import { checkAvailability, transcribe, uploadFailure, type Availability, type UploadFailure } from './api';
 import { browserCaptureProblem, CaptureCancelled, CaptureError, VoiceRecorder } from './recorder';
 import './voice.css';
@@ -28,7 +22,7 @@ type Step =
 function Page({ children }: { children: ReactNode }) {
   return (
     <div className="sh-page vc-page">
-      <div className="sh-page-head"><h1 tabIndex={-1}>Voice capture</h1></div>
+      <div className="sh-page-head"><h1 tabIndex={-1}>Type or speak a command</h1></div>
       {children}
     </div>
   );
@@ -46,13 +40,11 @@ export function VoicePage() {
 function VoiceCapture() {
   const { account } = useIdentity();
   const { openAddTask, notify } = useShell();
-  const cache = useQueryClient();
   const [availability, setAvailability] = useState<Availability | 'checking'>('checking');
   const [step, setStep] = useState<Step>({ kind: 'idle' });
   const [elapsed, setElapsed] = useState(0);
   const [text, setText] = useState('');
   const [limitReached, setLimitReached] = useState(false);
-  const [saving, setSaving] = useState(false);
   const recording = useRef<Blob | null>(null); // kept in memory only, for one retry after a failure
   const upload = useRef(0); // ignore late answers after cancel / unmount
   const recorder = useRef<VoiceRecorder | null>(null);
@@ -136,9 +128,10 @@ function VoiceCapture() {
     }
   };
   const stop = async () => {
+    const attempt = upload.current;
     let blob: Blob | null;
     try { blob = await recorder.current!.stop(); } catch { setStep({ kind: 'capture_problem', problem: 'failed' }); return; }
-    if (blob) await send(blob); // null: the 30-second limit already stopped and sent it
+    if (blob && attempt === upload.current) await send(blob); // null: the 30-second limit already stopped and sent it
   };
   const cancel = async () => {
     upload.current++;
@@ -146,54 +139,67 @@ function VoiceCapture() {
     abortUpload();
     await recorder.current!.cancel();
     setStep({ kind: 'idle' });
+    requestAnimationFrame(() => document.getElementById('cmd-text')?.focus());
   };
   const retry = () => { if (recording.current) void send(recording.current); };
   const discard = () => { recording.current = null; setStep({ kind: 'idle' }); };
 
-  const addTask = async () => {
-    const task = taskFromTranscript(text);
-    if (!task) return;
-    setSaving(true);
+  const controls = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (step.kind === 'starting' || step.kind === 'uploading' || step.kind === 'recording' || step.kind === 'failed') {
+      controls.current?.querySelector('button')?.focus();
+    }
+  }, [step]);
+  const copy = async () => {
     try {
-      await account.request('/api/v1/tasks', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(task) });
-      await cache.invalidateQueries();
-      notify('Task added.');
-      setText('');
-      setStep({ kind: 'idle' });
-    } catch (error) {
-      notify(error instanceof ApiError && error.detail ? error.detail : 'The task could not be added. Your text is still here.', 'error');
-    } finally { setSaving(false); }
+      await navigator.clipboard.writeText(text);
+      notify('Text copied.');
+    } catch {
+      // No clipboard access (older browser or blocked): select the text so the person can copy it.
+      document.querySelector<HTMLTextAreaElement>('#cmd-text')?.select();
+      notify('Press Ctrl+C (or Copy) to copy the selected text.');
+    }
   };
 
   const typing = <button type="button" className="pp-btn" onClick={openAddTask}>Add task by typing</button>;
 
-  if (availability === 'checking') return <Page><LoadingRows /></Page>;
+  const panel = (recorder: ReactNode) => <Page>
+    <CommandPanel text={text} setText={setText} spoken={step.kind === 'text'}
+      focusInput={step.kind === 'capture_problem'} reset={() => { setLimitReached(false); setStep({ kind: 'idle' }); }}
+      recorder={recorder} extras={step.kind === 'text' && <>
+        <button type="button" className="pp-btn" disabled={!text.trim()} onClick={() => void copy()}>Copy text</button>
+        {typing}
+        <button type="button" className="pp-btn" onClick={() => { setText(''); setStep({ kind: 'idle' }); }}>Record again</button>
+      </>} />
+    {limitReached && step.kind === 'text' && <p role="status">Recording stopped at the {MAX_SECONDS}-second limit.</p>}
+  </Page>;
+
+  if (availability === 'checking') return panel(<><LoadingRows /></>);
   if (availability === 'paid') {
-    return (
-      <Page>
+    return panel(
+      <>
         <EmptyState title="Voice capture is a paid feature" text="Type tasks for free, or upgrade to speak them.">
           <Link className="pp-btn pp-btn--primary" to="/plans">See plans</Link>{typing}
         </EmptyState>
-      </Page>
+      </>
     );
   }
   if (availability === 'off') {
-    return <Page><EmptyState title="Voice capture is not available right now" text="Nothing was recorded. You can add tasks by typing.">{typing}</EmptyState></Page>;
+    return panel(<><EmptyState title="Voice capture is not available right now" text="Nothing was recorded. You can add tasks by typing.">{typing}</EmptyState></>);
   }
   if (availability === 'offline' || availability === 'error') {
-    return (
-      <Page>
+    return panel(
+      <>
         <Banner kind="err" action={<button type="button" className="pp-btn" onClick={probe}>Try again</button>}>
           {availability === 'offline' ? 'You appear to be offline. Voice capture needs a connection.' : 'Voice capture could not be checked.'}
         </Banner>
-      </Page>
+      </>
     );
   }
 
   const browserProblem = browserCaptureProblem();
   const recordingNow = step.kind === 'recording';
-  return (
-    <Page>
+  const capture = (
       <section className="vc" aria-label="Recorder">
         <p className="vc-hint">Speak one task, up to {MAX_SECONDS} seconds.</p>
         <p className="vc-hint" data-testid="voice-disclosure">
@@ -210,7 +216,7 @@ function VoiceCapture() {
             {step.failure.message}
           </Banner>
         )}
-        {limitReached && step.kind !== 'recording' && <Banner kind="info">Recording stopped at the {MAX_SECONDS}-second limit.</Banner>}
+        {limitReached && step.kind !== 'recording' && step.kind !== 'text' && <Banner kind="info">Recording stopped at the {MAX_SECONDS}-second limit.</Banner>}
 
         {recordingNow ? (
           <div className="vc-live" role="status" aria-live="polite">
@@ -220,7 +226,7 @@ function VoiceCapture() {
           </div>
         ) : null}
 
-        <div className="sh-actions">
+        <div ref={controls} className="sh-actions" onKeyDown={event => { if (event.key === 'Escape') void cancel(); }}>
           {recordingNow ? (
             <>
               <button type="button" className="pp-btn pp-btn--primary" onClick={() => void stop()}>Stop and transcribe</button>
@@ -241,18 +247,10 @@ function VoiceCapture() {
           ) : null}
         </div>
 
-        {step.kind === 'text' && (
-          <div className="vc-result">
-            <label className="pp-label" htmlFor="vc-text">Transcript (you can edit it)</label>
-            <textarea id="vc-text" className="pp-input vc-text" value={text} maxLength={2000} rows={4} onChange={(event) => setText(event.target.value)} />
-            {text.trim() === '' && <p className="vc-hint">No words were recognised. Record again or type the task.</p>}
-            <div className="sh-actions">
-              <button type="button" className="pp-btn pp-btn--primary" disabled={saving || !taskFromTranscript(text)} onClick={() => void addTask()}>Add as task</button>
-              <button type="button" className="pp-btn" onClick={() => { setText(''); setStep({ kind: 'idle' }); }}>Record again</button>
-            </div>
-          </div>
-        )}
       </section>
-    </Page>
   );
+  if (recordingNow || step.kind === 'starting' || step.kind === 'uploading' || (step.kind === 'failed' && recording.current)) {
+    return <Page>{capture}</Page>;
+  }
+  return panel(capture);
 }

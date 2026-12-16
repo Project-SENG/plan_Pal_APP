@@ -1,6 +1,6 @@
 ﻿# DC-020 evidence: Outcome demonstration
 # command:   node --import tsx docs/evidence/dc020/outcome-demo.ts
-# started:   2026-12-15T20:56:59Z
+# started:   2026-12-15T21:48:18Z
 # exit code: 0
 
 Not signed in, 2 s recording                     -> 401 UNAUTHENTICATED: Sign in to continue.

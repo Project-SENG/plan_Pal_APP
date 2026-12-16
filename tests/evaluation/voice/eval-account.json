@@ -1,0 +1,47 @@
+{
+ "_note": "Synthetic tasks to create through the app in a dedicated EVALUATION account (never a real user's account) before the voice session. voice-snapshot.mjs 'take' checks they are there (SETUP OK).",
+ "tasks": [
+  {
+   "title": "Write report",
+   "duration_minutes": 60,
+   "due": "in 2 days, 23:59 local"
+  },
+  {
+   "title": "Call dentist",
+   "duration_minutes": 15
+  },
+  {
+   "title": "Read chapter 4",
+   "duration_minutes": 30,
+   "schedule": "tomorrow 10:00 local"
+  },
+  {
+   "title": "Pay rent",
+   "status": "completed"
+  },
+  {
+   "title": "Team meeting notes"
+  },
+  {
+   "title": "Team meeting notes",
+   "duration_minutes": 20
+  },
+  {
+   "title": "Gym",
+   "duration_minutes": 45,
+   "schedule": "tomorrow 18:00 local"
+  },
+  {
+   "title": "Clean desk",
+   "duration_minutes": 30
+  },
+  {
+   "title": "Buy printer ink",
+   "status": "completed"
+  },
+  {
+   "title": "DC-025 evaluation account",
+   "note": "marker task: lets voice-snapshot.mjs find this account"
+  }
+ ]
+}

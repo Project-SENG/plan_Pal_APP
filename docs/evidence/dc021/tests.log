@@ -1,0 +1,84 @@
+﻿# DC-021 evidence: Full unit test suite
+# command:   npm test
+# started:   2026-12-15T22:55:18Z
+# exit code: 0
+
+
+> plan-pal@0.0.0 pretest
+> npm run build --workspace @plan-pal/api
+
+
+> @plan-pal/api@0.0.0 prebuild
+> npm run build --workspace @plan-pal/domain
+
+
+> @plan-pal/domain@0.1.0 build
+> tsc --project tsconfig.json
+
+
+> @plan-pal/api@0.0.0 build
+> tsc --project tsconfig.json
+
+
+> plan-pal@0.0.0 test
+> vitest run
+
+
+ RUN  v5.1.0 <repo>
+
+ ✓ tests/integration/classification/policy-service.test.ts (29 tests) 56ms
+ ✓ tests/domain/classification/policy-rules.test.ts (113 tests) 50ms
+ ✓ tests/foundation/transcription.test.ts (23 tests) 276ms
+ ✓ tests/integration/classification/acceptance.test.ts (40 tests) 46ms
+ ✓ tests/integration/classification/re-review-findings.test.ts (34 tests) 45ms
+ ✓ tests/foundation/commands-route.test.ts (16 tests) 151ms
+ ✓ tests/foundation/command-resolve.test.ts (63 tests) 77ms
+ ✓ tests/integration/classification/consequence-timing.test.ts (23 tests) 39ms
+ ✓ tests/integration/classification/review-findings.test.ts (19 tests) 34ms
+ ✓ tests/integration/classification/follow-up-findings.test.ts (25 tests) 41ms
+ ✓ tests/integration/classification/contract.test.ts (10 tests) 37ms
+ ✓ tests/domain/classification/lifecycle-rules.test.ts (25 tests) 24ms
+ ✓ tests/domain/classification/invariants.test.ts (11 tests) 4299ms
+   ✓ Section 4 invariants hold for 3000 generated inputs (11)
+     ✓ quadrant is set exactly when both dimensions are known, and matches 4.5 511ms
+     ✓ Q4 only with an explicit 'not important' AND an explicit 'not urgent' basis (never from missing input) 428ms
+     ✓ every unresolved dimension asks at least one targeted question 447ms
+     ✓ a user lock with a value always wins 412ms
+     ✓ an open timing question never coexists with a decided urgency, unless the user locked urgency 424ms
+     ✓ a verified consequence within 48h is never ignored: urgency is never false unless locked 473ms
+     ✓ a consequence with unknown timing never makes the task 'not urgent', unless locked 436ms
+     ✓ never invents a deadline 472ms
+     ✓ DC-002 bounds hold: explanation, unique reason codes, unique evidence refs 516ms
+ ✓ tests/foundation/voice-recorder.test.ts (7 tests) 205ms
+ ✓ tests/foundation/planner-model.test.ts (10 tests) 10ms
+ ✓ tests/foundation/voice-audio.test.ts (12 tests) 31ms
+ ✓ packages/domain/planner/planner.test.mjs (7 tests) 19ms
+ ✓ tests/integration/classification/provider-and-schema.test.ts (15 tests) 53ms
+ ✓ tests/domain/classification/reference-examples.test.ts (6 tests) 19ms
+ ✓ tests/foundation/matrix.test.ts (10 tests) 6ms
+ ✓ tests/foundation/plan-review.test.ts (7 tests) 9ms
+ ✓ tests/foundation/web-shell.test.ts (12 tests) 6ms
+ ✓ tests/foundation/planner-time.test.ts (8 tests) 143ms
+ ✓ tests/integration/classification/lock-order.test.ts (2 tests) 6ms
+ ✓ tests/integration/classification/durations-and-contract-inputs.test.ts (23 tests) 19ms
+ ✓ tests/integration/classification/dates.test.ts (42 tests) 26ms
+ ✓ tests/foundation/startup.test.ts (2 tests) 1043ms
+   ✓ starts the built API and serves liveness while an unavailable database keeps readiness false 587ms
+   ✓ the built process fails on missing environment configuration without printing secrets 454ms
+ ✓ tests/domain/time.test.ts (10 tests) 27ms
+ ✓ tests/domain/classification/capacity.test.ts (6 tests) 4ms
+ ✓ tests/foundation/api.test.ts (5 tests) 89ms
+ ✓ tests/foundation/database-safety.test.ts (4 tests) 183ms
+ ✓ tests/foundation/config.test.ts (11 tests) 8ms
+ ↓ tests/evaluation/classification/live.test.ts (3 tests | 3 skipped)
+ ✓ tests/foundation/matrix-labels.test.ts (3 tests) 5ms
+
+ Test Files  33 passed | 1 skipped (34)
+      Tests  633 passed | 3 skipped (636)
+   Start at  01:55:22
+   Duration  14.78s (tests 64%, import 28%, transform 7%, worker 1%)
+
+    Isolate  34 workers spawned · ~102ms startup each (spawn + environment, per file)
+             at least ~3.37s faster with isolate: false — reuses workers across files instead of one per file
+
+

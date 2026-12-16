@@ -7,6 +7,8 @@ import OpenAI from 'openai';
 import { transcriptionConfig } from './modules/transcription/config.js';
 import { accountErasureConfig, HttpDeletionMailer, SupabaseAccountAdmin } from './modules/account/provider.js';
 import { createOpenAITranscriber } from './modules/transcription/provider.js';
+import { commandsConfig } from './modules/commands/config.js';
+import { createOpenAIInterpreter } from './modules/commands/provider.js';
 
 async function main() {
   const config = readApiConfig(process.env);
@@ -26,6 +28,10 @@ async function main() {
     ...(voice ? { transcription: {
       provider: createOpenAITranscriber(new OpenAI({ apiKey: voice.apiKey, maxRetries: 0 })),
       model: voice.model, allowedOwners: voice.allowedOwners,
+    } } : {}),
+    ...(commands ? { commands: {
+      provider: createOpenAIInterpreter(new OpenAI({ apiKey: commands.apiKey, maxRetries: 0 })),
+      model: commands.model, allowedOwners: commands.allowedOwners,
     } } : {}),
   });
   const stop = () => { void app.close().catch(() => { process.exitCode = 1; }); };

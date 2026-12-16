@@ -5,7 +5,10 @@ import { fileURLToPath } from 'node:url';
 const root = fileURLToPath(new URL('../', import.meta.url));
 const viteCli = path.join(root, 'node_modules/vite/bin/vite.js');
 const playwrightCli = path.join(root, 'node_modules/@playwright/test/cli.js');
-const server = spawn(process.execPath, [viteCli, '--config', 'apps/web/vite.config.ts', '--host', '127.0.0.1'], {
+const port = Number(process.env.E2E_WEB_PORT ?? 5173);
+if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error('Invalid E2E_WEB_PORT');
+const origin = 'http://127.0.0.1:' + port;
+const server = spawn(process.execPath, [viteCli, '--config', 'apps/web/vite.config.ts', '--host', '127.0.0.1', '--port', String(port), '--strictPort'], {
   cwd: root,
   env: { ...process.env, VITE_SUPABASE_URL: 'https://dc007-auth.example.test', VITE_SUPABASE_PUBLISHABLE_KEY: 'test-only-publishable-key' },
   windowsHide: true,
@@ -21,7 +24,7 @@ async function waitForServer() {
   while (Date.now() < deadline) {
     if (server.exitCode !== null) throw new Error(`Vite exited before E2E tests started.\n${serverOutput.slice(-2000)}`);
     try {
-      const response = await fetch('http://127.0.0.1:5173');
+      const response = await fetch(origin);
       if (response.ok) return;
     } catch {
       // The server is still starting.
@@ -45,7 +48,7 @@ try {
   await waitForServer();
   const result = spawnSync(process.execPath, [playwrightCli, 'test'], {
     cwd: root,
-    env: process.env,
+    env: { ...process.env, E2E_WEB_ORIGIN: origin },
     stdio: 'inherit',
     windowsHide: true,
   });

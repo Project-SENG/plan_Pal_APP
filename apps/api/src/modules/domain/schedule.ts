@@ -76,9 +76,10 @@ export async function patchBlock(client: Client, owner: string, id: string, data
 }
 
 export async function deleteBlock(client: Client, owner: string, id: string, data: Versions) {
-  await existingBlock(client,owner,id,data);
+  const taskId = await existingBlock(client,owner,id,data);
   await client.query('DELETE FROM schedule_blocks WHERE owner_id=$1 AND id=$2',[owner,id]);
   await advanceSchedule(client,owner);
+  return taskId;
 }
 
 // Called after the task update but before classification refresh in the same transaction.
@@ -114,6 +115,7 @@ export function registerSchedule(app: FastifyInstance, db: DatabaseDependency) {
     createBlock(client,owner,req.body as Create));
   route(app,db,'PATCH','/schedule/:id','patchBlock',200,(client,owner,req) =>
     patchBlock(client,owner,(req.params as { id: string }).id,req.body as Patch));
-  route(app,db,'DELETE','/schedule/:id','deleteBlock',204,(client,owner,req) =>
-    deleteBlock(client,owner,(req.params as { id: string }).id,req.query as Versions));
+  route(app,db,'DELETE','/schedule/:id','deleteBlock',204,async (client,owner,req) => {
+    await deleteBlock(client,owner,(req.params as { id: string }).id,req.query as Versions);
+  });
 }

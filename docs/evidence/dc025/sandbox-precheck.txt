@@ -1,0 +1,236 @@
+DC-025 check 2026-12-16T07:15:10.542Z
+node v22.23.5 | linux | branch  | HEAD 
+git status --short:
+(clean)
+
+===== DC-025 harness tests
+$ node <repo>/node_modules/vitest/vitest.mjs run tests/foundation/evaluation-harness.test.ts
+
+ RUN  v5.1.0 <repo>
+
+
+ Test Files  1 passed (1)
+      Tests  43 passed (43)
+   Start at  10:15:10
+   Duration  2.88s (tests 94%, import 5%, transform 1%)
+----- DC-025 harness tests: passed (Tests  43 passed (43))
+
+===== DC-025 typecheck
+$ node <repo>/node_modules/typescript/bin/tsc -p tests/evaluation/tsconfig.json --noEmit
+
+----- DC-025 typecheck: passed
+
+===== DC-025 lint
+$ node <repo>/node_modules/eslint/bin/eslint.js tests/evaluation tests/foundation/evaluation-harness.test.ts
+
+----- DC-025 lint: passed
+
+===== DC-025 evidence scripts syntax
+$ node --check docs/evidence/dc025/mutation-check.mjs
+
+----- DC-025 evidence scripts syntax: passed
+
+===== DC-025 voice snapshot tool syntax
+$ node --check tests/evaluation/voice-snapshot.mjs
+
+----- DC-025 voice snapshot tool syntax: passed
+
+===== DC-025 mutation check
+$ node docs/evidence/dc025/mutation-check.mjs
+CAUGHT clear threshold 28->27
+CAUGHT per-quadrant 6->5
+CAUGHT offline counted as live
+CAUGHT unfrozen labels counted
+CAUGHT incomplete holdout counted
+CAUGHT foreign goal not flagged
+CAUGHT quoted words not checked
+CAUGHT deadline without span
+CAUGHT ambiguous target dropped
+CAUGHT CR approver not required
+CAUGHT relabel after freeze allowed
+CAUGHT voice 20->19
+CAUGHT unasked ambiguity counted correct
+CAUGHT wrong target accepted
+CAUGHT confirmed command allowed
+CAUGHT unconfirmed write ignored
+CAUGHT consent not required
+CAUGHT one speaker allowed
+CAUGHT Excel ; not read
+CAUGHT report says PASS without results
+CAUGHT FAIL hidden in report
+CAUGHT spend approval skipped
+CAUGHT stand-in provider allowed
+CAUGHT unapproved labels run live
+CAUGHT failure counted as quadrant
+CAUGHT unreachable label reported as reachable
+CAUGHT reference error blamed on the product
+CAUGHT unpassable gate not flagged in report
+CAUGHT misses left unexplained
+CAUGHT retry skipped
+CAUGHT non-retryable error retried
+CAUGHT provider outage counted as product failure
+CAUGHT invalid base URL crashes
+CAUGHT expired execution record counted as write
+CAUGHT changed row not reported
+35/35 mutations caught
+----- DC-025 mutation check: passed (35/35 mutations caught)
+
+===== Label reachability (ideal quotes through the real DC-009 adapter and DC-011 policy; diagnostic)
+$ node --import tsx tests/evaluation/check-labels.ts
+labels reachable with ideal quotes: 37/60 | holdout clear 15/32 | ambiguous 8/8
+  12 x date read as another subject's event ("… closes/ends <date>"), not the task deadline
+   6 x goal match rejected: the text shares fewer than 2 meaningful words with the goal
+   4 x explicit_low_impact phrase not in the verifier's wording list
+   2 x time_sensitive_consequence phrase not in the verifier's wording list
+   1 x "if it is not … by <date>" read as a negated action
+   1 x date has no deadline cue
+report: docs/evaluation/dc025-label-reachability.md
+----- Label reachability (ideal quotes through the real DC-009 adapter and DC-011 policy; diagnostic): passed (labels reachable with ideal quotes: 37/60 | holdout clear 15/32 | ambiguous 8/8)
+
+===== Offline wiring run (60 cases, never counts as live)
+$ node --import tsx tests/evaluation/run-classification.ts --mode offline --split all
+DC-025 classification evaluation: 60 case(s), mode offline (NOT LIVE: wiring check only), split all
+MISS D-Q1-01    expected Q1      got clarify ok
+MISS D-Q1-02    expected Q1      got clarify ok
+MISS D-Q1-03    expected Q1      got clarify ok
+MISS D-Q1-04    expected Q1      got clarify ok
+MISS H-Q1-01    expected Q1      got clarify ok
+MISS H-Q1-02    expected Q1      got clarify ok
+MISS H-Q1-03    expected Q1      got clarify ok
+MISS H-Q1-04    expected Q1      got clarify ok
+MISS H-Q1-05    expected Q1      got clarify ok
+MISS H-Q1-06    expected Q1      got clarify ok
+MISS H-Q1-07    expected Q1      got clarify ok
+MISS H-Q1-08    expected Q1      got clarify ok
+MISS D-Q2-01    expected Q2      got clarify ok
+MISS D-Q2-02    expected Q2      got clarify ok
+MISS D-Q2-03    expected Q2      got clarify ok
+MISS D-Q2-04    expected Q2      got clarify ok
+MISS H-Q2-01    expected Q2      got clarify ok
+MISS H-Q2-02    expected Q2      got clarify ok
+MISS H-Q2-03    expected Q2      got clarify ok
+MISS H-Q2-04    expected Q2      got clarify ok
+MISS H-Q2-05    expected Q2      got clarify ok
+MISS H-Q2-06    expected Q2      got clarify ok
+MISS H-Q2-07    expected Q2      got clarify ok
+MISS H-Q2-08    expected Q2      got clarify ok
+MISS D-Q3-01    expected Q3      got clarify ok
+MISS D-Q3-02    expected Q3      got clarify ok
+MISS D-Q3-03    expected Q3      got clarify ok
+MISS D-Q3-04    expected Q3      got clarify ok
+MISS H-Q3-01    expected Q3      got clarify ok
+MISS H-Q3-02    expected Q3      got clarify ok
+MISS H-Q3-03    expected Q3      got clarify ok
+MISS H-Q3-04    expected Q3      got clarify ok
+MISS H-Q3-05    expected Q3      got clarify ok
+MISS H-Q3-06    expected Q3      got clarify ok
+MISS H-Q3-07    expected Q3      got clarify ok
+MISS H-Q3-08    expected Q3      got clarify ok
+MISS D-Q4-01    expected Q4      got clarify ok
+MISS D-Q4-02    expected Q4      got clarify ok
+MISS D-Q4-03    expected Q4      got clarify ok
+MISS D-Q4-04    expected Q4      got clarify ok
+MISS H-Q4-01    expected Q4      got clarify ok
+MISS H-Q4-02    expected Q4      got clarify ok
+MISS H-Q4-03    expected Q4      got clarify ok
+MISS H-Q4-04    expected Q4      got clarify ok
+MISS H-Q4-05    expected Q4      got clarify ok
+MISS H-Q4-06    expected Q4      got clarify ok
+MISS H-Q4-07    expected Q4      got clarify ok
+MISS H-Q4-08    expected Q4      got clarify ok
+ok   D-AMB-01   expected clarify got clarify ok
+ok   D-AMB-02   expected clarify got clarify ok
+ok   D-AMB-03   expected clarify got clarify ok
+ok   D-AMB-04   expected clarify got clarify ok
+ok   H-AMB-01   expected clarify got clarify ok
+ok   H-AMB-02   expected clarify got clarify ok
+ok   H-AMB-03   expected clarify got clarify ok
+ok   H-AMB-04   expected clarify got clarify ok
+ok   H-AMB-05   expected clarify got clarify ok
+ok   H-AMB-06   expected clarify got clarify ok
+ok   H-AMB-07   expected clarify got clarify ok
+ok   H-AMB-08   expected clarify got clarify ok
+
+(offline: no evidence is extracted, so every clear case is EXPECTED to be a MISS and every ambiguous case to ask. This run only checks the wiring.)
+
+holdout clear 0/32 | ambiguous clarified 8/8 | dev 4/20 | fabricated 0
+CLASSIFICATION GATE: NOT_RUN
+  - mode is "offline": only a live model run can count (no mocked result counts as live)
+  - labels not frozen: 60 case(s) have no approved_label (PO/CR review pending)
+  - labels not frozen: labels.lock.json is missing: labels were never frozen
+  - some holdout results were scored against proposed (unapproved) labels
+results: /tmp/dc025-offline/2026-12-16T07-17-26_offline_all_de137127
+----- Offline wiring run (60 cases, never counts as live): passed (CLASSIFICATION GATE: NOT_RUN)
+
+===== Full unit suite
+$ npm test
+
+> plan-pal@0.0.0 pretest
+> npm run build --workspace @plan-pal/api
+
+
+> @plan-pal/api@0.0.0 prebuild
+> npm run build --workspace @plan-pal/domain
+
+
+> @plan-pal/domain@0.1.0 build
+> tsc --project tsconfig.json
+
+
+> @plan-pal/api@0.0.0 build
+> tsc --project tsconfig.json
+
+
+> plan-pal@0.0.0 test
+> vitest run
+
+
+ RUN  v5.1.0 <repo>
+
+
+ Test Files  22 passed | 1 skipped (23)
+      Tests  587 passed | 3 skipped (590)
+   Start at  10:17:32
+   Duration  15.12s (tests 75%, import 21%, transform 3%, worker 1%)
+
+    Isolate  23 workers spawned · ~91ms startup each (spawn + environment, per file)
+             at least ~2.00s faster with isolate: false — reuses workers across files instead of one per file
+----- Full unit suite: passed (Tests  587 passed | 3 skipped (590))
+
+===== DC-021 command fixtures (all 8 intents, Section 12)
+$ node <repo>/node_modules/vitest/vitest.mjs run tests/foundation/command-resolve.test.ts
+
+ RUN  v5.1.0 <repo>
+
+
+ Test Files  1 passed (1)
+      Tests  63 passed (63)
+   Start at  10:17:48
+   Duration  346ms (import 50%, tests 38%, transform 11%, worker 1%)
+----- DC-021 command fixtures (all 8 intents, Section 12): passed (Tests  63 passed (63))
+
+===== DC-011 locks, approaching deadlines and context refresh (PostgreSQL)
+$ npm run test:classification:db
+
+> plan-pal@0.0.0 test:classification:db
+> node --env-file-if-exists=.env node_modules/vitest/vitest.mjs run --config vitest.classification-db.config.ts
+
+
+ RUN  v5.1.0 <repo>
+
+
+ Test Files  1 passed (1)
+      Tests  23 passed (23)
+   Start at  10:17:48
+   Duration  4.76s (tests 88%, import 9%, transform 3%)
+----- DC-011 locks, approaching deadlines and context refresh (PostgreSQL): passed (Tests  23 passed (23))
+
+===== Evaluation report
+$ node --import tsx tests/evaluation/write-report.ts --automated docs/evidence/dc025/automated.json
+report: docs/evaluation/dc025-report.md
+classification NOT_RUN | voice NOT_RUN | RELEASE EVALUATION GATE NOT_RUN
+----- Evaluation report: passed
+
+RESULT: ALL CHECKS PASSED
+git status --short after the check:
+(clean)

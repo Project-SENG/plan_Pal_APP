@@ -77,6 +77,13 @@ jobs:
       - name: Install the pinned Playwright Chromium build
         run: npx playwright install --with-deps chromium
       - run: npm run test:e2e
+      - name: Build the DC-030 staging images
+        run: |
+          for target in api web; do
+            docker build --target "$target" \
+              --build-arg VITE_SUPABASE_URL=https://example.supabase.co \
+              --build-arg VITE_SUPABASE_PUBLISHABLE_KEY=ci-placeholder .
+          done
       - name: Deliberate failing-test proof
         if: contains(github.event.head_commit.message, '[ci-failure-proof]')
         run: npm run test:intentional-failure

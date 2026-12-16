@@ -30,7 +30,7 @@ Browser and version: ________  OS: ________  Date: ________  Commit: ________
 |---|---|---|---|
 | D1 | Click **Start recording**; the browser asks for the microphone; click Allow | Red "Recording" dot, timer counts up to `/ 0:30` | |
 | D2 | Say "Buy milk tomorrow at five", then **Stop and transcribe** | Editable text close to what you said | |
-| D3 | Edit the text, then **Add as task** | "Task added."; the task appears in the task list | |
+| D3 | Edit the text, then **Copy text** | "Text copied."; pasting elsewhere gives the edited text; no task was created | |
 | D4 | Network tab: the request to `/api/v1/transcriptions` | Goes to 127.0.0.1 only. **No request to api.openai.com from the browser.** Request payload is `speech.wav`, `audio/wav` | |
 | D5 | Start, then **Cancel** | Recording stops; the browser's mic indicator (tab icon or address bar) turns off within about 1 s | |
 | D6 | Start and stay quiet for 30 s | Stops by itself at 0:30, "Recording stopped at the 30-second limit." Mic indicator off | |
@@ -67,7 +67,7 @@ Phone model: ________  OS version: ________  Browser and version: ________  Meth
 | # | Step | Expected | Result |
 |---|---|---|---|
 | M1 | Start, allow the microphone, say a short task, Stop | Editable text close to what you said | |
-| M2 | Edit, then **Add as task** | Task created | |
+| M2 | Edit, then **Copy text** | Text copied; no task created | |
 | M3 | Start, then **Cancel** | The phone's mic indicator (iOS orange dot, Android green dot) turns off | |
 | M4 | Start and wait 30 s | Stops by itself at 0:30 | |
 | M5 | Block the mic in the browser's site settings, then Start | "Microphone access is blocked…" | |

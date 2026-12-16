@@ -1,0 +1,22 @@
+$ npx vitest run tests/planner --reporter=verbose
+
+ RUN  v5.1.0 <repo>
+
+ ✓ tests/planner/invariants.test.mjs > generated schedules (seed dc026, 600 cases) > satisfy every planner invariant 258ms
+ ✓ tests/planner/invariants.test.mjs > generated schedules (seed dc026, 600 cases) > match the independent reference model exactly 137ms
+ ✓ tests/planner/invariants.test.mjs > generated schedules (seed dc026, 600 cases) > produce byte-identical proposals for shuffled input order and repeated runs 155ms
+ ✓ tests/planner/invariants.test.mjs > generated schedules (seed dc026, 600 cases) > cover every unplaced reason, replans, adjacent windows and plan-now floors 86ms
+ ✓ tests/planner/invariants.test.mjs > adversarial schedules > current behaviour, decision pending: no gap between tasks in two touching windows 1ms
+ ✓ tests/planner/invariants.test.mjs > adversarial schedules > never places into a slot one microsecond short of the gap 1ms
+ ✓ tests/planner/invariants.test.mjs > adversarial schedules > treats a deadline equal to the end as feasible and one microsecond earlier as infeasible 1ms
+ ✓ tests/planner/invariants.test.mjs > adversarial schedules > keeps a deselectable move from releasing its original slot to a later task 1ms
+ ✓ tests/planner/invariants.test.mjs > adversarial schedules > ignores blocks that end exactly at a window start or begin at its end 1ms
+ ✓ tests/planner/invariants.test.mjs > adversarial schedules > honors nested and straddling saved blocks 1ms
+ ✓ tests/planner/invariants.test.mjs > adversarial schedules > keeps and explains a selected replan that cannot move 0ms
+ ✓ tests/planner/invariants.test.mjs > adversarial schedules > places nothing when now is past the range end 0ms
+
+ Test Files  1 passed (1)
+      Tests  12 passed (12)
+   Start at  11:13:55
+   Duration  800ms (tests 95%, import 3%, transform 2%, worker 1%)
+

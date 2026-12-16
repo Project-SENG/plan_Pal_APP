@@ -53,10 +53,10 @@ test.afterAll(async () => {
   await new Promise((resolve) => (provider ? provider.close(resolve) : resolve(undefined)));
 });
 
-test('real API and database: speech becomes editable text, then a saved task; no audio is stored or logged', async ({ page }) => {
-  await stack.open(page, { 'POST transcriptions': 'transcribe', 'POST tasks': 'createTask' });
+test('real API and database: speech becomes editable text; nothing is saved, and no audio is stored or logged', async ({ page }) => {
+  await stack.open(page, { 'POST transcriptions': 'transcribe' });
   await page.goto('/voice');
-  await expect(page.getByRole('heading', { name: 'Voice capture', level: 1 })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Type or speak a command', level: 1 })).toBeVisible();
 
   await page.getByRole('button', { name: 'Start recording' }).click();
   await expect(page.getByText('Recording', { exact: true })).toBeVisible();
@@ -72,9 +72,10 @@ test('real API and database: speech becomes editable text, then a saved task; no
   expect(providerCalls[0]!.seconds).toBeLessThanOrEqual(30);
 
   await box.fill('Buy oat milk at five');
-  await page.getByRole('button', { name: 'Add as task' }).click();
-  await expect(page.getByRole('status').filter({ hasText: 'Task added.' })).toBeVisible();
-  expect(await stack.query('SELECT title, notes FROM tasks')).toEqual([{ title: 'Buy oat milk at five', notes: '' }]);
+  await expect(box).toHaveValue('Buy oat milk at five'); // editable text is the outcome
+  await expect(page.getByRole('button', { name: 'Add as task' })).toHaveCount(0);
+  // The page stops at the transcript: no task was written (actions go through the command pipeline).
+  expect(await stack.query('SELECT count(*)::int AS n FROM tasks')).toEqual([{ n: 0 }]);
 
   // Nothing about the recording was kept: no binary column holds data, and the server printed no audio,
   // transcript or key (it prints only its start line).

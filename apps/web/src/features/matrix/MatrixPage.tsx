@@ -72,6 +72,10 @@ export function MatrixPage() {
       await matrix.refetch();
       setUndo({ taskId: item.task.id, title: item.task.title, previous });
       shell.notify(`Moved to ${QUADRANT_LABELS[target]}.`);
+      // The row moved to another panel, so its focused control was removed: keep keyboard focus on the task (DC-028).
+      requestAnimationFrame(() => {
+        if (document.activeElement === document.body) document.getElementById(`move-${item.task.id}`)?.focus();
+      });
     } catch (error) {
       await matrix.refetch(); // a version conflict means this view was out of date
       shell.notify(error instanceof Error ? error.message : 'Could not move the task.', 'error');
@@ -121,6 +125,7 @@ export function MatrixPage() {
       <label className="matrix-control">
         <span>Move to</span>
         <select
+          id={`move-${item.task.id}`}
           value={item.classification.quadrant ?? ''}
           onChange={(event) => void move(item, event.currentTarget.value as Quadrant)}
           aria-label={`Move ${item.task.title} to a quadrant`}

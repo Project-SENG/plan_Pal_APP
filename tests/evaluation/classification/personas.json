@@ -1,0 +1,94 @@
+{
+ "_note": "SYNTHETIC personas for DC-025. Not real users. Goals/responsibilities are what a user would enter at onboarding (Section 4.1).",
+ "reference_now": "2027-01-13T07:00:00Z",
+ "reference_now_local": "Wednesday 2027-01-13 10:00 Europe/Istanbul",
+ "default_availability": "Weekdays 09:00-18:00 local from now for 30 days (ample capacity)",
+ "personas": {
+  "student": {
+   "timezone": "Europe/Istanbul",
+   "goals": [
+    {
+     "id": "10000000-0000-4000-8000-000000000001",
+     "title": "Pass Calculus II this semester",
+     "description": null
+    },
+    {
+     "id": "10000000-0000-4000-8000-000000000002",
+     "title": "Earn the AWS Cloud Practitioner certificate by June",
+     "description": null
+    }
+   ],
+   "responsibilities": [
+    {
+     "id": "10000000-0000-4000-8000-000000000003",
+     "title": "Part-time job at the campus cafe",
+     "description": null
+    },
+    {
+     "id": "10000000-0000-4000-8000-000000000004",
+     "title": "Pay my share of the flat rent on time",
+     "description": null
+    }
+   ]
+  },
+  "freelancer": {
+   "timezone": "Europe/Istanbul",
+   "goals": [
+    {
+     "id": "20000000-0000-4000-8000-000000000001",
+     "title": "Sign three new design clients this quarter",
+     "description": null
+    },
+    {
+     "id": "20000000-0000-4000-8000-000000000002",
+     "title": "Launch my portfolio website",
+     "description": null
+    }
+   ],
+   "responsibilities": [
+    {
+     "id": "20000000-0000-4000-8000-000000000003",
+     "title": "Deliver client projects by the agreed dates",
+     "description": null
+    },
+    {
+     "id": "20000000-0000-4000-8000-000000000004",
+     "title": "File my quarterly tax return",
+     "description": null
+    }
+   ]
+  },
+  "employee": {
+   "timezone": "Europe/Istanbul",
+   "goals": [
+    {
+     "id": "30000000-0000-4000-8000-000000000001",
+     "title": "Run a half marathon in April",
+     "description": null
+    },
+    {
+     "id": "30000000-0000-4000-8000-000000000002",
+     "title": "Get promoted to team lead this year",
+     "description": null
+    }
+   ],
+   "responsibilities": [
+    {
+     "id": "30000000-0000-4000-8000-000000000003",
+     "title": "Pick up the kids from school on weekdays",
+     "description": null
+    },
+    {
+     "id": "30000000-0000-4000-8000-000000000004",
+     "title": "Send the weekly team report every Friday",
+     "description": null
+    }
+   ]
+  },
+  "no_context": {
+   "timezone": "Europe/Istanbul",
+   "goals": [],
+   "responsibilities": []
+  }
+ }
+}

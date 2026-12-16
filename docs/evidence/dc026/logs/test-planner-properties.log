@@ -1,0 +1,21 @@
+
+ RUN  v5.1.0 <repo>
+
+ ✓ tests/planner/invariants.test.mjs > generated schedules (seed dc026, 600 cases) > satisfy every planner invariant 253ms
+ ✓ tests/planner/invariants.test.mjs > generated schedules (seed dc026, 600 cases) > match the independent reference model exactly 100ms
+ ✓ tests/planner/invariants.test.mjs > generated schedules (seed dc026, 600 cases) > produce byte-identical proposals for shuffled input order and repeated runs 151ms
+ ✓ tests/planner/invariants.test.mjs > generated schedules (seed dc026, 600 cases) > cover every unplaced reason, replans, adjacent windows and plan-now floors 69ms
+ ✓ tests/planner/invariants.test.mjs > adversarial schedules > uses the full window when the gap would only be needed at its boundary 1ms
+ ✓ tests/planner/invariants.test.mjs > adversarial schedules > never places into a slot one microsecond short of the gap 1ms
+ ✓ tests/planner/invariants.test.mjs > adversarial schedules > treats a deadline equal to the end as feasible and one microsecond earlier as infeasible 1ms
+ ✓ tests/planner/invariants.test.mjs > adversarial schedules > keeps a deselectable move from releasing its original slot to a later task 0ms
+ ✓ tests/planner/invariants.test.mjs > adversarial schedules > ignores blocks that end exactly at a window start or begin at its end 0ms
+ ✓ tests/planner/invariants.test.mjs > adversarial schedules > honors nested and straddling saved blocks 0ms
+ ✓ tests/planner/invariants.test.mjs > adversarial schedules > keeps and explains a selected replan that cannot move 0ms
+ ✓ tests/planner/invariants.test.mjs > adversarial schedules > places nothing when now is past the range end 0ms
+
+ Test Files  1 passed (1)
+      Tests  12 passed (12)
+   Start at  10:33:44
+   Duration  745ms (tests 93%, import 3%, transform 3%, worker 1%)
+

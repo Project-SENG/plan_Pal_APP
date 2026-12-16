@@ -166,7 +166,13 @@ export class VoiceRecorder {
     let recording: Blob | null = null;
     try { recording = this.#encode(); } catch { recording = null; }
     // Released whatever happened; a failed encoding is reported like a lost microphone.
-    void this.#release().then(() => (recording ? this.events.onLimit(recording) : this.events.onLost('failed')));
+    const attempt = this.#attempt;
+    void this.#release().then(() => {
+      // Cancel may have run while the audio context was closing.
+      if (attempt !== this.#attempt) return;
+      if (recording) this.events.onLimit(recording);
+      else this.events.onLost('failed');
+    });
   };
 
   #lost = () => {

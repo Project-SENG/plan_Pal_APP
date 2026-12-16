@@ -1,6 +1,6 @@
 ﻿# DC-020 evidence: Build (all workspaces, incl. web)
 # command:   npm run build
-# started:   2026-12-15T20:56:19Z
+# started:   2026-12-15T21:47:37Z
 # exit code: 0
 
 
@@ -34,9 +34,9 @@ rendering chunks...
 computing gzip size...
 dist/index.html                   0.40 kB │ gzip:   0.27 kB
 dist/assets/index-kR5oVHAs.css   23.67 kB │ gzip:   4.83 kB
-dist/assets/index-CnCPBk9R.js   380.98 kB │ gzip: 116.79 kB
+dist/assets/index-CbERS8aC.js   380.79 kB │ gzip: 116.75 kB
 
-✓ built in 173ms
+✓ built in 182ms
 
 > @plan-pal/contracts@0.1.0 build
 > node ../../scripts/contracts/build.mjs

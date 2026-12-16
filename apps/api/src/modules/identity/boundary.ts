@@ -80,7 +80,10 @@ export function registerIdentity(app: FastifyInstance, verifier: IdentityVerifie
     let references;
     try { references = [...ownedReferences(request.body), ...ownedReferences(request.query)]; }
     catch { return reply.code(422).send({ error: { code: 'VALIDATION_ERROR', message: 'Invalid resource reference.', requestId: request.id } }); }
-    if (match) references.push({ kind: match[1]?.toLowerCase() as OwnedResource, id: match[2] as string });
+    // Confirmation consumes the draft. Its transaction checks the owner's execution
+    // record first and requires an owned draft for every new execution.
+    const confirming = request.method === 'POST' && request.routeOptions.url === '/api/v1/commands/:id/confirm';
+    if (match && !confirming) references.push({ kind: match[1]?.toLowerCase() as OwnedResource, id: match[2] as string });
     if (!references.length) return;
     if (!database.ownsResource) return reply.code(503).send({ error: { code: 'PROVIDER_UNAVAILABLE', message: 'Data service is unavailable.', requestId: request.id } });
     for (const {kind,id} of references) {

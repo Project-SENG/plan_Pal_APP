@@ -1,10 +1,10 @@
 ﻿# DC-020 evidence: Clean install
 # command:   npm ci --no-fund
-# started:   2026-12-15T20:55:17Z
+# started:   2026-12-15T21:47:19Z
 # exit code: 0
 
 
-added 261 packages, and audited 266 packages in 1m
+added 261 packages, and audited 266 packages in 18s
 
 10 vulnerabilities (9 moderate, 1 critical)
 

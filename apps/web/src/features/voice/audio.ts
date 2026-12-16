@@ -86,17 +86,6 @@ export function captureSupport(env: { isSecureContext: boolean; hasGetUserMedia:
   return null;
 }
 
-/** Turn transcript text into a DC-002 TaskCreate body (title 1..120, the full text kept in notes when longer). */
-export function taskFromTranscript(text: string): { title: string; notes?: string } | null {
-  const clean = text.replace(/\s+/g, ' ').trim();
-  if (!clean) return null;
-  if (clean.length <= 120) return { title: clean };
-  const cut = clean.slice(0, 119);
-  const space = cut.lastIndexOf(' ');
-  const title = (space > 60 ? cut.slice(0, space) : cut).trim() + '…';
-  return { title, notes: text.trim().slice(0, 2000) };
-}
-
 export function formatSeconds(value: number): string {
   const whole = Math.max(0, Math.floor(value));
   return `0:${String(whole).padStart(2, '0')}`;

@@ -118,7 +118,7 @@ export async function startLiveStack(label: string, options: { env?: (owner: str
     const port = await freePort();
     api = spawn(process.execPath, [apiEntry], {
       env: { ...process.env, NODE_ENV: 'test', API_HOST: '127.0.0.1', API_PORT: String(port), DATABASE_URL: url.href,
-        SUPABASE_URL: issuer, SUPABASE_PUBLISHABLE_KEY: `${label}-live-publishable-key`, ALLOWED_ORIGINS: 'http://127.0.0.1:5173',
+        SUPABASE_URL: issuer, SUPABASE_PUBLISHABLE_KEY: `${label}-live-publishable-key`, ALLOWED_ORIGINS: process.env.E2E_WEB_ORIGIN ?? 'http://127.0.0.1:5173',
         ...options.env?.(owner) },
       windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'],
     });

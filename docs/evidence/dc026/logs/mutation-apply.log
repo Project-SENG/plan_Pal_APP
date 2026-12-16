@@ -1,0 +1,14 @@
+=== mutant: s/Number(profile.schedule_version) !== snapshot.schedule) throw/Number(profile.schedule_version) !== snapshot.schedule \&\& false) throw/ (suite: race harness)
+-      Number(profile.schedule_version) !== snapshot.schedule) throw outdated('Profile, context or schedule changed.');
++      Number(profile.schedule_version) !== snapshot.schedule && false) throw outdated('Profile, context or schedule changed.');
+     × two independently generated proposals: only one batch commits 3352ms
+     × eight-way fan-out of retries and competing keys commits one batch 2816ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  2 failed | 5 passed | 27 skipped (34)
+=== mutant: s/if (conflict.rowCount) throw/if (conflict.rowCount \&\& false) throw/ (suite: failed batches)
+-  if (conflict.rowCount) throw new DomainError(409,'TIME_CONFLICT','The planning gap no longer fits.');
++  if (conflict.rowCount && false) throw new DomainError(409,'TIME_CONFLICT','The planning gap no longer fits.');
+     × block inserted in the last slot without a version bump 3868ms
+     × gap raised after the proposal 4043ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  2 failed | 9 passed | 23 skipped (34)
