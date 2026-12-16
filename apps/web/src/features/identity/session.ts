@@ -1,3 +1,4 @@
+import { clearTaskDrafts } from '../tasks/drafts';
 import type { QueryClient } from '@tanstack/react-query';
 import type { Session } from '@supabase/supabase-js';
 
@@ -23,6 +24,7 @@ export class AccountSession {
   allowSignIn() { this.#locked = false; }
   accept(session: Session | null) {
     if (this.#locked && session) return;
+    if (this.#session && this.#session.user.id !== session?.user.id) clearTaskDrafts();
     // Late responses must never repopulate another account's UI/cache.
     if (session?.access_token !== this.#session?.access_token || session?.user.id !== this.#session?.user.id) this.clear();
     this.#session = session;
@@ -37,7 +39,7 @@ export class AccountSession {
     this.#session = null;
     this.changed(null);
   }
-  signOut() { this.#locked = true; this.clear(); }
+  signOut() { this.#locked = true; clearTaskDrafts(); this.clear(); }
   async request(path: string, init: RequestInit = {}) {
     if (!this.#session || this.#locked) throw new Error('Sign in to continue.');
     if (!path.startsWith('/api/v1/') || path.includes('..')) throw new Error('Invalid API path.');

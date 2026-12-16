@@ -1,0 +1,99 @@
+﻿{
+    "ticket":  "DC-021",
+    "title":  "Typed and spoken intent drafts",
+    "generated_at":  "2026-12-15T22:56:10Z",
+    "branch":  "feature/dc-021-command-drafts",
+    "commit":  "6dddce0c2bec647b25c13a5e791c5d842717f2ec",
+    "dc021_code_uncommitted":  false,
+    "node":  "v24.21.0",
+    "npm":  "11.19.0",
+    "os":  "Microsoft Windows NT 10.0.26300.0",
+    "openai_key_used":  false,
+    "prompt_version":  "dc021-intent-2",
+    "mutation_check":  "PASS",
+    "mutation_summary":  "18 planted, 18 caught, 0 missed or not applied. Files restored: yes.",
+    "postgresql_suite":  "CI (npm run test:integration)",
+    "results":  {
+                    "fixture_tests_passed":  63,
+                    "fixture_tests_failed":  0,
+                    "route_tests_passed":  16,
+                    "route_tests_failed":  0,
+                    "db_tests_passed":  0,
+                    "db_tests_failed":  0,
+                    "full_suite_passed":  633,
+                    "full_suite_failed":  0
+                },
+    "checks":  [
+                   {
+                       "name":  "Clean install",
+                       "command":  "npm ci --no-fund",
+                       "exit_code":  0,
+                       "status":  "PASS",
+                       "log":  "docs/evidence/dc021/install.log"
+                   },
+                   {
+                       "name":  "Build (all workspaces)",
+                       "command":  "npm run build",
+                       "exit_code":  0,
+                       "status":  "PASS",
+                       "log":  "docs/evidence/dc021/build.log"
+                   },
+                   {
+                       "name":  "Typecheck",
+                       "command":  "npm run typecheck",
+                       "exit_code":  0,
+                       "status":  "PASS",
+                       "log":  "docs/evidence/dc021/typecheck.log"
+                   },
+                   {
+                       "name":  "Lint",
+                       "command":  "npm run lint",
+                       "exit_code":  0,
+                       "status":  "PASS",
+                       "log":  "docs/evidence/dc021/lint.log"
+                   },
+                   {
+                       "name":  "Full unit test suite",
+                       "command":  "npm test",
+                       "exit_code":  0,
+                       "status":  "PASS",
+                       "log":  "docs/evidence/dc021/tests.log"
+                   },
+                   {
+                       "name":  "DC-021 intent fixtures (verbose)",
+                       "command":  "npx vitest run tests/foundation/command-resolve.test.ts --reporter=verbose",
+                       "exit_code":  0,
+                       "status":  "PASS",
+                       "log":  "docs/evidence/dc021/intent-fixtures.log"
+                   },
+                   {
+                       "name":  "DC-021 route, adapter, config",
+                       "command":  "npx vitest run tests/foundation/commands-route.test.ts --reporter=verbose",
+                       "exit_code":  0,
+                       "status":  "PASS",
+                       "log":  "docs/evidence/dc021/commands-route.log"
+                   },
+                   {
+                       "name":  "Outcome demonstration",
+                       "command":  "node --import tsx docs/evidence/dc021/outcome-demo.ts",
+                       "exit_code":  0,
+                       "status":  "PASS",
+                       "log":  "docs/evidence/dc021/outcome-demonstration.log"
+                   },
+                   {
+                       "name":  "Mutation check (planted bugs must fail the tests)",
+                       "command":  "node docs/evidence/dc021/mutation-check.mjs",
+                       "exit_code":  0,
+                       "status":  "PASS",
+                       "log":  "docs/evidence/dc021/mutation-check.log"
+                   },
+                   {
+                       "name":  "Contracts and migrations unchanged",
+                       "command":  "git diff --exit-code origin/main -- packages/contracts db/migrations",
+                       "exit_code":  0,
+                       "status":  "PASS",
+                       "log":  "docs/evidence/dc021/contracts-unchanged.log"
+                   }
+               ],
+    "overall":  "PASS"
+}

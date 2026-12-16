@@ -1,35 +1,16 @@
-import { useQuery } from '@tanstack/react-query';
+import { useState } from 'react';
+import { Modal } from '../../components/Modal';
+import { useDetail, useProfile } from './data';
+import { TaskEditor } from './TaskEditor';
+import { Status } from './Priority';
 import { Link } from 'react-router-dom';
 import { Banner, EmptyState, LoadingRows } from '../../components/Parts';
 import { useIdentity } from '../identity/IdentityContext';
-import { sourceLabel } from '../matrix/labels';
-import { QUADRANT_LABELS, type Quadrant } from '../matrix/model';
-
-type TaskDetail = {
-  task: {
-    title: string;
-    notes: string;
-    status: 'open' | 'completed';
-    due_at: string | null;
-    duration_minutes: number | null;
-  };
-  classification: {
-    state: 'manual_required' | 'pending' | 'classified' | 'needs_clarification' | 'failed';
-    important_lock: boolean;
-    urgent_lock: boolean;
-    quadrant: Quadrant | null;
-    source: 'manual' | 'evidence_policy' | null;
-    explanation: string;
-  };
-};
-
 export function TaskDetailPage({ taskId }: { taskId: string }) {
-  const { session, account } = useIdentity();
-  const task = useQuery({
-    queryKey: ['task-detail', session?.user.id, taskId],
-    enabled: Boolean(session && taskId),
-    queryFn: () => account.request(`/api/v1/tasks/${encodeURIComponent(taskId)}`) as Promise<TaskDetail>,
-  });
+  const { session } = useIdentity();
+  const [editing, setEditing] = useState(false);
+  const profile = useProfile();
+  const task = useDetail(taskId);
 
   if (!session) {
     return <EmptyState title="Sign in to view this task" text="Task details are private to your account.">
@@ -50,20 +31,17 @@ export function TaskDetailPage({ taskId }: { taskId: string }) {
       <h1 tabIndex={-1}>{item.title}</h1>
       <Link className="pp-btn pp-btn--ghost" to="/matrix">Back to Matrix</Link>
     </div>
+    <button className="pp-btn" onClick={() => setEditing(true)}>Edit task and priority</button>
+    <Modal title="Task details" open={editing} variant="drawer" onClose={() => setEditing(false)}>
+      <TaskEditor id={taskId} close={() => setEditing(false)} />
+    </Modal>
     <dl className="pp-card">
       <dt>Status</dt>
       <dd>{item.status === 'completed' ? 'Completed' : 'Open'}</dd>
-      <dt>Priority</dt>
-      <dd>{classification.quadrant ? QUADRANT_LABELS[classification.quadrant] : 'Needs clarification'}</dd>
-      <dt>Priority source</dt>
-      <dd>{sourceLabel(classification)}</dd>
-      {classification.explanation && <>
-        <dt>Reason</dt>
-        <dd>{classification.explanation}</dd>
-      </>}
+      <dt>Priority</dt><dd><Status c={classification} /></dd>
       {item.due_at && <>
         <dt>Due</dt>
-        <dd><time dateTime={item.due_at}>{new Date(item.due_at).toLocaleString()}</time></dd>
+        <dd><time dateTime={item.due_at}>{new Date(item.due_at).toLocaleString(undefined, { timeZone: profile.data?.timezone ?? 'UTC', timeZoneName: 'short' })}</time></dd>
       </>}
       {item.duration_minutes !== null && <>
         <dt>Duration</dt>

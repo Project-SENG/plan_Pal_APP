@@ -1,0 +1,31 @@
+=== mutant: s/if (block.end + gap > start) start = block.end + gap;/if (block.end > start) start = block.end;/
+-      if (block.end + gap > start) start = block.end + gap;
++      if (block.end > start) start = block.end;
+     × satisfy every planner invariant 15ms
+     × match the independent reference model exactly 6ms
+     × never places into a slot one microsecond short of the gap 1ms
+     × keeps a deselectable move from releasing its original slot to a later task 1ms
+     × honors nested and straddling saved blocks 1ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  5 failed | 7 passed (12)
+=== mutant: s/if (task.due !== null \&\& end > task.due)/if (task.due !== null \&\& end > task.due + minute)/
+-    if (task.due !== null && end > task.due) { exclude('deadline_infeasible'); continue; }
++    if (task.due !== null && end > task.due + minute) { exclude('deadline_infeasible'); continue; }
+     × treats a deadline equal to the end as feasible and one microsecond earlier as infeasible 9ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 11 passed (12)
+=== mutant: s/if (block.taskId === taskId || block.end <= window.start) continue;/if (block.taskId === taskId) continue;/
+-      if (block.taskId === taskId || block.end <= window.start) continue;
++      if (block.taskId === taskId) continue;
+     × match the independent reference model exactly 11ms
+     × uses the full window when the gap would only be needed at its boundary 2ms
+     × ignores blocks that end exactly at a window start or begin at its end 1ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  3 failed | 9 passed (12)
+=== mutant: s/if (old \&\& !selected.has(task_id)) continue;/if (old \&\& !selected.has(task_id) \&\& old.locked) continue;/
+-    if (old && !selected.has(task_id)) continue;
++    if (old && !selected.has(task_id) && old.locked) continue;
+     × satisfy every planner invariant 12ms
+     × match the independent reference model exactly 5ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  2 failed | 10 passed (12)

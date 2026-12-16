@@ -6,7 +6,7 @@
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { captureProblem, captureSupport, downsample, encodeWav, formatSeconds, joinChunks, taskFromTranscript, TARGET_RATE } from '../../apps/web/src/features/voice/audio.js';
+import { captureProblem, captureSupport, downsample, encodeWav, formatSeconds, joinChunks, TARGET_RATE } from '../../apps/web/src/features/voice/audio.js';
 import { checkWav } from '../../apps/api/src/modules/transcription/wav.js';
 
 const root = path.resolve(import.meta.dirname, '../..');
@@ -72,16 +72,16 @@ describe('capture problems are explicit', () => {
   });
 });
 
-describe('transcript to task', () => {
-  it('uses short text as the title and keeps long text in notes', () => {
-    expect(taskFromTranscript('  Buy   milk \n tomorrow ')).toEqual({ title: 'Buy milk tomorrow' });
-    expect(taskFromTranscript('   ')).toBeNull();
-    const long = 'word '.repeat(60).trim();
-    const task = taskFromTranscript(long)!;
-    expect(task.title.length).toBeLessThanOrEqual(120);
-    expect(task.title.endsWith('…')).toBe(true);
-    expect(task.notes).toBe(long);
+describe('the voice page stops at the editable transcript (Section 6 pipeline)', () => {
+  it('never writes a task itself: no /api/v1/tasks call in the voice code (actions go interpret -> preview -> confirm)', () => {
+    const dir = path.join(root, 'apps/web/src/features/voice');
+    const code = readdirSync(dir).filter((name) => /\.(ts|tsx)$/.test(name)).map((name) => readFileSync(path.join(dir, name), 'utf8')).join('\n');
+    expect(code).not.toContain('/api/v1/tasks');
+    expect(code).not.toMatch(/Add as task/);
   });
+});
+
+describe('timer', () => {
   it('formats the timer', () => {
     expect(formatSeconds(0)).toBe('0:00');
     expect(formatSeconds(9.9)).toBe('0:09');

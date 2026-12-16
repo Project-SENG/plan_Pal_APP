@@ -27,3 +27,5 @@
 .deletion-receipt { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin: 16px 0; }
 .deletion-receipt dt { color: var(--pp-text-secondary); }
 .deletion-receipt dd { margin: 0; overflow-wrap: anywhere; }
+/* DC-028: the home link keeps a 44px hit area on touch screens. */
+@media (pointer: coarse) { .brand { min-height: 44px; } }

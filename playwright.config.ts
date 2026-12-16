@@ -9,7 +9,7 @@ export default defineConfig({
     ? { retries: 2, workers: 1, reporter: 'github' as const }
     : { retries: 0, reporter: 'list' as const }),
   use: {
-    baseURL: 'http://127.0.0.1:5173',
+    baseURL: process.env.E2E_WEB_ORIGIN ?? 'http://127.0.0.1:5173',
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
   },

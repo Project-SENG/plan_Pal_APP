@@ -26,3 +26,5 @@
   .planner-window-form { grid-template-columns: 1fr; }
   .planner-list li { align-items: flex-start; flex-direction: column; }
 }
+/* DC-028: block and task title links get a 44px hit area on touch screens. */
+@media (pointer: coarse) { a.planner-block-title { display: flex; align-items: center; min-height: 44px; } }

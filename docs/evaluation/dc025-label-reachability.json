@@ -1,0 +1,1294 @@
+{
+ "dataset_sha256": "b63b94f4e49a90c8851d9107e27fb135811ed9b4c4f35a2b7a498474023e6325",
+ "summary": {
+  "reached": 37,
+  "total": 60,
+  "holdout_clear_reachable": 15,
+  "holdout_clear_total": 32,
+  "per_quadrant": {
+   "Q1": {
+    "reachable": 4,
+    "total": 8
+   },
+   "Q2": {
+    "reachable": 3,
+    "total": 8
+   },
+   "Q3": {
+    "reachable": 2,
+    "total": 8
+   },
+   "Q4": {
+    "reachable": 6,
+    "total": 8
+   }
+  },
+  "ambiguous_reachable": 8,
+  "causes": [
+   {
+    "cause": "date read as another subject's event (\"… closes/ends <date>\"), not the task deadline",
+    "cases": [
+     "H-Q1-01",
+     "H-Q1-02",
+     "H-Q1-07",
+     "H-Q1-08",
+     "H-Q2-02",
+     "D-Q3-02",
+     "D-Q3-03",
+     "D-Q3-04",
+     "H-Q3-03",
+     "H-Q3-04",
+     "H-Q3-05",
+     "H-Q3-07"
+    ]
+   },
+   {
+    "cause": "goal match rejected: the text shares fewer than 2 meaningful words with the goal",
+    "cases": [
+     "D-Q1-04",
+     "H-Q1-01",
+     "H-Q1-07",
+     "D-Q2-04",
+     "H-Q2-06",
+     "H-Q2-07"
+    ]
+   },
+   {
+    "cause": "explicit_low_impact phrase not in the verifier's wording list",
+    "cases": [
+     "H-Q3-01",
+     "H-Q3-07",
+     "H-Q4-04",
+     "H-Q4-07"
+    ]
+   },
+   {
+    "cause": "time_sensitive_consequence phrase not in the verifier's wording list",
+    "cases": [
+     "H-Q2-01",
+     "H-Q2-08"
+    ]
+   },
+   {
+    "cause": "\"if it is not … by <date>\" read as a negated action",
+    "cases": [
+     "D-Q1-02"
+    ]
+   },
+   {
+    "cause": "date has no deadline cue",
+    "cases": [
+     "H-Q3-02"
+    ]
+   }
+  ]
+ },
+ "rows": [
+  {
+   "case_id": "D-Q1-01",
+   "split": "dev",
+   "kind": "clear",
+   "expected": "Q1",
+   "reached": true,
+   "predicted": "Q1",
+   "reason_codes": [
+    "quadrant.Q1",
+    "importance.goal_contribution",
+    "urgency.deadline_within_window"
+   ],
+   "rejected": [],
+   "questions": [],
+   "why": []
+  },
+  {
+   "case_id": "D-Q1-02",
+   "split": "dev",
+   "kind": "clear",
+   "expected": "Q1",
+   "reached": false,
+   "predicted": "clarify",
+   "reason_codes": [
+    "state.needs_clarification",
+    "importance.critical_obligation",
+    "urgency.timing_unresolved"
+   ],
+   "rejected": [],
+   "questions": [
+    "The task says not to do something \"tomorrow\" (\"If it is not paid by tomorrow the landlord ends my lease and I lose my room\"). Does this task have a deadline?"
+   ],
+   "why": [
+    "\"if it is not … by <date>\" read as a negated action"
+   ]
+  },
+  {
+   "case_id": "D-Q1-03",
+   "split": "dev",
+   "kind": "clear",
+   "expected": "Q1",
+   "reached": true,
+   "predicted": "Q1",
+   "reason_codes": [
+    "quadrant.Q1",
+    "importance.critical_obligation",
+    "urgency.deadline_within_window"
+   ],
+   "rejected": [
+    {
+     "field": "goal_matches",
+     "reason": "goal_not_supported",
+     "detail": "goal_id=20000000-0000-4000-8000-000000000001 quote \"client\" shares too little with the goal (shared: client)"
+    }
+   ],
+   "questions": [],
+   "why": []
+  },
+  {
+   "case_id": "D-Q1-04",
+   "split": "dev",
+   "kind": "clear",
+   "expected": "Q1",
+   "reached": false,
+   "predicted": "clarify",
+   "reason_codes": [
+    "state.needs_clarification",
+    "importance.unknown",
+    "urgency.unknown"
+   ],
+   "rejected": [
+    {
+     "field": "goal_matches",
+     "reason": "goal_not_supported",
+     "detail": "goal_id=20000000-0000-4000-8000-000000000001 quote \"They could become a new client\" shares too little with the goal (shared: client)"
+    }
+   ],
+   "questions": [
+    "What goal or responsibility does this support?",
+    "What happens if you do not do this?",
+    "Is there a date by which this must be done?"
+   ],
+   "why": [
+    "goal match rejected: the text shares fewer than 2 meaningful words with the goal"
+   ]
+  },
+  {
+   "case_id": "H-Q1-01",
+   "split": "holdout",
+   "kind": "clear",
+   "expected": "Q1",
+   "reached": false,
+   "predicted": "clarify",
+   "reason_codes": [
+    "state.needs_clarification",
+    "importance.unknown",
+    "urgency.timing_unresolved"
+   ],
+   "rejected": [
+    {
+     "field": "goal_matches",
+     "reason": "goal_not_supported",
+     "detail": "goal_id=30000000-0000-4000-8000-000000000002 quote \"promotion self-assessment\" shares too little with the goal (shared: none)"
+    }
+   ],
+   "questions": [
+    "What goal or responsibility does this support?",
+    "What happens if you do not do this?",
+    "\"tonight at 23:00\" seems to belong to something else (\"The HR portal closes tonight at 23:00\"). What is the deadline for this task?"
+   ],
+   "why": [
+    "goal match rejected: the text shares fewer than 2 meaningful words with the goal",
+    "date read as another subject's event (\"… closes/ends <date>\"), not the task deadline"
+   ]
+  },
+  {
+   "case_id": "H-Q1-02",
+   "split": "holdout",
+   "kind": "clear",
+   "expected": "Q1",
+   "reached": false,
+   "predicted": "clarify",
+   "reason_codes": [
+    "state.needs_clarification",
+    "importance.goal_contribution",
+    "urgency.timing_unresolved"
+   ],
+   "rejected": [],
+   "questions": [
+    "\"tomorrow at noon\" seems to belong to something else (\"Registration closes tomorrow at noon\"). What is the deadline for this task?"
+   ],
+   "why": [
+    "date read as another subject's event (\"… closes/ends <date>\"), not the task deadline"
+   ]
+  },
+  {
+   "case_id": "H-Q1-03",
+   "split": "holdout",
+   "kind": "clear",
+   "expected": "Q1",
+   "reached": true,
+   "predicted": "Q1",
+   "reason_codes": [
+    "quadrant.Q1",
+    "importance.goal_contribution",
+    "urgency.time_sensitive_consequence"
+   ],
+   "rejected": [],
+   "questions": [],
+   "why": []
+  },
+  {
+   "case_id": "H-Q1-04",
+   "split": "holdout",
+   "kind": "clear",
+   "expected": "Q1",
+   "reached": true,
+   "predicted": "Q1",
+   "reason_codes": [
+    "quadrant.Q1",
+    "importance.critical_obligation",
+    "urgency.time_sensitive_consequence"
+   ],
+   "rejected": [],
+   "questions": [],
+   "why": []
+  },
+  {
+   "case_id": "H-Q1-05",
+   "split": "holdout",
+   "kind": "clear",
+   "expected": "Q1",
+   "reached": true,
+   "predicted": "Q1",
+   "reason_codes": [
+    "quadrant.Q1",
+    "importance.goal_contribution",
+    "urgency.capacity_warning"
+   ],
+   "rejected": [],
+   "questions": [],
+   "why": []
+  },
+  {
+   "case_id": "H-Q1-06",
+   "split": "holdout",
+   "kind": "clear",
+   "expected": "Q1",
+   "reached": true,
+   "predicted": "Q1",
+   "reason_codes": [
+    "quadrant.Q1",
+    "importance.goal_contribution",
+    "urgency.deadline_within_window"
+   ],
+   "rejected": [],
+   "questions": [],
+   "why": []
+  },
+  {
+   "case_id": "H-Q1-07",
+   "split": "holdout",
+   "kind": "clear",
+   "expected": "Q1",
+   "reached": false,
+   "predicted": "clarify",
+   "reason_codes": [
+    "state.needs_clarification",
+    "importance.unknown",
+    "urgency.timing_unresolved"
+   ],
+   "rejected": [
+    {
+     "field": "goal_matches",
+     "reason": "goal_not_supported",
+     "detail": "goal_id=10000000-0000-4000-8000-000000000002 quote \"AWS practice exam\" shares too little with the goal (shared: aws)"
+    }
+   ],
+   "questions": [
+    "What goal or responsibility does this support?",
+    "What happens if you do not do this?",
+    "\"tonight\" seems to belong to something else (\"It closes tonight and is required before I can book the certificate exam\"). What is the deadline for this task?"
+   ],
+   "why": [
+    "goal match rejected: the text shares fewer than 2 meaningful words with the goal",
+    "date read as another subject's event (\"… closes/ends <date>\"), not the task deadline"
+   ]
+  },
+  {
+   "case_id": "H-Q1-08",
+   "split": "holdout",
+   "kind": "clear",
+   "expected": "Q1",
+   "reached": false,
+   "predicted": "clarify",
+   "reason_codes": [
+    "state.needs_clarification",
+    "importance.goal_contribution",
+    "urgency.timing_unresolved"
+   ],
+   "rejected": [],
+   "questions": [
+    "\"tomorrow morning\" seems to belong to something else (\"The site launches tomorrow morning\"). What is the deadline for this task?"
+   ],
+   "why": [
+    "date read as another subject's event (\"… closes/ends <date>\"), not the task deadline"
+   ]
+  },
+  {
+   "case_id": "D-Q2-01",
+   "split": "dev",
+   "kind": "clear",
+   "expected": "Q2",
+   "reached": true,
+   "predicted": "Q2",
+   "reason_codes": [
+    "quadrant.Q2",
+    "importance.goal_contribution",
+    "urgency.no_time_pressure_stated"
+   ],
+   "rejected": [],
+   "questions": [],
+   "why": []
+  },
+  {
+   "case_id": "D-Q2-02",
+   "split": "dev",
+   "kind": "clear",
+   "expected": "Q2",
+   "reached": true,
+   "predicted": "Q2",
+   "reason_codes": [
+    "quadrant.Q2",
+    "importance.goal_contribution",
+    "urgency.deadline_beyond_window"
+   ],
+   "rejected": [],
+   "questions": [],
+   "why": []
+  },
+  {
+   "case_id": "D-Q2-03",
+   "split": "dev",
+   "kind": "clear",
+   "expected": "Q2",
+   "reached": true,
+   "predicted": "Q2",
+   "reason_codes": [
+    "quadrant.Q2",
+    "importance.goal_contribution",
+    "urgency.deadline_beyond_window"
+   ],
+   "rejected": [],
+   "questions": [],
+   "why": []
+  },
+  {
+   "case_id": "D-Q2-04",
+   "split": "dev",
+   "kind": "clear",
+   "expected": "Q2",
+   "reached": false,
+   "predicted": "clarify",
+   "reason_codes": [
+    "state.needs_clarification",
+    "importance.unknown",
+    "urgency.no_time_pressure_stated"
+   ],
+   "rejected": [
+    {
+     "field": "goal_matches",
+     "reason": "goal_not_supported",
+     "detail": "goal_id=20000000-0000-4000-8000-000000000001 quote \"potential clients\" shares too little with the goal (shared: client)"
+    }
+   ],
+   "questions": [
+    "What goal or responsibility does this support?",
+    "What happens if you do not do this?"
+   ],
+   "why": [
+    "goal match rejected: the text shares fewer than 2 meaningful words with the goal"
+   ]
+  },
+  {
+   "case_id": "H-Q2-01",
+   "split": "holdout",
+   "kind": "clear",
+   "expected": "Q2",
+   "reached": false,
+   "predicted": "clarify",
+   "reason_codes": [
+    "state.needs_clarification",
+    "importance.goal_contribution",
+    "urgency.unknown"
+   ],
+   "rejected": [
+    {
+     "field": "time_sensitive_consequence",
+     "reason": "flag_not_supported",
+     "detail": "\"No fixed date\" does not show time_sensitive_consequence = false"
+    }
+   ],
+   "questions": [
+    "Is there a date by which this must be done?"
+   ],
+   "why": [
+    "time_sensitive_consequence phrase not in the verifier's wording list (No fixed date)"
+   ]
+  },
+  {
+   "case_id": "H-Q2-02",
+   "split": "holdout",
+   "kind": "clear",
+   "expected": "Q2",
+   "reached": false,
+   "predicted": "clarify",
+   "reason_codes": [
+    "state.needs_clarification",
+    "importance.goal_contribution",
+    "urgency.timing_unresolved"
+   ],
+   "rejected": [],
+   "questions": [
+    "\"by the end of the month\" seems to belong to something else (\"My manager wants it by the end of the month\"). What is the deadline for this task?"
+   ],
+   "why": [
+    "date read as another subject's event (\"… closes/ends <date>\"), not the task deadline"
+   ]
+  },
+  {
+   "case_id": "H-Q2-03",
+   "split": "holdout",
+   "kind": "clear",
+   "expected": "Q2",
+   "reached": true,
+   "predicted": "Q2",
+   "reason_codes": [
+    "quadrant.Q2",
+    "importance.goal_contribution",
+    "urgency.deadline_beyond_window"
+   ],
+   "rejected": [],
+   "questions": [],
+   "why": []
+  },
+  {
+   "case_id": "H-Q2-04",
+   "split": "holdout",
+   "kind": "clear",
+   "expected": "Q2",
+   "reached": true,
+   "predicted": "Q2",
+   "reason_codes": [
+    "quadrant.Q2",
+    "importance.goal_contribution",
+    "urgency.no_time_pressure_stated"
+   ],
+   "rejected": [],
+   "questions": [],
+   "why": []
+  },
+  {
+   "case_id": "H-Q2-05",
+   "split": "holdout",
+   "kind": "clear",
+   "expected": "Q2",
+   "reached": true,
+   "predicted": "Q2",
+   "reason_codes": [
+    "quadrant.Q2",
+    "importance.goal_contribution",
+    "urgency.no_time_pressure_stated"
+   ],
+   "rejected": [],
+   "questions": [],
+   "why": []
+  },
+  {
+   "case_id": "H-Q2-06",
+   "split": "holdout",
+   "kind": "clear",
+   "expected": "Q2",
+   "reached": false,
+   "predicted": "clarify",
+   "reason_codes": [
+    "state.needs_clarification",
+    "importance.unknown",
+    "urgency.no_time_pressure_stated"
+   ],
+   "rejected": [
+    {
+     "field": "goal_matches",
+     "reason": "goal_not_supported",
+     "detail": "goal_id=10000000-0000-4000-8000-000000000002 quote \"AWS study schedule\" shares too little with the goal (shared: aws)"
+    }
+   ],
+   "questions": [
+    "What goal or responsibility does this support?",
+    "What happens if you do not do this?"
+   ],
+   "why": [
+    "goal match rejected: the text shares fewer than 2 meaningful words with the goal"
+   ]
+  },
+  {
+   "case_id": "H-Q2-07",
+   "split": "holdout",
+   "kind": "clear",
+   "expected": "Q2",
+   "reached": false,
+   "predicted": "clarify",
+   "reason_codes": [
+    "state.needs_clarification",
+    "importance.unknown",
+    "urgency.no_time_pressure_stated"
+   ],
+   "rejected": [
+    {
+     "field": "goal_matches",
+     "reason": "goal_not_supported",
+     "detail": "goal_id=20000000-0000-4000-8000-000000000001 quote \"win new clients\" shares too little with the goal (shared: client)"
+    }
+   ],
+   "questions": [
+    "What goal or responsibility does this support?",
+    "What happens if you do not do this?"
+   ],
+   "why": [
+    "goal match rejected: the text shares fewer than 2 meaningful words with the goal"
+   ]
+  },
+  {
+   "case_id": "H-Q2-08",
+   "split": "holdout",
+   "kind": "clear",
+   "expected": "Q2",
+   "reached": false,
+   "predicted": "clarify",
+   "reason_codes": [
+    "state.needs_clarification",
+    "importance.goal_contribution",
+    "urgency.unknown"
+   ],
+   "rejected": [
+    {
+     "field": "time_sensitive_consequence",
+     "reason": "flag_not_supported",
+     "detail": "\"No fixed date\" does not show time_sensitive_consequence = false"
+    }
+   ],
+   "questions": [
+    "Is there a date by which this must be done?"
+   ],
+   "why": [
+    "time_sensitive_consequence phrase not in the verifier's wording list (No fixed date)"
+   ]
+  },
+  {
+   "case_id": "D-Q3-01",
+   "split": "dev",
+   "kind": "clear",
+   "expected": "Q3",
+   "reached": true,
+   "predicted": "Q3",
+   "reason_codes": [
+    "quadrant.Q3",
+    "importance.explicit_low_impact",
+    "urgency.time_sensitive_consequence"
+   ],
+   "rejected": [],
+   "questions": [],
+   "why": []
+  },
+  {
+   "case_id": "D-Q3-02",
+   "split": "dev",
+   "kind": "clear",
+   "expected": "Q3",
+   "reached": false,
+   "predicted": "clarify",
+   "reason_codes": [
+    "state.needs_clarification",
+    "importance.explicit_low_impact",
+    "urgency.timing_unresolved"
+   ],
+   "rejected": [],
+   "questions": [
+    "\"tomorrow at 09:00\" seems to belong to something else (\"The poll closes tomorrow at 09:00\"). What is the deadline for this task?"
+   ],
+   "why": [
+    "date read as another subject's event (\"… closes/ends <date>\"), not the task deadline"
+   ]
+  },
+  {
+   "case_id": "D-Q3-03",
+   "split": "dev",
+   "kind": "clear",
+   "expected": "Q3",
+   "reached": false,
+   "predicted": "clarify",
+   "reason_codes": [
+    "state.needs_clarification",
+    "importance.explicit_low_impact",
+    "urgency.timing_unresolved"
+   ],
+   "rejected": [],
+   "questions": [
+    "\"tomorrow\" seems to belong to something else (\"The offer ends tomorrow\"). What is the deadline for this task?"
+   ],
+   "why": [
+    "date read as another subject's event (\"… closes/ends <date>\"), not the task deadline"
+   ]
+  },
+  {
+   "case_id": "D-Q3-04",
+   "split": "dev",
+   "kind": "clear",
+   "expected": "Q3",
+   "reached": false,
+   "predicted": "clarify",
+   "reason_codes": [
+    "state.needs_clarification",
+    "importance.explicit_low_impact",
+    "urgency.timing_unresolved"
+   ],
+   "rejected": [],
+   "questions": [
+    "\"today at 18:00\" seems to belong to something else (\"Registration closes today at 18:00\"). What is the deadline for this task?"
+   ],
+   "why": [
+    "date read as another subject's event (\"… closes/ends <date>\"), not the task deadline"
+   ]
+  },
+  {
+   "case_id": "H-Q3-01",
+   "split": "holdout",
+   "kind": "clear",
+   "expected": "Q3",
+   "reached": false,
+   "predicted": "clarify",
+   "reason_codes": [
+    "state.needs_clarification",
+    "importance.unknown",
+    "urgency.deadline_within_window"
+   ],
+   "rejected": [
+    {
+     "field": "explicit_low_impact",
+     "reason": "flag_not_supported",
+     "detail": "\"Not important, the fine would be tiny\" does not show explicit_low_impact = true"
+    }
+   ],
+   "questions": [
+    "What goal or responsibility does this support?",
+    "What happens if you do not do this?"
+   ],
+   "why": [
+    "explicit_low_impact phrase not in the verifier's wording list (Not important, the fine would be tiny)"
+   ]
+  },
+  {
+   "case_id": "H-Q3-02",
+   "split": "holdout",
+   "kind": "clear",
+   "expected": "Q3",
+   "reached": false,
+   "predicted": "clarify",
+   "reason_codes": [
+    "state.needs_clarification",
+    "importance.explicit_low_impact",
+    "urgency.timing_unresolved"
+   ],
+   "rejected": [],
+   "questions": [
+    "Is \"tonight\" the deadline for this task?"
+   ],
+   "why": [
+    "date has no deadline cue (\"by\", \"due\", \"deadline\")"
+   ]
+  },
+  {
+   "case_id": "H-Q3-03",
+   "split": "holdout",
+   "kind": "clear",
+   "expected": "Q3",
+   "reached": false,
+   "predicted": "clarify",
+   "reason_codes": [
+    "state.needs_clarification",
+    "importance.explicit_low_impact",
+    "urgency.timing_unresolved"
+   ],
+   "rejected": [],
+   "questions": [
+    "\"tomorrow at noon\" seems to belong to something else (\"The discount ends tomorrow at noon\"). What is the deadline for this task?"
+   ],
+   "why": [
+    "date read as another subject's event (\"… closes/ends <date>\"), not the task deadline"
+   ]
+  },
+  {
+   "case_id": "H-Q3-04",
+   "split": "holdout",
+   "kind": "clear",
+   "expected": "Q3",
+   "reached": false,
+   "predicted": "clarify",
+   "reason_codes": [
+    "state.needs_clarification",
+    "importance.explicit_low_impact",
+    "urgency.timing_unresolved"
+   ],
+   "rejected": [],
+   "questions": [
+    "\"today at 17:00\" seems to belong to something else (\"Voting closes today at 17:00\"). What is the deadline for this task?"
+   ],
+   "why": [
+    "date read as another subject's event (\"… closes/ends <date>\"), not the task deadline"
+   ]
+  },
+  {
+   "case_id": "H-Q3-05",
+   "split": "holdout",
+   "kind": "clear",
+   "expected": "Q3",
+   "reached": false,
+   "predicted": "clarify",
+   "reason_codes": [
+    "state.needs_clarification",
+    "importance.explicit_low_impact",
+    "urgency.timing_unresolved"
+   ],
+   "rejected": [],
+   "questions": [
+    "\"tomorrow\" seems to belong to something else (\"The survey closes tomorrow\"). What is the deadline for this task?"
+   ],
+   "why": [
+    "date read as another subject's event (\"… closes/ends <date>\"), not the task deadline"
+   ]
+  },
+  {
+   "case_id": "H-Q3-06",
+   "split": "holdout",
+   "kind": "clear",
+   "expected": "Q3",
+   "reached": true,
+   "predicted": "Q3",
+   "reason_codes": [
+    "quadrant.Q3",
+    "importance.explicit_low_impact",
+    "urgency.deadline_within_window"
+   ],
+   "rejected": [],
+   "questions": [],
+   "why": []
+  },
+  {
+   "case_id": "H-Q3-07",
+   "split": "holdout",
+   "kind": "clear",
+   "expected": "Q3",
+   "reached": false,
+   "predicted": "clarify",
+   "reason_codes": [
+    "state.needs_clarification",
+    "importance.unknown",
+    "urgency.timing_unresolved"
+   ],
+   "rejected": [
+    {
+     "field": "explicit_low_impact",
+     "reason": "flag_not_supported",
+     "detail": "\"Trivial, low impact\" does not show explicit_low_impact = true"
+    }
+   ],
+   "questions": [
+    "What goal or responsibility does this support?",
+    "What happens if you do not do this?",
+    "\"tomorrow at 10:00\" seems to belong to something else (\"The editor wants it by tomorrow at 10:00\"). What is the deadline for this task?"
+   ],
+   "why": [
+    "explicit_low_impact phrase not in the verifier's wording list (Trivial, low impact)",
+    "date read as another subject's event (\"… closes/ends <date>\"), not the task deadline"
+   ]
+  },
+  {
+   "case_id": "H-Q3-08",
+   "split": "holdout",
+   "kind": "clear",
+   "expected": "Q3",
+   "reached": true,
+   "predicted": "Q3",
+   "reason_codes": [
+    "quadrant.Q3",
+    "importance.explicit_low_impact",
+    "urgency.time_sensitive_consequence"
+   ],
+   "rejected": [],
+   "questions": [],
+   "why": []
+  },
+  {
+   "case_id": "D-Q4-01",
+   "split": "dev",
+   "kind": "clear",
+   "expected": "Q4",
+   "reached": true,
+   "predicted": "Q4",
+   "reason_codes": [
+    "quadrant.Q4",
+    "importance.explicit_low_impact",
+    "urgency.no_time_pressure_stated"
+   ],
+   "rejected": [
+    {
+     "field": "explicit_low_impact",
+     "reason": "flag_not_supported",
+     "detail": "\"nothing happens if I skip it\" does not show explicit_low_impact = true"
+    }
+   ],
+   "questions": [],
+   "why": []
+  },
+  {
+   "case_id": "D-Q4-02",
+   "split": "dev",
+   "kind": "clear",
+   "expected": "Q4",
+   "reached": true,
+   "predicted": "Q4",
+   "reason_codes": [
+    "quadrant.Q4",
+    "importance.explicit_low_impact",
+    "urgency.no_time_pressure_stated"
+   ],
+   "rejected": [],
+   "questions": [],
+   "why": []
+  },
+  {
+   "case_id": "D-Q4-03",
+   "split": "dev",
+   "kind": "clear",
+   "expected": "Q4",
+   "reached": true,
+   "predicted": "Q4",
+   "reason_codes": [
+    "quadrant.Q4",
+    "importance.explicit_low_impact",
+    "urgency.no_time_pressure_stated"
+   ],
+   "rejected": [],
+   "questions": [],
+   "why": []
+  },
+  {
+   "case_id": "D-Q4-04",
+   "split": "dev",
+   "kind": "clear",
+   "expected": "Q4",
+   "reached": true,
+   "predicted": "Q4",
+   "reason_codes": [
+    "quadrant.Q4",
+    "importance.explicit_low_impact",
+    "urgency.no_time_pressure_stated"
+   ],
+   "rejected": [],
+   "questions": [],
+   "why": []
+  },
+  {
+   "case_id": "H-Q4-01",
+   "split": "holdout",
+   "kind": "clear",
+   "expected": "Q4",
+   "reached": true,
+   "predicted": "Q4",
+   "reason_codes": [
+    "quadrant.Q4",
+    "importance.explicit_low_impact",
+    "urgency.no_time_pressure_stated"
+   ],
+   "rejected": [],
+   "questions": [],
+   "why": []
+  },
+  {
+   "case_id": "H-Q4-02",
+   "split": "holdout",
+   "kind": "clear",
+   "expected": "Q4",
+   "reached": true,
+   "predicted": "Q4",
+   "reason_codes": [
+    "quadrant.Q4",
+    "importance.explicit_low_impact",
+    "urgency.no_time_pressure_stated"
+   ],
+   "rejected": [],
+   "questions": [],
+   "why": []
+  },
+  {
+   "case_id": "H-Q4-03",
+   "split": "holdout",
+   "kind": "clear",
+   "expected": "Q4",
+   "reached": true,
+   "predicted": "Q4",
+   "reason_codes": [
+    "quadrant.Q4",
+    "importance.explicit_low_impact",
+    "urgency.no_time_pressure_stated"
+   ],
+   "rejected": [],
+   "questions": [],
+   "why": []
+  },
+  {
+   "case_id": "H-Q4-04",
+   "split": "holdout",
+   "kind": "clear",
+   "expected": "Q4",
+   "reached": false,
+   "predicted": "clarify",
+   "reason_codes": [
+    "state.needs_clarification",
+    "importance.unknown",
+    "urgency.no_time_pressure_stated"
+   ],
+   "rejected": [
+    {
+     "field": "explicit_low_impact",
+     "reason": "flag_not_supported",
+     "detail": "\"Low impact\" does not show explicit_low_impact = true"
+    }
+   ],
+   "questions": [
+    "What goal or responsibility does this support?",
+    "What happens if you do not do this?"
+   ],
+   "why": [
+    "explicit_low_impact phrase not in the verifier's wording list (Low impact)"
+   ]
+  },
+  {
+   "case_id": "H-Q4-05",
+   "split": "holdout",
+   "kind": "clear",
+   "expected": "Q4",
+   "reached": true,
+   "predicted": "Q4",
+   "reason_codes": [
+    "quadrant.Q4",
+    "importance.explicit_low_impact",
+    "urgency.no_time_pressure_stated"
+   ],
+   "rejected": [],
+   "questions": [],
+   "why": []
+  },
+  {
+   "case_id": "H-Q4-06",
+   "split": "holdout",
+   "kind": "clear",
+   "expected": "Q4",
+   "reached": true,
+   "predicted": "Q4",
+   "reason_codes": [
+    "quadrant.Q4",
+    "importance.explicit_low_impact",
+    "urgency.no_time_pressure_stated"
+   ],
+   "rejected": [],
+   "questions": [],
+   "why": []
+  },
+  {
+   "case_id": "H-Q4-07",
+   "split": "holdout",
+   "kind": "clear",
+   "expected": "Q4",
+   "reached": false,
+   "predicted": "clarify",
+   "reason_codes": [
+    "state.needs_clarification",
+    "importance.unknown",
+    "urgency.no_time_pressure_stated"
+   ],
+   "rejected": [
+    {
+     "field": "explicit_low_impact",
+     "reason": "flag_not_supported",
+     "detail": "\"Trivial\" does not show explicit_low_impact = true"
+    }
+   ],
+   "questions": [
+    "What goal or responsibility does this support?",
+    "What happens if you do not do this?"
+   ],
+   "why": [
+    "explicit_low_impact phrase not in the verifier's wording list (Trivial)"
+   ]
+  },
+  {
+   "case_id": "H-Q4-08",
+   "split": "holdout",
+   "kind": "clear",
+   "expected": "Q4",
+   "reached": true,
+   "predicted": "Q4",
+   "reason_codes": [
+    "quadrant.Q4",
+    "importance.explicit_low_impact",
+    "urgency.no_time_pressure_stated"
+   ],
+   "rejected": [],
+   "questions": [],
+   "why": []
+  },
+  {
+   "case_id": "D-AMB-01",
+   "split": "dev",
+   "kind": "ambiguous",
+   "expected": "clarify",
+   "reached": true,
+   "predicted": "clarify",
+   "reason_codes": [
+    "state.needs_clarification",
+    "importance.unknown",
+    "urgency.unknown"
+   ],
+   "rejected": [],
+   "questions": [
+    "What goal or responsibility does this support?",
+    "What happens if you do not do this?",
+    "Is there a date by which this must be done?"
+   ],
+   "why": []
+  },
+  {
+   "case_id": "D-AMB-02",
+   "split": "dev",
+   "kind": "ambiguous",
+   "expected": "clarify",
+   "reached": true,
+   "predicted": "clarify",
+   "reason_codes": [
+    "state.needs_clarification",
+    "importance.unknown",
+    "urgency.unknown"
+   ],
+   "rejected": [],
+   "questions": [
+    "What goal or responsibility does this support?",
+    "What happens if you do not do this?",
+    "Is there a date by which this must be done?"
+   ],
+   "why": []
+  },
+  {
+   "case_id": "D-AMB-03",
+   "split": "dev",
+   "kind": "ambiguous",
+   "expected": "clarify",
+   "reached": true,
+   "predicted": "clarify",
+   "reason_codes": [
+    "state.needs_clarification",
+    "importance.goal_contribution",
+    "urgency.timing_unresolved"
+   ],
+   "rejected": [],
+   "questions": [
+    "Which date do you mean by \"the 5th\"? Do you mean this month or next month?",
+    "Which date do you mean by \"the 6th\"? Do you mean this month or next month?"
+   ],
+   "why": []
+  },
+  {
+   "case_id": "D-AMB-04",
+   "split": "dev",
+   "kind": "ambiguous",
+   "expected": "clarify",
+   "reached": true,
+   "predicted": "clarify",
+   "reason_codes": [
+    "state.needs_clarification",
+    "importance.unknown",
+    "urgency.timing_unresolved"
+   ],
+   "rejected": [],
+   "questions": [
+    "What goal or responsibility does this support?",
+    "What happens if you do not do this?",
+    "Which date do you mean by \"by 03/04\"? 3 April or March 4?"
+   ],
+   "why": []
+  },
+  {
+   "case_id": "H-AMB-01",
+   "split": "holdout",
+   "kind": "ambiguous",
+   "expected": "clarify",
+   "reached": true,
+   "predicted": "clarify",
+   "reason_codes": [
+    "state.needs_clarification",
+    "importance.conflict",
+    "importance.critical_obligation",
+    "importance.explicit_low_impact",
+    "urgency.unknown"
+   ],
+   "rejected": [],
+   "questions": [
+    "This task is described as optional or low impact, but it also looks important. Does it matter to you?",
+    "Is there a date by which this must be done?"
+   ],
+   "why": []
+  },
+  {
+   "case_id": "H-AMB-02",
+   "split": "holdout",
+   "kind": "ambiguous",
+   "expected": "clarify",
+   "reached": true,
+   "predicted": "clarify",
+   "reason_codes": [
+    "state.needs_clarification",
+    "importance.unknown",
+    "urgency.timing_unresolved"
+   ],
+   "rejected": [],
+   "questions": [
+    "What goal or responsibility does this support?",
+    "What happens if you do not do this?",
+    "Is \"Thursday\" the deadline for this task?"
+   ],
+   "why": []
+  },
+  {
+   "case_id": "H-AMB-03",
+   "split": "holdout",
+   "kind": "ambiguous",
+   "expected": "clarify",
+   "reached": true,
+   "predicted": "clarify",
+   "reason_codes": [
+    "state.needs_clarification",
+    "importance.goal_contribution",
+    "urgency.unknown"
+   ],
+   "rejected": [],
+   "questions": [
+    "Is there a date by which this must be done?"
+   ],
+   "why": []
+  },
+  {
+   "case_id": "H-AMB-04",
+   "split": "holdout",
+   "kind": "ambiguous",
+   "expected": "clarify",
+   "reached": true,
+   "predicted": "clarify",
+   "reason_codes": [
+    "state.needs_clarification",
+    "importance.unknown",
+    "urgency.unknown"
+   ],
+   "rejected": [
+    {
+     "field": "goal_matches",
+     "reason": "goal_not_supported",
+     "detail": "goal_id=30000000-0000-4000-8000-000000000001 quote \"running shoes\" shares too little with the goal (shared: none)"
+    }
+   ],
+   "questions": [
+    "What goal or responsibility does this support?",
+    "What happens if you do not do this?",
+    "Is there a date by which this must be done?"
+   ],
+   "why": []
+  },
+  {
+   "case_id": "H-AMB-05",
+   "split": "holdout",
+   "kind": "ambiguous",
+   "expected": "clarify",
+   "reached": true,
+   "predicted": "clarify",
+   "reason_codes": [
+    "state.needs_clarification",
+    "importance.unknown",
+    "urgency.unknown"
+   ],
+   "rejected": [],
+   "questions": [
+    "What goal or responsibility does this support?",
+    "What happens if you do not do this?",
+    "Is there a date by which this must be done?"
+   ],
+   "why": []
+  },
+  {
+   "case_id": "H-AMB-06",
+   "split": "holdout",
+   "kind": "ambiguous",
+   "expected": "clarify",
+   "reached": true,
+   "predicted": "clarify",
+   "reason_codes": [
+    "state.needs_clarification",
+    "importance.unknown",
+    "urgency.timing_unresolved"
+   ],
+   "rejected": [],
+   "questions": [
+    "What goal or responsibility does this support?",
+    "What happens if you do not do this?",
+    "Which date do you mean by \"next Friday\"? Friday 15 January 2027 or Friday 22 January 2027?"
+   ],
+   "why": []
+  },
+  {
+   "case_id": "H-AMB-07",
+   "split": "holdout",
+   "kind": "ambiguous",
+   "expected": "clarify",
+   "reached": true,
+   "predicted": "clarify",
+   "reason_codes": [
+    "state.needs_clarification",
+    "importance.unknown",
+    "urgency.unknown"
+   ],
+   "rejected": [],
+   "questions": [
+    "What goal or responsibility does this support?",
+    "What happens if you do not do this?",
+    "Is there a date by which this must be done?",
+    "When does your passport expire?"
+   ],
+   "why": []
+  },
+  {
+   "case_id": "H-AMB-08",
+   "split": "holdout",
+   "kind": "ambiguous",
+   "expected": "clarify",
+   "reached": true,
+   "predicted": "clarify",
+   "reason_codes": [
+    "state.needs_clarification",
+    "importance.unknown",
+    "urgency.timing_unresolved"
+   ],
+   "rejected": [],
+   "questions": [
+    "What goal or responsibility does this support?",
+    "What happens if you do not do this?",
+    "Which date do you mean by \"soon\"?"
+   ],
+   "why": []
+  }
+ ]
+}

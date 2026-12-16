@@ -1,0 +1,7 @@
+{
+ "_note": "Copy to speakers.json. Use pseudonymous ids only (no names, emails or voices are stored). Each speaker must agree to take part before recording; record the date. The scorer refuses results from a speaker without consent.",
+ "speakers": [
+  { "id": "S1", "consent": false, "consent_date": null, "language": "en", "notes": "" },
+  { "id": "S2", "consent": false, "consent_date": null, "language": "en", "notes": "" }
+ ]
+}

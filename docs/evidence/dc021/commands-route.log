@@ -1,0 +1,31 @@
+﻿# DC-021 evidence: DC-021 route, adapter, config
+# command:   npx vitest run tests/foundation/commands-route.test.ts --reporter=verbose
+# started:   2026-12-15T22:55:38Z
+# exit code: 0
+
+
+ RUN  v5.1.0 <repo>
+
+ ✓ tests/foundation/commands-route.test.ts > POST /api/v1/commands/interpret: checks before any data or provider access > requires sign-in (401) 46ms
+ ✓ tests/foundation/commands-route.test.ts > POST /api/v1/commands/interpret: checks before any data or provider access > is off by default (503), touching nothing 9ms
+ ✓ tests/foundation/commands-route.test.ts > POST /api/v1/commands/interpret: checks before any data or provider access > Free gets 429 QUOTA_EXHAUSTED before the database or provider 4ms
+ ✓ tests/foundation/commands-route.test.ts > POST /api/v1/commands/interpret: checks before any data or provider access > validates the body against CommandInterpret (422) 10ms
+ ✓ tests/foundation/commands-route.test.ts > POST /api/v1/commands/interpret: checks before any data or provider access > rejects ownership fields in the body like every route (DC-003) 5ms
+ ✓ tests/foundation/commands-route.test.ts > OpenAI interpreter adapter (no network) > sends a strict JSON schema, store:false, and no tools 1ms
+ ✓ tests/foundation/commands-route.test.ts > OpenAI interpreter adapter (no network) > maps output, refusal, incomplete, timeout and errors 25ms
+ ✓ tests/foundation/commands-route.test.ts > provider schema (review: OpenAI strict mode) > contains none of the length, size or range keywords strict mode may reject 5ms
+ ✓ tests/foundation/commands-route.test.ts > provider schema (review: OpenAI strict mode) > keeps strict-mode structure: every object closed, every property required 0ms
+ ✓ tests/foundation/commands-route.test.ts > provider schema (review: OpenAI strict mode) > the limits are still enforced on the server (local check keeps them) 1ms
+ ✓ tests/foundation/commands-route.test.ts > rate limits (review: the 429 path was untested) > one interpretation in flight per owner: a second one at the same time is 429 RATE_LIMITED 28ms
+ ✓ tests/foundation/commands-route.test.ts > rate limits (review: the 429 path was untested) > at most N per owner per rolling minute, then 429 until the minute has passed 6ms
+ ✓ tests/foundation/commands-route.test.ts > rate limits (review: the 429 path was untested) > invalid or refused requests do not use up the limit 4ms
+ ✓ tests/foundation/commands-route.test.ts > commands configuration > is off unless COMMANDS_ENABLED=true 0ms
+ ✓ tests/foundation/commands-route.test.ts > commands configuration > fails startup naming fields only, never values 0ms
+ ✓ tests/foundation/commands-route.test.ts > commands configuration > reads a complete configuration 0ms
+
+ Test Files  1 passed (1)
+      Tests  16 passed (16)
+   Start at  01:55:39
+   Duration  756ms (import 63%, tests 23%, transform 13%, worker 1%)
+
+

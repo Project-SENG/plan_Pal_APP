@@ -1,0 +1,53 @@
+DC-026 pre-review: race order coverage. Assistant sandbox 2026-12-16T08:14:23Z, Node v22.23.5 (project uses Node 24), embedded PostgreSQL on loopback.
+
+1. Which outcome each ORIGINAL lock-held race took, in 3 runs (the test was instrumented only to print it):
+BRANCH race harness across two API instances > apply vs manual move into a placement slot: exactly one commits => APPLY WON
+BRANCH race harness across two API instances > apply vs duration growth of a scheduled task: the loser keeps both original values => OTHER WON
+BRANCH race harness across two API instances > apply vs removing the availability window it uses => APPLY WON
+BRANCH two proposals => p (queued first in array) WON
+BRANCH race harness across two API instances > apply vs a confirmed schedule command for the same slot => OTHER WON
+BRANCH fan-out => 1 x 200
+--- run 1
+BRANCH race harness across two API instances > apply vs manual move into a placement slot: exactly one commits => APPLY WON
+BRANCH race harness across two API instances > apply vs duration growth of a scheduled task: the loser keeps both original values => OTHER WON
+BRANCH race harness across two API instances > apply vs removing the availability window it uses => OTHER WON
+BRANCH two proposals => p (queued first in array) WON
+BRANCH race harness across two API instances > apply vs a confirmed schedule command for the same slot => APPLY WON
+BRANCH fan-out => 4 x 200
+--- run 2
+BRANCH race harness across two API instances > apply vs manual move into a placement slot: exactly one commits => APPLY WON
+BRANCH race harness across two API instances > apply vs duration growth of a scheduled task: the loser keeps both original values => APPLY WON
+BRANCH race harness across two API instances > apply vs removing the availability window it uses => APPLY WON
+BRANCH two proposals => q WON
+BRANCH race harness across two API instances > apply vs a confirmed schedule command for the same slot => OTHER WON
+BRANCH fan-out => 4 x 200
+--- run 3
+
+   The outcome varies between runs, so each run proves only one interleaving per race, chosen at random.
+
+2. Order-specific planted bugs, ORIGINAL harness (3 runs each) vs ORDERED harness (1 run). Sources restored after each.
+=== mutant: schedule-version recheck removed (Arda's mutant)
+  original harness run 1:       Tests  2 failed | 5 passed | 27 skipped (34)
+  original harness run 2:       Tests  4 failed | 3 passed | 27 skipped (34)
+  original harness run 3:       Tests  4 failed | 3 passed | 27 skipped (34)
+  ordered harness:             × apply vs manual move into a placement slot (other first): exactly the first commits 210ms      × two independently generated proposals (apply first): only the first batch commits 216ms      × two independently generated proposals (other first): only the first batch commits 264ms      × apply vs a confirmed schedule command for the same slot (other first) 256ms      × eight-way fan-out of retries and competing keys (apply first) commits one batch 517ms      × eight-way fan-out of retries and competing keys (other first) commits one batch 369ms      × unsynchronized mixed writes never produce a conflicting commit 552ms ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 7 ⎯⎯⎯⎯⎯⎯⎯       Tests  7 failed | 6 passed | 27 skipped (40) 
+=== mutant: occupied window may be deleted
+  original harness run 1:       Tests  1 failed | 6 passed | 27 skipped (34)
+  original harness run 2:       Tests  7 passed | 27 skipped (34)
+  original harness run 3:       Tests  1 failed | 6 passed | 27 skipped (34)
+  ordered harness:              Tests  1 failed | 12 passed | 27 skipped (40)
+=== mutant: block overlap check removed
+  original harness run 1:       Tests  7 passed | 27 skipped (34)
+  original harness run 2:       Tests  1 failed | 6 passed | 27 skipped (34)
+  original harness run 3:       Tests  1 failed | 6 passed | 27 skipped (34)
+  ordered harness:              Tests  1 failed | 12 passed | 27 skipped (40)
+
+   The original harness misses an order-specific bug in some runs; the ordered harness catches it in every run and names the order.
+
+3. Stability of the ordered harness: 6 consecutive runs of the race group, all 13 passed (6 races x 2 orders + the unsynchronized round).
+
+4. Regression fixture mechanism (temporary sample fixtures, file restored to [] afterwards):
+     × regression fixture: sample: wrong expectation must fail 14ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 2 passed | 12 skipped (15)
+   'defaults + reference' and 'exact summary' pass; 'wrong expectation must fail' fails as intended.

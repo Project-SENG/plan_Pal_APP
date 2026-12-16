@@ -1,0 +1,50 @@
+$ npm run test:contracts:db
+
+> plan-pal@0.0.0 test:contracts:db
+> node --env-file-if-exists=.env scripts/contracts/test-db.mjs
+
+PASS migration applies transactionally on an empty database
+PASS fixtures load two synthetic owners, four quadrants and unresolved/stale data
+PASS Inbox created for both owners and used by title-only inserts
+PASS whitespace-only title rejected
+PASS tab-only title rejected
+PASS duration below 15 rejected
+PASS duration above 480 rejected
+PASS zero version rejected
+PASS invalid timezone rejected
+PASS gap beyond 60 rejected
+PASS foreign list reference rejected
+PASS foreign goal reference rejected
+PASS Inbox deletion rejected
+PASS Inbox archive rejected
+PASS quadrant with unknown importance rejected
+PASS incorrect quadrant mapping rejected
+PASS known booleans cannot silently lose quadrant
+PASS classified state requires resolved priority
+PASS foreign task scheduling rejected
+PASS one block per task enforced
+PASS conflicting block fixture rejected
+PASS overlapping availability rejected
+PASS empty interval rejected
+PASS half-open adjacent schedule blocks and availability remain valid
+PASS optimistic-write predicate rejects the stale fixture without modifying the task
+PASS sixth active goal constraint
+PASS sixth active goal is rejected while five are supported
+PASS idempotency result can be persisted and read under the owner/key
+PASS changed-payload duplicate owner/key cannot create a second record
+PASS replay retention shorter than 24 hours rejected
+PASS a different owner has an independent idempotency key namespace
+PASS task delete cascades the scheduled block atomically
+PASS nonempty list is protected by its owned task FK
+PASS nonempty list requires reassignment before deletion
+PASS successful job must contain a result
+PASS retry count cannot exceed configured max attempts
+PASS profile deletion can erase owned rows without preserving an orphan Inbox
+PASS overlap exclusion holds across two concurrent database transactions
+PASS concurrent context writers cannot admit a sixth active goal
+DC-002 database: 39 checks passed; scratch database removed.
+
+.env not found. Continuing without it.
+
+
+Exit code: 0

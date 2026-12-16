@@ -1,0 +1,88 @@
+{
+  "task": "DC-024",
+  "date": "2026-12-16",
+  "branch": "arda-dc-024",
+  "base": "7c5ce40a5b8c5a429c2339bacc021dbd1202d667",
+  "tested": "996369b02edd8b82e001ca96859983d8c15a200c",
+  "runtime": {
+    "node": "v24.21.0",
+    "npm": "11.19.0",
+    "database": "Loopback PostgreSQL, disposable databases",
+    "browser": "Playwright Chromium project, system Chrome",
+    "provider": "Loopback fixtures only",
+    "e2e": {
+      "CI": "1",
+      "E2E_WEB_PORT": "5189",
+      "TODAY_SCREENSHOT_DIR": "<repo>/docs/evidence/dc024/screenshots"
+    }
+  },
+  "changed": [
+    "apps/web/src/features/RoutePage.tsx",
+    "apps/web/src/features/tasks/TasksPage.tsx",
+    "apps/web/src/features/tasks/tasks.css",
+    "apps/web/src/features/tasks/workspace.ts",
+    "tests/e2e/today-live.spec.ts",
+    "tests/foundation/workspace.test.ts"
+  ],
+  "commands": [
+    {
+      "command": "npm run lint",
+      "log": "logs/lint.log",
+      "exit": 0,
+      "result": "passed"
+    },
+    {
+      "command": "npm run typecheck",
+      "log": "logs/typecheck.log",
+      "exit": 0,
+      "result": "passed"
+    },
+    {
+      "command": "npm run test",
+      "log": "logs/test.log",
+      "exit": 0,
+      "result": "656 passed | 3 skipped (659)"
+    },
+    {
+      "command": "npm run build",
+      "log": "logs/build.log",
+      "exit": 0,
+      "result": "passed"
+    },
+    {
+      "command": "npm run test:e2e",
+      "log": "logs/test-e2e.log",
+      "exit": 0,
+      "result": "72 passed"
+    },
+    {
+      "command": "npm run test:integration",
+      "log": "logs/test-integration.log",
+      "exit": 0,
+      "result": "319 passed (319)"
+    },
+    {
+      "command": "npm run test:tasks:db",
+      "log": "logs/test-tasks-db.log",
+      "exit": 0,
+      "result": "8 passed (8)"
+    },
+    {
+      "command": "npm run test:classification:db",
+      "log": "logs/test-classification-db.log",
+      "exit": 0,
+      "result": "23 passed (23)"
+    },
+    {
+      "command": "npm run test:schedule:db",
+      "log": "logs/test-schedule-db.log",
+      "exit": 0,
+      "result": "7 passed (7)"
+    }
+  ],
+  "screenshots": [
+    "screenshots/today-1440.png",
+    "screenshots/today-390.png",
+    "screenshots/today-768.png"
+  ]
+}

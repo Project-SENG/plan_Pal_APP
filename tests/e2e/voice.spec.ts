@@ -110,7 +110,7 @@ async function setUp(page: Page, mode: Mode = 'paid', options: { clock?: boolean
   await expect(page.getByRole('heading', { name: /signed in/ })).toBeVisible();
   if (options.clock) await page.clock.install();
   await page.goto('/voice');
-  await expect(page.getByRole('heading', { name: 'Voice capture', level: 1 })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Type or speak a command', level: 1 })).toBeVisible();
   return { uploads, created, hosts };
 }
 
@@ -119,7 +119,7 @@ const start = async (page: Page) => {
   await expect(page.getByText('Recording', { exact: true })).toBeVisible();
 };
 
-test('records the microphone, uploads one 16 kHz WAV and turns the editable text into a task', async ({ page }) => {
+test('records the microphone, uploads one 16 kHz WAV and shows editable text; nothing is saved', async ({ page }) => {
   const api = await setUp(page);
   const before = await storage(page);
   expect((await audioState(page)).micRequests).toBe(0); // nothing is asked until the person starts
@@ -147,16 +147,21 @@ test('records the microphone, uploads one 16 kHz WAV and turns the editable text
   expect(await audioState(page)).toMatchObject({ micRequests: 1, liveTracks: 0, contexts: ['closed'] });
 
   await box.fill('Buy oat milk at five');
-  await page.getByRole('button', { name: 'Add as task' }).click();
-  await expect(page.getByRole('status').filter({ hasText: 'Task added.' })).toBeVisible();
-  expect(api.created).toEqual([{ title: 'Buy oat milk at five' }]);
-  await expect(page.getByRole('button', { name: 'Start recording' })).toBeVisible();
+  await expect(box).toHaveValue('Buy oat milk at five'); // the transcript is editable
+  // The page stops here (Section 6: interpret -> preview -> confirm happens in the command panel).
+  await expect(page.getByTestId('voice-next-step')).toContainText('Nothing has been saved');
+  await expect(page.getByRole('button', { name: 'Add as task' })).toHaveCount(0);
+  await page.context().grantPermissions(['microphone', 'clipboard-read', 'clipboard-write']);
+  await page.getByRole('button', { name: 'Copy text' }).click();
+  await expect(page.getByRole('status').filter({ hasText: 'Text copied.' })).toBeVisible();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('Buy oat milk at five');
+  expect(api.created).toEqual([]); // no task was created
 
   // No audio in browser storage, and the browser only talked to Plan Pal and the (stubbed) sign-in service.
   const after = await storage(page);
   expect(after.keys).toEqual(before.keys);
   expect(after).toMatchObject({ audioLike: false, indexedDb: before.indexedDb, caches: [] });
-  expect([...api.hosts].sort()).toEqual(['127.0.0.1:5173', 'dc007-auth.example.test']);
+  expect([...api.hosts].sort()).toEqual([new URL(page.url()).host, 'dc007-auth.example.test']);
 });
 
 test('cancel stops every microphone track, closes audio and sends nothing', async ({ page }) => {
@@ -189,7 +194,7 @@ test('leaving the page while the microphone prompt is open never starts a backgr
   await expect(page.getByText('Waiting for the microphone')).toBeVisible();
   // In-app navigation (same document), the case where the old code kept going in the background.
   await page.evaluate(() => { history.pushState({}, '', '/'); dispatchEvent(new PopStateEvent('popstate')); });
-  await expect(page.getByRole('heading', { name: 'Voice capture', level: 1 })).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: 'Type or speak a command', level: 1 })).toHaveCount(0);
   await page.evaluate(() => (window as unknown as { __allowMic: () => void }).__allowMic()); // the person allows it late
   await expect.poll(async () => (await audioState(page)).micRequests).toBe(1);
   await page.waitForTimeout(500);

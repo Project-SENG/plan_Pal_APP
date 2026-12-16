@@ -54,6 +54,8 @@
     "test:planner:db": "node --env-file-if-exists=.env node_modules/vitest/vitest.mjs run --config vitest.planner-db.config.ts",
     "test:apply:db": "node --env-file-if-exists=.env node_modules/vitest/vitest.mjs run --config vitest.apply-db.config.ts",
     "test:deletion:db": "node --env-file-if-exists=.env node_modules/vitest/vitest.mjs run --config vitest.deletion-db.config.ts",
+    "test:commands:db": "node --env-file-if-exists=.env node_modules/vitest/vitest.mjs run --config vitest.commands-db.config.ts",
+    "test:planner-race:db": "node --env-file-if-exists=.env node_modules/vitest/vitest.mjs run --config vitest.planner-race-db.config.ts",
     "test:schedule:db": "node --env-file-if-exists=.env node_modules/vitest/vitest.mjs run --config vitest.schedule-db.config.ts",
     "mobile:install": "npm ci --prefix apps/mobile --no-fund",
     "typecheck:mobile": "npm run typecheck --prefix apps/mobile",

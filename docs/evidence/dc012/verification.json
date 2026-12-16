@@ -1,0 +1,103 @@
+{
+  "task": "DC-012",
+  "date": "2026-12-16",
+  "branch": "arda-dc-012",
+  "base": "2b7acb484340b19d10f1e7c55c750e85a02cb7de",
+  "tested": "aa683e2fa0985585e4d7cf1234e09047025b6ad0",
+  "runtime": {
+    "node": "v24.21.0",
+    "npm": "11.19.0",
+    "database": "Loopback PostgreSQL, disposable databases",
+    "browser": "Playwright Chromium project, system Chrome",
+    "provider": "Loopback fixtures only"
+  },
+  "changed": [
+    "apps/web/src/components/AppShell.tsx",
+    "apps/web/src/features/RoutePage.tsx",
+    "apps/web/src/features/command/ReviewFields.tsx",
+    "apps/web/src/features/identity/session.ts",
+    "apps/web/src/features/tasks/Priority.tsx",
+    "apps/web/src/features/tasks/TaskDetailPage.tsx",
+    "apps/web/src/features/tasks/TaskEditor.tsx",
+    "apps/web/src/features/tasks/TaskFields.tsx",
+    "apps/web/src/features/tasks/TasksPage.tsx",
+    "apps/web/src/features/tasks/data.ts",
+    "apps/web/src/features/tasks/drafts.ts",
+    "apps/web/src/features/tasks/model.ts",
+    "apps/web/src/features/tasks/tasks.css",
+    "playwright.config.ts",
+    "scripts/run-e2e.mjs",
+    "tests/e2e/command-live.spec.ts",
+    "tests/e2e/live-stack.ts",
+    "tests/e2e/tasks-live.spec.ts",
+    "tests/e2e/voice.spec.ts",
+    "tests/foundation/task-editor.test.ts"
+  ],
+  "commands": [
+    {
+      "command": "npm run lint",
+      "log": "logs/lint.log",
+      "exit": 0,
+      "result": "passed"
+    },
+    {
+      "command": "npm run typecheck",
+      "log": "logs/typecheck.log",
+      "exit": 0,
+      "result": "passed"
+    },
+    {
+      "command": "npm test",
+      "log": "logs/test.log",
+      "exit": 0,
+      "result": "650 passed | 3 skipped (653)"
+    },
+    {
+      "command": "npm run build",
+      "log": "logs/build.log",
+      "exit": 0,
+      "result": "passed"
+    },
+    {
+      "command": "npm run test:e2e",
+      "log": "logs/test-e2e.log",
+      "exit": 0,
+      "result": "67 passed"
+    },
+    {
+      "command": "npm run test:integration",
+      "log": "logs/test-integration.log",
+      "exit": 0,
+      "result": "319 passed (319)"
+    },
+    {
+      "command": "npm run test:tasks:db",
+      "log": "logs/test-tasks-db.log",
+      "exit": 0,
+      "result": "8 passed (8)"
+    },
+    {
+      "command": "npm run test:classification:db",
+      "log": "logs/test-classification-db.log",
+      "exit": 0,
+      "result": "23 passed (23)"
+    }
+  ],
+  "screenshots": [
+    "screenshots/capture-1440.png",
+    "screenshots/capture-390.png",
+    "screenshots/capture-768.png",
+    "screenshots/clarification-1440.png",
+    "screenshots/clarification-390.png",
+    "screenshots/clarification-768.png",
+    "screenshots/conflict-1440.png",
+    "screenshots/conflict-390.png",
+    "screenshots/conflict-768.png",
+    "screenshots/invalid-1440.png",
+    "screenshots/invalid-390.png",
+    "screenshots/invalid-768.png",
+    "screenshots/locked-1440.png",
+    "screenshots/locked-390.png",
+    "screenshots/locked-768.png"
+  ]
+}

@@ -1,0 +1,106 @@
+name: planpal-staging
+
+x-app: &app
+  image: planpal-api:${IMAGE_TAG:?}
+  environment:
+    NODE_ENV: production
+    API_HOST: 0.0.0.0
+    API_PORT: "3001"
+    DATABASE_URL: postgresql://${POSTGRES_USER:?}:${POSTGRES_PASSWORD:?}@postgres:5432/${POSTGRES_DB:?}
+    ALLOWED_ORIGINS: https://${STAGING_DOMAIN:?}
+    SUPABASE_URL: ${SUPABASE_URL:?}
+    SUPABASE_PUBLISHABLE_KEY: ${SUPABASE_PUBLISHABLE_KEY:?}
+    TRANSCRIPTION_ENABLED: ${TRANSCRIPTION_ENABLED:-false}
+    TRANSCRIPTION_ALLOWED_OWNERS: ${TRANSCRIPTION_ALLOWED_OWNERS:-}
+    OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+    OPENAI_TRANSCRIPTION_MODEL_ID: ${OPENAI_TRANSCRIPTION_MODEL_ID:-}
+
+x-db-env: &db-env
+  POSTGRES_DB: ${POSTGRES_DB:?}
+  POSTGRES_USER: ${POSTGRES_USER:?}
+  POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
+
+services:
+  postgres:
+    image: postgres:18.6-alpine3.24
+    restart: unless-stopped
+    environment: *db-env
+    volumes:
+      - db-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      retries: 20
+
+  migrate:
+    <<: *app
+    build:
+      context: .
+      target: api
+      args: &web-args
+        VITE_SUPABASE_URL: ${SUPABASE_URL:?}
+        VITE_SUPABASE_PUBLISHABLE_KEY: ${SUPABASE_PUBLISHABLE_KEY:?}
+    command: ["node", "scripts/db/migrate.mjs"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  api:
+    <<: *app
+    restart: unless-stopped
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3001/health/ready"]
+      interval: 10s
+      retries: 6
+
+  web:
+    image: planpal-web:${IMAGE_TAG:?}
+    build:
+      context: .
+      target: web
+      args: *web-args
+    restart: unless-stopped
+    environment:
+      STAGING_DOMAIN: ${STAGING_DOMAIN:?}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - caddy-data:/data
+    depends_on:
+      api:
+        condition: service_healthy
+
+  # Tools only, never started by "up". restore-db is throwaway (in memory).
+  restore-db:
+    profiles: [ops]
+    image: postgres:18.6-alpine3.24
+    environment:
+      POSTGRES_PASSWORD: restore_only
+    tmpfs:
+      - /var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres"]
+      interval: 3s
+      retries: 20
+
+  ops:
+    profiles: [ops]
+    image: postgres:18.6-alpine3.24
+    entrypoint: ["bash"]
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:?}:${POSTGRES_PASSWORD:?}@postgres:5432/${POSTGRES_DB:?}
+      RESTORE_ADMIN_URL: postgresql://postgres:restore_only@restore-db:5432/postgres
+    volumes:
+      - ./infra/scripts:/scripts:ro
+      - ./backups:/backups
+    depends_on:
+      restore-db:
+        condition: service_healthy
+
+volumes:
+  db-data:
+  caddy-data:

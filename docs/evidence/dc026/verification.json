@@ -1,0 +1,146 @@
+{
+  "task": "DC-026",
+  "date": "2026-12-16",
+  "branch": "arda-dc-026",
+  "base": "72230c5606b6ffc6c941887bf0f04463e58dcace",
+  "tested": "72c8e68970fbd276259d6d2258601abdc4bb6200",
+  "runtime": {
+    "node": "v24.21.0",
+    "npm": "11.19.0",
+    "database": "Loopback PostgreSQL, disposable databases"
+  },
+  "changed": [
+    ".github/workflows/ci.yml",
+    "package.json",
+    "tests/fixtures/planner/regressions.json",
+    "tests/fixtures/planner/scenarios.mjs",
+    "tests/planner-race-db/invariants.test.mjs",
+    "tests/planner/invariants.test.mjs",
+    "vitest.config.ts",
+    "vitest.planner-race-db.config.ts"
+  ],
+  "production_code_changed": false,
+  "migrations": [],
+  "commands": [
+    {
+      "command": "npm run lint",
+      "log": "logs/lint.log",
+      "exit": 0,
+      "result": "passed"
+    },
+    {
+      "command": "npm run typecheck",
+      "log": "logs/typecheck.log",
+      "exit": 0,
+      "result": "passed"
+    },
+    {
+      "command": "npm test",
+      "log": "logs/test.log",
+      "exit": 0,
+      "result": "652 passed | 3 skipped (655)"
+    },
+    {
+      "command": "npx vitest run tests/planner --reporter=verbose",
+      "log": "logs/test-planner-properties.log",
+      "exit": 0,
+      "result": "12 passed (12)"
+    },
+    {
+      "command": "npm run build",
+      "log": "logs/build.log",
+      "exit": 0,
+      "result": "passed"
+    },
+    {
+      "command": "npm run test:integration",
+      "log": "logs/test-integration.log",
+      "exit": 0,
+      "result": "319 passed (319)"
+    },
+    {
+      "command": "npm run test:planner-race:db -- --reporter=verbose",
+      "log": "logs/test-planner-race-db.log",
+      "exit": 0,
+      "result": "34 passed (34)"
+    },
+    {
+      "command": "npm run test:planner:db",
+      "log": "logs/test-planner-db.log",
+      "exit": 0,
+      "result": "7 passed (7)"
+    },
+    {
+      "command": "npm run test:apply:db",
+      "log": "logs/test-apply-db.log",
+      "exit": 0,
+      "result": "21 passed (21)"
+    },
+    {
+      "command": "npm run test:commands:db",
+      "log": "logs/test-commands-db.log",
+      "exit": 0,
+      "result": "17 passed (17)"
+    },
+    {
+      "command": "npm run test:schedule:db",
+      "log": "logs/test-schedule-db.log",
+      "exit": 0,
+      "result": "7 passed (7)"
+    },
+    {
+      "command": "npm run test:availability:db",
+      "log": "logs/test-availability-db.log",
+      "exit": 0,
+      "result": "6 passed (6)"
+    },
+    {
+      "command": "npm run test:classification:db",
+      "log": "logs/test-classification-db.log",
+      "exit": 0,
+      "result": "23 passed (23)"
+    },
+    {
+      "command": "npm run test:tasks:db",
+      "log": "logs/test-tasks-db.log",
+      "exit": 0,
+      "result": "8 passed (8)"
+    },
+    {
+      "command": "npm run test:profile:db",
+      "log": "logs/test-profile-db.log",
+      "exit": 0,
+      "result": "10 passed (10)"
+    },
+    {
+      "command": "npm run test:identity:db",
+      "log": "logs/test-identity-db.log",
+      "exit": 0,
+      "result": "35 passed (35)"
+    },
+    {
+      "command": "npm run test:contracts:db",
+      "log": "logs/test-contracts-db.log",
+      "exit": 0,
+      "result": "DC-002 database: 39 checks passed; scratch database removed."
+    }
+  ],
+  "mutation_checks": [
+    {
+      "log": "logs/mutation-planner.log",
+      "target": "packages/domain/planner/index.ts",
+      "result": "4 of 4 temporary mutants detected (gap, deadline, window boundary, unselected replan); source restored"
+    },
+    {
+      "log": "logs/mutation-apply.log",
+      "target": "apps/api/src/modules/domain/apply-plan.ts",
+      "result": "2 of 2 temporary mutants detected (schedule version recheck, gap conflict query); source restored"
+    }
+  ],
+  "not_run": [
+    {
+      "command": "npm run test:e2e",
+      "reason": "No UI, route or contract change; DC-026 adds tests only."
+    }
+  ]
+}

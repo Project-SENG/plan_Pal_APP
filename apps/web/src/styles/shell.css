@@ -24,7 +24,7 @@
 .sh-page { display: grid; gap: 16px; align-content: start; max-width: 960px; }
 .sh-page-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
 .sh-actions { display: flex; flex-wrap: wrap; gap: 8px; }
-.sh-actions a.pp-btn { text-decoration: none; }
+a.pp-btn { text-decoration: none; }
 .sh-form { display: grid; gap: 12px; }
 .sh-card, .sh-empty, .sh-banner, .sh-rows { box-sizing: border-box; }
 .sh-card { display: grid; gap: 12px; padding: 16px; background: var(--pp-surface); border: 1px solid var(--pp-divider); border-radius: var(--pp-radius-surface); margin: 0; min-width: 0; }
@@ -73,4 +73,11 @@ dialog.sh-drawer .sh-navlist { margin-bottom: 4px; }
   dialog.sh-drawer { margin: auto 0 0 0; width: 100%; height: auto; max-height: 90vh; max-height: 90dvh; border: 0; border-top: 1px solid var(--pp-control-border); border-radius: 12px 12px 0 0; }
   dialog.pp-dialog.sh-modal { width: calc(100% - 32px); }
   .sh-empty { padding: 24px 16px; }
+}
+
+/* DC-028: header controls keep a 44px touch target on tablets too, where the full header is shown. */
+@media (pointer: coarse) {
+  .sh-skip { display: inline-flex; align-items: center; min-height: 44px; box-sizing: border-box; }
+  .sh-search { min-height: 44px; }
+  .sh-avatar { width: 44px; height: 44px; }
 }

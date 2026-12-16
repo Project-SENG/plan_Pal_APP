@@ -1,0 +1,48 @@
+
+> plan-pal@0.0.0 test:planner-race:db
+> node --env-file-if-exists=.env node_modules/vitest/vitest.mjs run --config vitest.planner-race-db.config.ts --reporter=verbose
+
+.env not found. Continuing without it.
+
+ RUN  v5.1.0 <repo>
+
+ ✓ tests/planner-race-db/invariants.test.mjs > generated schedules through PostgreSQL > seed 901158: proposal matches the domain planner and apply keeps every invariant 6877ms
+ ✓ tests/planner-race-db/invariants.test.mjs > generated schedules through PostgreSQL > seed 909077: proposal matches the domain planner and apply keeps every invariant 4067ms
+ ✓ tests/planner-race-db/invariants.test.mjs > generated schedules through PostgreSQL > seed 916996: proposal matches the domain planner and apply keeps every invariant 7726ms
+ ✓ tests/planner-race-db/invariants.test.mjs > generated schedules through PostgreSQL > seed 924915: proposal matches the domain planner and apply keeps every invariant 7190ms
+ ✓ tests/planner-race-db/invariants.test.mjs > generated schedules through PostgreSQL > seed 932834: proposal matches the domain planner and apply keeps every invariant 5010ms
+ ✓ tests/planner-race-db/invariants.test.mjs > generated schedules through PostgreSQL > seed 940753: proposal matches the domain planner and apply keeps every invariant 5081ms
+ ✓ tests/planner-race-db/invariants.test.mjs > generated schedules through PostgreSQL > seed 948672: proposal matches the domain planner and apply keeps every invariant 7459ms
+ ✓ tests/planner-race-db/invariants.test.mjs > generated schedules through PostgreSQL > seed 956591: proposal matches the domain planner and apply keeps every invariant 4731ms
+ ✓ tests/planner-race-db/invariants.test.mjs > generated schedules through PostgreSQL > seed 964510: proposal matches the domain planner and apply keeps every invariant 6872ms
+ ✓ tests/planner-race-db/invariants.test.mjs > generated schedules through PostgreSQL > seed 972429: proposal matches the domain planner and apply keeps every invariant 8641ms
+ ✓ tests/planner-race-db/invariants.test.mjs > generated schedules through PostgreSQL > seed 980348: proposal matches the domain planner and apply keeps every invariant 5891ms
+ ✓ tests/planner-race-db/invariants.test.mjs > generated schedules through PostgreSQL > seed 988267: proposal matches the domain planner and apply keeps every invariant 9079ms
+ ✓ tests/planner-race-db/invariants.test.mjs > race harness across two API instances > apply vs manual move into a placement slot: exactly one commits 3424ms
+ ✓ tests/planner-race-db/invariants.test.mjs > race harness across two API instances > apply vs duration growth of a scheduled task: the loser keeps both original values 2706ms
+ ✓ tests/planner-race-db/invariants.test.mjs > race harness across two API instances > apply vs removing the availability window it uses 3253ms
+ ✓ tests/planner-race-db/invariants.test.mjs > race harness across two API instances > two independently generated proposals: only one batch commits 3400ms
+ ✓ tests/planner-race-db/invariants.test.mjs > race harness across two API instances > apply vs a confirmed schedule command for the same slot 3969ms
+ ✓ tests/planner-race-db/invariants.test.mjs > race harness across two API instances > eight-way fan-out of retries and competing keys commits one batch 3105ms
+ ✓ tests/planner-race-db/invariants.test.mjs > race harness across two API instances > unsynchronized mixed writes never produce a conflicting commit 19771ms
+ ✓ tests/planner-race-db/invariants.test.mjs > failed batches leave counts and versions unchanged > last placement now past its deadline 6437ms
+ ✓ tests/planner-race-db/invariants.test.mjs > failed batches leave counts and versions unchanged > block inserted in the last slot without a version bump 6868ms
+ ✓ tests/planner-race-db/invariants.test.mjs > failed batches leave counts and versions unchanged > gap raised after the proposal 5472ms
+ ✓ tests/planner-race-db/invariants.test.mjs > failed batches leave counts and versions unchanged > window shrunk under the last placement 5135ms
+ ✓ tests/planner-race-db/invariants.test.mjs > failed batches leave counts and versions unchanged > last task priority changed 5458ms
+ ✓ tests/planner-race-db/invariants.test.mjs > failed batches leave counts and versions unchanged > last task duration changed 5059ms
+ ✓ tests/planner-race-db/invariants.test.mjs > failed batches leave counts and versions unchanged > last task completed 5030ms
+ ✓ tests/planner-race-db/invariants.test.mjs > failed batches leave counts and versions unchanged > new task created after the proposal 5327ms
+ ✓ tests/planner-race-db/invariants.test.mjs > failed batches leave counts and versions unchanged > new window added after the proposal 4819ms
+ ✓ tests/planner-race-db/invariants.test.mjs > failed batches leave counts and versions unchanged > rejects requests that never reach the batch without any write 4706ms
+ ✓ tests/planner-race-db/invariants.test.mjs > failed batches leave counts and versions unchanged > rolls back every block when the final execution record cannot be written 4196ms
+ ✓ tests/planner-race-db/invariants.test.mjs > expiry, duration changes and retries > applies one millisecond before expiry, rejects at expiry and replays afterwards 2885ms
+ ✓ tests/planner-race-db/invariants.test.mjs > expiry, duration changes and retries > resizes an applied block atomically only when the new length still fits 3120ms
+ ✓ tests/planner-race-db/invariants.test.mjs > expiry, duration changes and retries > a duration change between proposal and apply rejects the whole batch, then a new plan uses it 3085ms
+ ✓ tests/planner-race-db/invariants.test.mjs > expiry, duration changes and retries > a sequential retry after a lost response replays without duplicates on either instance 2473ms
+
+ Test Files  1 passed (1)
+      Tests  34 passed (34)
+   Start at  10:26:02
+   Duration  189.99s (tests 100%)
+

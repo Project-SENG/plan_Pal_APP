@@ -1,7 +1,8 @@
 import { useIdentity } from '../features/identity/IdentityContext';
-import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
-import { Link, Outlet, useLocation } from 'react-router-dom';
-import { useQueryClient } from '@tanstack/react-query';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Link, Outlet, useLocation, useMatch } from 'react-router-dom';
+import { TaskEditor } from '../features/tasks/TaskEditor';
+import { useLists } from '../features/tasks/data';
 import { APP_ROUTES, SAMPLE_LISTS, activeNavTarget, mobileTabs, navByGroup, pageTitle } from '../shell/routes';
 import { ShellContext, type ShellApi } from '../shell/ShellContext';
 import { BrandMark, Icon } from './Icons';
@@ -9,6 +10,8 @@ import { Modal } from './Modal';
 
 function SideNav({ onNavigate }: { onNavigate?: () => void }) {
   const { pathname } = useLocation();
+  const { session } = useIdentity();
+  const lists = useLists();
   const target = activeNavTarget(pathname);
   const current = (kind: 'route' | 'list', key: string) =>
     target && target.kind === kind && (target.kind === 'route' ? target.path === key : target.id === key) ? ('page' as const) : undefined;
@@ -21,8 +24,8 @@ function SideNav({ onNavigate }: { onNavigate?: () => void }) {
       <h2 className="sh-side-h">Lists</h2>
       <ul className="sh-navlist">
         <li><Link className="pp-nav-item" to="/tasks" aria-current={current('route', '/tasks')} onClick={onNavigate}><Icon name="tasks" />All tasks</Link></li>
-        {SAMPLE_LISTS.map((l) => (
-          <li key={l.id}><Link className="pp-nav-item" to={`/lists/${l.id}`} aria-current={current('list', l.id)} onClick={onNavigate}><Icon name="list" />{l.name}</Link></li>
+        {(session ? lists.data?.items ?? [] : SAMPLE_LISTS).map((l) => (
+          <li key={l.id}><Link className="pp-nav-item" to={`/lists/${l.id}`} aria-current={current('list', l.id)} onClick={onNavigate}><Icon name="list" />{l.name}{'archived_at' in l && l.archived_at ? ' (archived)' : ''}</Link></li>
         ))}
       </ul>
       <h2 className="sh-side-h">Views</h2>
@@ -41,60 +44,10 @@ function SideNav({ onNavigate }: { onNavigate?: () => void }) {
   );
 }
 
-function AddTaskForm({ onCreate, onCreated, onCancel }: {
-  onCreate: (title: string, due: string | null) => Promise<void>;
-  onCreated: () => void;
-  onCancel: () => void;
-}) {
-  const [error, setError] = useState('');
-  const [saving, setSaving] = useState(false);
-  const input = useRef<HTMLInputElement>(null);
-  const submit = async (e: FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    const form = new FormData(e.currentTarget);
-    const title = String(form.get('title') ?? '').trim();
-    if (!title) {
-      setError('Enter a title.');
-      input.current?.focus();
-      return;
-    }
-    const due = String(form.get('due') ?? '') || null;
-    setSaving(true);
-    setError('');
-    try {
-      await onCreate(title, due);
-      setSaving(false);
-      onCreated();
-    } catch {
-      setSaving(false);
-      setError('Could not add the task. Check your connection and try again.');
-      window.requestAnimationFrame(() => input.current?.focus());
-    }
-  };
-  return (
-    <form onSubmit={(event) => void submit(event)} noValidate className="sh-form" aria-busy={saving}>
-      <div className="pp-field">
-        <label className="pp-label" htmlFor="add-title">Title</label>
-        <input id="add-title" name="title" ref={input} className="pp-input" data-autofocus placeholder="What needs doing?" aria-invalid={error ? true : undefined} aria-describedby={error ? 'add-title-err' : undefined} disabled={saving} onChange={() => setError('')} />
-        {error && <span id="add-title-err" className="pp-error-text" role="alert">{error}</span>}
-      </div>
-      <div className="pp-field">
-        <label className="pp-label" htmlFor="add-due">Due</label>
-        <input id="add-due" name="due" type="date" className="pp-input" disabled={saving} />
-      </div>
-      <p className="pp-hint">Priority can be set later. Tasks stay unclassified until you set them.</p>
-      <div className="sh-actions">
-        <button type="submit" className="pp-btn pp-btn--primary" disabled={saving}>{saving ? 'Adding…' : 'Add task'}</button>
-        <button type="button" className="pp-btn pp-btn--ghost" disabled={saving} onClick={onCancel}>Cancel</button>
-      </div>
-    </form>
-  );
-}
-
 export function AppShell() {
-  const { session, account } = useIdentity();
-  const queryClient = useQueryClient();
+  const { session } = useIdentity();
   const { pathname } = useLocation();
+  const listRoute = useMatch('/lists/:listId');
   const [addOpen, setAddOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [toast, setToast] = useState<{ message: string; tone: 'success' | 'warning' | 'error' } | null>(null);
@@ -109,19 +62,6 @@ export function AppShell() {
     toastTimer.current = window.setTimeout(() => setToast(null), 8000);
   }, []);
   const api = useMemo<ShellApi>(() => ({ openAddTask: () => setAddOpen(true), notify }), [notify]);
-  const createTask = async (title: string, due: string | null) => {
-    const body: { title: string; due_at?: string } = { title };
-    // Team rule (DC-009, DC-011): a date without a time means the end of the local day.
-    if (due) body.due_at = new Date(`${due}T23:59:59`).toISOString();
-    await account.request('/api/v1/tasks', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(body),
-    });
-    await queryClient.invalidateQueries({ queryKey: ['matrix'] });
-    notify('Task added.');
-  };
-
   // On every route change: update the document title, close the mobile menu and move focus to the page heading.
   useEffect(() => {
     document.title = `${pageTitle(pathname)} · Plan Pal`;
@@ -131,11 +71,26 @@ export function AppShell() {
       return;
     }
     // Wait a frame so a closing modal has released the page before the heading takes focus.
+    let observer: MutationObserver | undefined;
+    let timer: number | undefined;
     const frame = window.requestAnimationFrame(() => {
-      mainRef.current?.querySelector<HTMLElement>('h1')?.focus();
       leftViaMenu.current = false;
+      const main = mainRef.current;
+      const heading = main?.querySelector<HTMLElement>('h1');
+      if (!main || heading) { heading?.focus(); return; }
+      // A page that loads its data shows its heading later (DC-028): focus it when it appears,
+      // unless the user has already moved focus somewhere else.
+      const origin = document.activeElement;
+      observer = new MutationObserver(() => {
+        const late = main.querySelector<HTMLElement>('h1');
+        if (!late) return;
+        observer?.disconnect();
+        if (document.activeElement === origin || document.activeElement === document.body) late.focus();
+      });
+      observer.observe(main, { childList: true, subtree: true });
+      timer = window.setTimeout(() => observer?.disconnect(), 10000);
     });
-    return () => window.cancelAnimationFrame(frame);
+    return () => { window.cancelAnimationFrame(frame); observer?.disconnect(); window.clearTimeout(timer); };
   }, [pathname]);
 
   const tabs = mobileTabs();
@@ -175,7 +130,7 @@ export function AppShell() {
           {toast && <div className={`pp-toast pp-toast--${toast.tone}`}>{toast.message}<button type="button" className="pp-btn pp-btn--ghost" onClick={() => setToast(null)}>Dismiss</button></div>}
         </div>
         <Modal open={addOpen} title="Add task" variant="drawer" onClose={() => setAddOpen(false)}>
-          <AddTaskForm onCreate={createTask} onCreated={() => setAddOpen(false)} onCancel={() => setAddOpen(false)} />
+          <TaskEditor listId={listRoute?.params.listId} close={() => setAddOpen(false)} />
         </Modal>
         <Modal open={menuOpen} title="Menu" variant="drawer" onClose={() => setMenuOpen(false)} shouldReturnFocus={() => !leftViaMenu.current}>
           <nav aria-label="All sections"><SideNav onNavigate={() => { leftViaMenu.current = true; setMenuOpen(false); }} /></nav>

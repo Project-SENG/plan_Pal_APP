@@ -1,0 +1,21 @@
+> plan-pal@0.0.0 test:integration
+> node --env-file-if-exists=.env node_modules/vitest/vitest.mjs run --config vitest.integration.config.ts
+
+npm.cmd : .env not found. Continuing without it.
+At line:10 char:9
++  $raw = npm.cmd run $suite 2>&1 | Out-String -Width 4096
++         ~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (.env not found. Continuing without it.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+
+
+ RUN  v5.1.0 <repo>
+
+
+ Test Files  13 passed (13)
+      Tests  319 passed (319)
+   Start at  09:37:56
+   Duration  24.28s (tests 84%, import 15%, transform 1%)
+
+    Isolate  13 workers spawned · ~144ms startup each (spawn + environment, per file)
+             at least ~1.73s faster with isolate: false — reuses workers across files instead of one per file

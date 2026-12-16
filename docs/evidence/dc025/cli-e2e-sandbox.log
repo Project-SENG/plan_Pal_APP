@@ -1,0 +1,120 @@
+DC-025 command-line end-to-end test, assistant sandbox 2026-12-16T07:18:01Z.
+Runs on a THROWAWAY copy of the repository; the approvals, the voice session and the 'perfect model' run below are simulations for testing the tools and are NOT evaluation results.
+=== 1. Freeze refuses while labels are only proposals
+
+$ env_clean node --import tsx tests/evaluation/freeze-labels.ts --po PO Test --cr CR Test
+NOT FROZEN: 60 case(s) still have no approved_label: D-Q1-01, D-Q1-02, D-Q1-03, D-Q1-04, H-Q1-01, H-Q1-02, H-Q1-03, H-Q1-04, H-Q1-05, H-Q1-06, H-Q1-07, H-Q1-08, D-Q2-01, D-Q2-02, D-Q2-03, D-Q2-04, H-Q2-01, H-Q2-02, H-Q2-03, H-Q2-04, H-Q2-05, H-Q2-06, H-Q2-07, H-Q2-08, D-Q3-01, D-Q3-02, D-Q3-03, D-Q3-04, H-Q3-01, H-Q3-02, H-Q3-03, H-Q3-04, H-Q3-05, H-Q3-06, H-Q3-07, H-Q3-08, D-Q4-01, D-Q4-02, D-Q4-03, D-Q4-04, H-Q4-01, H-Q4-02, H-Q4-03, H-Q4-04, H-Q4-05, H-Q4-06, H-Q4-07, H-Q4-08, D-AMB-01, D-AMB-02, D-AMB-03, D-AMB-04, H-AMB-01, H-AMB-02, H-AMB-03, H-AMB-04, H-AMB-05, H-AMB-06, H-AMB-07, H-AMB-08
+[exit 2]
+=== 2. Freeze refuses without both approvers
+
+$ env_clean node --import tsx tests/evaluation/freeze-labels.ts --po PO Test
+NOT FROZEN: give the approvers: --po "Name" --cr "Name".
+[exit 2]
+=== 3. PO/CR approve (simulated on this copy: every proposed label approved)
+
+$ env_clean node --import tsx tests/evaluation/freeze-labels.ts --po PO Test --cr CR Test
+FROZEN: 60 cases, sha256 ce89aab61bc0316d7f055044d36a99f5af9300abd39479229181436c31403e2c
+PO/CR kept every proposed label.
+Commit tests/evaluation/classification/cases.json and labels.lock.json together, before any holdout run.
+[exit 0]
+=== 4. A second freeze is refused (labels cannot be quietly replaced)
+
+$ env_clean node --import tsx tests/evaluation/freeze-labels.ts --po PO Test --cr CR Test
+NOT FROZEN: labels.lock.json already exists. Labels are frozen; changing them needs a reviewed commit that removes the lock and says why.
+[exit 2]
+=== 5. Offline run on frozen labels: still NOT_RUN, and the only reason left is 'offline'
+
+$ env_clean node --import tsx tests/evaluation/run-classification.ts --mode offline --split holdout --out /tmp/dc025-e2e-out
+DC-025 classification evaluation: 40 case(s), mode offline (NOT LIVE: wiring check only), split holdout
+
+(offline: no evidence is extracted, so every clear case is EXPECTED to be a MISS and every ambiguous case to ask. This run only checks the wiring.)
+
+holdout clear 0/32 | ambiguous clarified 8/8 | dev 0/0 | fabricated 0
+CLASSIFICATION GATE: NOT_RUN
+  - mode is "offline": only a live model run can count (no mocked result counts as live)
+results: /tmp/dc025-e2e-out/2026-12-16T07-18-02_offline_holdout_e2d81a04
+[exit 0]
+=== 6. Change one task after the freeze
+--- live holdout refuses BEFORE any provider call (fake key, never sent)
+
+$ env_clean OPENAI_API_KEY=not-a-real-key CLASSIFIER_MODEL=m OPENAI_LIVE_EVAL_APPROVED=yes node --import tsx tests/evaluation/run-classification.ts --mode live --split holdout
+STOPPED: the holdout needs frozen labels:
+  - labels.lock.json does not match the current cases/personas: something changed after the freeze
+[exit 2]
+--- offline run names the broken lock
+
+$ env_clean node --import tsx tests/evaluation/run-classification.ts --mode offline --split holdout --out /tmp/dc025-e2e-out
+DC-025 classification evaluation: 40 case(s), mode offline (NOT LIVE: wiring check only), split holdout
+
+(offline: no evidence is extracted, so every clear case is EXPECTED to be a MISS and every ambiguous case to ask. This run only checks the wiring.)
+
+holdout clear 0/32 | ambiguous clarified 8/8 | dev 0/0 | fabricated 0
+CLASSIFICATION GATE: NOT_RUN
+  - mode is "offline": only a live model run can count (no mocked result counts as live)
+  - labels not frozen: labels.lock.json does not match the current cases/personas: something changed after the freeze
+results: /tmp/dc025-e2e-out/2026-12-16T07-18-03_offline_holdout_8e72160f
+[exit 0]
+=== 7. write-report refuses an offline run folder as evidence
+
+$ env_clean node --import tsx tests/evaluation/write-report.ts --holdout /tmp/dc025-e2e-out/2026-12-16T07-18-03_offline_holdout_8e72160f --out /tmp/dc025-e2e-report.md
+STOPPED: /tmp/dc025-e2e-out/2026-12-16T07-18-03_offline_holdout_8e72160f is an offline run: only live runs go in the report
+[exit 2]
+=== 8. Voice: score a complete Excel-style session (BOM, ';', CRLF) + write check, on this copy only
+
+$ env_clean node --import tsx tests/evaluation/score-voice.ts tests/evaluation/results/voice-2027-01-20
+
+correct before correction 23/24 | ambiguities handled 3/3 | corrected 2 | errors 1 | speakers 2 | writes none
+VOICE GATE: PASS
+  - all Section 12 voice targets met
+[exit 0]
+--- one speaker without consent makes it NOT_RUN
+  - V20: speaker S2 has no recorded consent
+  - V21: speaker S2 has no recorded consent
+  - V24: speaker S2 has no recorded consent
+[exit 0]
+=== 9. Report FAIL path: restore the task, simulate a PERFECT model on the frozen holdout (reference quotes, labelled SIMULATION; throwaway copy only)
+
+$ env_clean node --import tsx tests/evaluation/_fake-live.ts
+[exit 0]
+
+$ env_clean node --import tsx tests/evaluation/write-report.ts --holdout tests/evaluation/results/FAKE_live_holdout --voice tests/evaluation/results/voice-2027-01-20 --out /tmp/dc025-e2e-report.md
+report: ../dc025-e2e-report.md
+classification FAIL | voice PASS | RELEASE EVALUATION GATE FAIL
+[exit 0]
+| Gate (Blueprint Section 12) | Result |
+| --- | --- |
+| Classification (live extractor and classifier, frozen holdout) | FAIL |
+| Voice (24 real spoken commands) | PASS |
+| **Release evaluation gate** | **FAIL** |
+| Section 12 target | Result | Target |
+| --- | --- | --- |
+| Clear holdout exact quadrant | 15/32 | at least 28/32 |
+| Q1 correct | 4/8 | at least 6/8 |
+| Q2 correct | 3/8 | at least 6/8 |
+| Q3 correct | 2/8 | at least 6/8 |
+| Q4 correct | 6/8 | at least 6/8 |
+| Ambiguous handled through clarification | 8/8 | 8/8 |
+| Fabricated goal/deadline/flag evidence | 0 | 0 |
+| Provider failures (state failed, never a default quadrant) | 0 | reported |
+
+Gate: **FAIL**
+| Section 12 target | Result | Target |
+| --- | --- | --- |
+| Correct intent and target before correction | 23/24 | at least 20/24 |
+| Ambiguities handled explicitly | 3/3 | all |
+| Unconfirmed writes | 0 | 0 |
+| Commands the user had to correct | 2/24 | recorded |
+| Commands with an error | 1/24 | recorded |
+
+| Intent | Correct |
+| --- | --- |
+| create_task | 4/4 |
+| edit_task | 3/3 |
+| complete_task | 3/3 |
+| reopen_task | 2/2 |
+| schedule | 2/3 |
+| reschedule | 3/3 |
+| unschedule | 3/3 |
+| generate_plan | 3/3 |
+
+Gate: **PASS**

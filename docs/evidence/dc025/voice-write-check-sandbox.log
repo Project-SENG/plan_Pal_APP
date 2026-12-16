@@ -1,0 +1,43 @@
+DC-025 voice write check, assistant sandbox run 2026-12-16T02:08:42Z (embedded PostgreSQL, migrations 001-003).
+Synthetic evaluation account + a second account; nothing here is a real user. Owner ids are not written to snapshot files.
+
+$ seed the evaluation account (eval-account.json tasks, Read chapter 4 and Gym scheduled) and another account
+seeded
+
+$ voice-snapshot.mjs take before.json
+snapshot: 10 tasks, 2 schedule blocks, schedule_version 1 -> /tmp/dc025-snap2/before.json
+SETUP OK: the evaluation account matches eval-account.json
+
+$ voice-snapshot.mjs take after.json   (nothing changed)
+snapshot: 10 tasks, 2 schedule blocks, schedule_version 1 -> /tmp/dc025-snap2/after.json
+SETUP OK: the evaluation account matches eval-account.json
+
+$ voice-snapshot.mjs compare before.json after.json writes-check.json
+WRITE CHECK: no change (zero unconfirmed writes)
+{
+ "equal": true,
+ "before_taken_at": "2026-12-16T02:08:42.755Z",
+ "after_taken_at": "2026-12-16T02:08:42.824Z",
+ "differences": [],
+ "api": "database snapshot (read only)"
+}
+
+$ simulate unconfirmed writes: complete Gym and bump schedule_version (evaluation account), rename a task in the OTHER account
+mutated: Gym completed + schedule_version bumped (eval account), other account renamed
+
+$ voice-snapshot.mjs take after2.json
+snapshot: 10 tasks, 2 schedule blocks, schedule_version 2 -> /tmp/dc025-snap2/after2.json
+SETUP NOT READY:
+  - missing open task "Gym"
+  - "Gym" must be scheduled
+
+$ voice-snapshot.mjs compare before.json after2.json writes-check2.json   (the other account is not reported)
+WRITE CHECK: 2 change(s):
+  - tasks: changed Gym (status, version, completed_at)
+  - user_profiles: changed profile (schedule_version)
+
+$ add the marker task to the other account too, then take
+STOPPED: 2 account(s) have a task titled "DC-025 evaluation account"; create it in the evaluation account only.
+exit 2
+
+owner_id occurrences in snapshot files: 0

@@ -99,3 +99,16 @@ Two mutations survive, and both are equivalent:
 **Not done in the sandbox:**
 - the PowerShell evidence script, which has no PowerShell here: its path redaction and restore logic are verified on the team machine run (search the logs for the user name);
 - `planner*.spec.ts` / `plan-review*.spec.ts`, which need packages the sandbox doesn't have: they run on the team machine and in CI.
+
+## Review round 2 (stacking note in B's DC-021 review): the voice page stops at the transcript
+
+"Add as task" posted the transcript straight to `/api/v1/tasks`, which skipped the Section 6 pipeline (interpret → preview → confirm). It was removed; the page offers **Copy text** and **Add task by typing**.
+
+| Check | Result |
+|---|---|
+| Unit: `voice-audio.test.ts` (new guard: no `/api/v1/tasks` and no "Add as task" in the voice code), `voice-recorder.test.ts`, `transcription.test.ts` | 12 + 7 + 23 = 42 passed |
+| `voice.spec.ts` + `voice-live.spec.ts` + foundation/profile/matrix e2e | 26 passed |
+| `voice.spec.ts` with `--fully-parallel --workers=8 --repeat-each=2` | 30 of 30 |
+| `voice-live.spec.ts` on PostgreSQL: editable text, **no task row** | 1 passed (`voice-live-sandbox.log`) |
+| Web typecheck, ESLint | 0 errors |
+

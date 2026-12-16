@@ -1,0 +1,57 @@
+[
+ {
+  "name": "DC-025 harness tests",
+  "command": "node node_modules\\vitest\\vitest.mjs run tests/foundation/evaluation-harness.test.ts",
+  "result": "passed (Tests  43 passed (43))"
+ },
+ {
+  "name": "DC-025 typecheck",
+  "command": "node node_modules\\typescript\\bin\\tsc -p tests/evaluation/tsconfig.json --noEmit",
+  "result": "passed"
+ },
+ {
+  "name": "DC-025 lint",
+  "command": "node node_modules\\eslint\\bin\\eslint.js tests/evaluation tests/foundation/evaluation-harness.test.ts",
+  "result": "passed"
+ },
+ {
+  "name": "DC-025 evidence scripts syntax",
+  "command": "node --check docs/evidence/dc025/mutation-check.mjs",
+  "result": "passed"
+ },
+ {
+  "name": "DC-025 voice snapshot tool syntax",
+  "command": "node --check tests/evaluation/voice-snapshot.mjs",
+  "result": "passed"
+ },
+ {
+  "name": "DC-025 mutation check",
+  "command": "node docs/evidence/dc025/mutation-check.mjs",
+  "result": "passed (35/35 mutations caught)"
+ },
+ {
+  "name": "Label reachability (ideal quotes through the real DC-009 adapter and DC-011 policy; diagnostic)",
+  "command": "node --import tsx tests/evaluation/check-labels.ts",
+  "result": "passed (labels reachable with ideal quotes: 37/60 | holdout clear 15/32 | ambiguous 8/8)"
+ },
+ {
+  "name": "Offline wiring run (60 cases, never counts as live)",
+  "command": "node --import tsx tests/evaluation/run-classification.ts --mode offline --split all",
+  "result": "passed (CLASSIFICATION GATE: NOT_RUN)"
+ },
+ {
+  "name": "Full unit suite",
+  "command": "npm test",
+  "result": "passed (Tests  597 passed | 3 skipped (600))"
+ },
+ {
+  "name": "DC-021 command fixtures (all 8 intents, Section 12)",
+  "command": "vitest run tests/foundation/command-resolve.test.ts",
+  "result": "not on this branch: DC-021 is not merged here (assistant sandbox: 63 passed, docs/evidence/dc025/sandbox-precheck.txt)"
+ },
+ {
+  "name": "DC-011 locks, approaching deadlines and context refresh (PostgreSQL)",
+  "command": "npm run test:classification:db",
+  "result": "not run here (no DATABASE_URL)"
+ }
+]

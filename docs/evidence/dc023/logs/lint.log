@@ -1,0 +1,6 @@
+$ npm run lint
+
+> plan-pal@0.0.0 lint
+> eslint .
+
+Exit: 0

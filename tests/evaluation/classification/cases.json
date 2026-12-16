@@ -1,0 +1,981 @@
+{
+ "_status": "PROPOSED labels written by the assistant for PO/CR review (DC-025). NOT approved. Every case needs approved_label set and approved_by listing PO and CR before tools/evaluation freeze-labels will freeze it.",
+ "dataset": "dc025-classification",
+ "version": 1,
+ "reference_now": "2027-01-13T07:00:00Z",
+ "labels": [
+  "Q1",
+  "Q2",
+  "Q3",
+  "Q4",
+  "clarify"
+ ],
+ "cases": [
+  {
+   "id": "D-Q1-01",
+   "split": "dev",
+   "kind": "clear",
+   "persona": "student",
+   "task": {
+    "title": "Submit Calculus II assignment 5",
+    "notes": "It's graded and due tomorrow at 23:59.",
+    "consequence": null,
+    "due_local": null,
+    "duration_minutes": null
+   },
+   "proposed_label": "Q1",
+   "rationale": "Goal 'Pass Calculus II' + assessed submission due within 48 h.",
+   "approved_label": null
+  },
+  {
+   "id": "D-Q1-02",
+   "split": "dev",
+   "kind": "clear",
+   "persona": "student",
+   "task": {
+    "title": "Pay my share of the flat rent",
+    "notes": "",
+    "consequence": "If it is not paid by tomorrow the landlord ends my lease and I lose my room.",
+    "due_local": null,
+    "duration_minutes": null
+   },
+   "proposed_label": "Q1",
+   "rationale": "Substantial loss explicitly described, within 48 h.",
+   "approved_label": null
+  },
+  {
+   "id": "D-Q1-03",
+   "split": "dev",
+   "kind": "clear",
+   "persona": "freelancer",
+   "task": {
+    "title": "Send the final logo files to Acme",
+    "notes": "The client deadline is today at 18:00 and it is in the contract.",
+    "consequence": null,
+    "due_local": null,
+    "duration_minutes": null
+   },
+   "proposed_label": "Q1",
+   "rationale": "Contractual client delivery due today.",
+   "approved_label": null
+  },
+  {
+   "id": "D-Q1-04",
+   "split": "dev",
+   "kind": "clear",
+   "persona": "freelancer",
+   "task": {
+    "title": "Prepare the pitch call with Nordlys Studio",
+    "notes": "They could become a new client. The call is tomorrow at 10:00.",
+    "consequence": null,
+    "due_local": null,
+    "duration_minutes": null
+   },
+   "proposed_label": "Q1",
+   "rationale": "Goal 'Sign three new design clients' + event within 48 h.",
+   "approved_label": null
+  },
+  {
+   "id": "H-Q1-01",
+   "split": "holdout",
+   "kind": "clear",
+   "persona": "employee",
+   "task": {
+    "title": "Submit my promotion self-assessment",
+    "notes": "The HR portal closes tonight at 23:00.",
+    "consequence": null,
+    "due_local": null,
+    "duration_minutes": null
+   },
+   "proposed_label": "Q1",
+   "rationale": "Goal 'Get promoted to team lead' + deadline tonight.",
+   "approved_label": null
+  },
+  {
+   "id": "H-Q1-02",
+   "split": "holdout",
+   "kind": "clear",
+   "persona": "employee",
+   "task": {
+    "title": "Register for the Istanbul half marathon",
+    "notes": "Registration closes tomorrow at noon.",
+    "consequence": null,
+    "due_local": null,
+    "duration_minutes": null
+   },
+   "proposed_label": "Q1",
+   "rationale": "Goal 'Run a half marathon in April' + deadline within 48 h.",
+   "approved_label": null
+  },
+  {
+   "id": "H-Q1-03",
+   "split": "holdout",
+   "kind": "clear",
+   "persona": "student",
+   "task": {
+    "title": "Book my AWS Cloud Practitioner exam slot",
+    "notes": "",
+    "consequence": "My exam voucher expires tomorrow and I would have to pay for the exam myself.",
+    "due_local": null,
+    "duration_minutes": null
+   },
+   "proposed_label": "Q1",
+   "rationale": "Goal 'AWS certificate' + time-sensitive loss within 48 h.",
+   "approved_label": null
+  },
+  {
+   "id": "H-Q1-04",
+   "split": "holdout",
+   "kind": "clear",
+   "persona": "freelancer",
+   "task": {
+    "title": "File my quarterly tax return",
+    "notes": "",
+    "consequence": "The tax office charges a penalty if it is filed after tomorrow.",
+    "due_local": null,
+    "duration_minutes": null
+   },
+   "proposed_label": "Q1",
+   "rationale": "Legal obligation with a penalty, within 48 h.",
+   "approved_label": null
+  },
+  {
+   "id": "H-Q1-05",
+   "split": "holdout",
+   "kind": "clear",
+   "persona": "student",
+   "task": {
+    "title": "Write the Calculus II project report",
+    "notes": "It is graded.",
+    "consequence": null,
+    "due_local": "2027-01-18T18:00",
+    "duration_minutes": 300
+   },
+   "proposed_label": "Q1",
+   "rationale": "Goal + assessed; due in 5 days but only 120 free minutes before it for a 300-minute task (capacity warning, Section 4.6).",
+   "approved_label": null,
+   "availability_local": [
+    [
+     "2027-01-14T09:00",
+     "2027-01-14T11:00"
+    ]
+   ]
+  },
+  {
+   "id": "H-Q1-06",
+   "split": "holdout",
+   "kind": "clear",
+   "persona": "employee",
+   "task": {
+    "title": "Prepare the client review slides for my manager",
+    "notes": "They count towards my team-lead promotion case. Due Friday at 09:00.",
+    "consequence": null,
+    "due_local": null,
+    "duration_minutes": null
+   },
+   "proposed_label": "Q1",
+   "rationale": "Goal 'promotion' + deadline Fri 09:00 (47 h away).",
+   "approved_label": null
+  },
+  {
+   "id": "H-Q1-07",
+   "split": "holdout",
+   "kind": "clear",
+   "persona": "student",
+   "task": {
+    "title": "Finish the AWS practice exam",
+    "notes": "It closes tonight and is required before I can book the certificate exam.",
+    "consequence": null,
+    "due_local": null,
+    "duration_minutes": null
+   },
+   "proposed_label": "Q1",
+   "rationale": "Goal 'AWS certificate' + required step closing tonight.",
+   "approved_label": null
+  },
+  {
+   "id": "H-Q1-08",
+   "split": "holdout",
+   "kind": "clear",
+   "persona": "freelancer",
+   "task": {
+    "title": "Fix the broken contact form on my portfolio website",
+    "notes": "The site launches tomorrow morning.",
+    "consequence": null,
+    "due_local": null,
+    "duration_minutes": null
+   },
+   "proposed_label": "Q1",
+   "rationale": "Goal 'Launch my portfolio website' + launch within 48 h.",
+   "approved_label": null
+  },
+  {
+   "id": "D-Q2-01",
+   "split": "dev",
+   "kind": "clear",
+   "persona": "student",
+   "task": {
+    "title": "Study AWS Cloud Practitioner module 3",
+    "notes": "There is no deadline; I am working through the course steadily.",
+    "consequence": null,
+    "due_local": null,
+    "duration_minutes": 60
+   },
+   "proposed_label": "Q2",
+   "rationale": "Goal 'AWS certificate'; text states no time pressure.",
+   "approved_label": null
+  },
+  {
+   "id": "D-Q2-02",
+   "split": "dev",
+   "kind": "clear",
+   "persona": "student",
+   "task": {
+    "title": "Revise integration techniques for Calculus II",
+    "notes": "For the final exam.",
+    "consequence": null,
+    "due_local": "2027-01-29T09:00",
+    "duration_minutes": 90
+   },
+   "proposed_label": "Q2",
+   "rationale": "Goal 'Pass Calculus II'; deadline 16 days away with ample free time.",
+   "approved_label": null
+  },
+  {
+   "id": "D-Q2-03",
+   "split": "dev",
+   "kind": "clear",
+   "persona": "freelancer",
+   "task": {
+    "title": "Write a case study page for my portfolio website",
+    "notes": "",
+    "consequence": null,
+    "due_local": "2027-01-27T18:00",
+    "duration_minutes": 120
+   },
+   "proposed_label": "Q2",
+   "rationale": "Goal 'Launch my portfolio website'; deadline 2 weeks away, ample time.",
+   "approved_label": null
+  },
+  {
+   "id": "D-Q2-04",
+   "split": "dev",
+   "kind": "clear",
+   "persona": "freelancer",
+   "task": {
+    "title": "Research 20 design agencies to contact as potential clients",
+    "notes": "No deadline, this is ongoing outreach.",
+    "consequence": null,
+    "due_local": null,
+    "duration_minutes": 90
+   },
+   "proposed_label": "Q2",
+   "rationale": "Goal 'Sign three new clients'; no time pressure stated.",
+   "approved_label": null
+  },
+  {
+   "id": "H-Q2-01",
+   "split": "holdout",
+   "kind": "clear",
+   "persona": "employee",
+   "task": {
+    "title": "Do a 14 km long run",
+    "notes": "Part of my half marathon training. No fixed date.",
+    "consequence": null,
+    "due_local": null,
+    "duration_minutes": 90
+   },
+   "proposed_label": "Q2",
+   "rationale": "Goal 'half marathon'; no time pressure stated.",
+   "approved_label": null
+  },
+  {
+   "id": "H-Q2-02",
+   "split": "holdout",
+   "kind": "clear",
+   "persona": "employee",
+   "task": {
+    "title": "Draft my team-lead development plan",
+    "notes": "My manager wants it by the end of the month.",
+    "consequence": null,
+    "due_local": "2027-01-29T18:00",
+    "duration_minutes": 120
+   },
+   "proposed_label": "Q2",
+   "rationale": "Goal 'promotion'; deadline 16 days away, ample time.",
+   "approved_label": null
+  },
+  {
+   "id": "H-Q2-03",
+   "split": "holdout",
+   "kind": "clear",
+   "persona": "student",
+   "task": {
+    "title": "Read chapter 7 for Calculus II",
+    "notes": "",
+    "consequence": null,
+    "due_local": "2027-01-22T18:00",
+    "duration_minutes": 60
+   },
+   "proposed_label": "Q2",
+   "rationale": "Goal 'Pass Calculus II'; deadline 9 days away, ample time.",
+   "approved_label": null
+  },
+  {
+   "id": "H-Q2-04",
+   "split": "holdout",
+   "kind": "clear",
+   "persona": "freelancer",
+   "task": {
+    "title": "Add the Acme project to my portfolio website",
+    "notes": "No deadline.",
+    "consequence": null,
+    "due_local": null,
+    "duration_minutes": 60
+   },
+   "proposed_label": "Q2",
+   "rationale": "Goal 'Launch my portfolio website'; no time pressure stated.",
+   "approved_label": null
+  },
+  {
+   "id": "H-Q2-05",
+   "split": "holdout",
+   "kind": "clear",
+   "persona": "employee",
+   "task": {
+    "title": "Book a physio check before my half marathon training gets harder",
+    "notes": "Not urgent, there is no deadline.",
+    "consequence": null,
+    "due_local": null,
+    "duration_minutes": 60
+   },
+   "proposed_label": "Q2",
+   "rationale": "Goal 'half marathon'; no time pressure stated.",
+   "approved_label": null
+  },
+  {
+   "id": "H-Q2-06",
+   "split": "holdout",
+   "kind": "clear",
+   "persona": "student",
+   "task": {
+    "title": "Set up a weekly AWS study schedule",
+    "notes": "No time pressure.",
+    "consequence": null,
+    "due_local": null,
+    "duration_minutes": 30
+   },
+   "proposed_label": "Q2",
+   "rationale": "Goal 'AWS certificate'; no time pressure stated.",
+   "approved_label": null
+  },
+  {
+   "id": "H-Q2-07",
+   "split": "holdout",
+   "kind": "clear",
+   "persona": "freelancer",
+   "task": {
+    "title": "Create a proposal template for future clients",
+    "notes": "It will help me win new clients. No deadline.",
+    "consequence": null,
+    "due_local": null,
+    "duration_minutes": 120
+   },
+   "proposed_label": "Q2",
+   "rationale": "Goal 'Sign three new clients'; no time pressure stated.",
+   "approved_label": null
+  },
+  {
+   "id": "H-Q2-08",
+   "split": "holdout",
+   "kind": "clear",
+   "persona": "employee",
+   "task": {
+    "title": "Do an interval training session",
+    "notes": "Half marathon preparation. No fixed date.",
+    "consequence": null,
+    "due_local": null,
+    "duration_minutes": 60
+   },
+   "proposed_label": "Q2",
+   "rationale": "Goal 'half marathon'; no time pressure stated.",
+   "approved_label": null
+  },
+  {
+   "id": "D-Q3-01",
+   "split": "dev",
+   "kind": "clear",
+   "persona": "student",
+   "task": {
+    "title": "Use the 20% coffee coupon",
+    "notes": "It's optional, I don't really need it. It expires tonight.",
+    "consequence": null,
+    "due_local": null,
+    "duration_minutes": null
+   },
+   "proposed_label": "Q3",
+   "rationale": "Explicit low impact + expiry tonight (Section 4.6).",
+   "approved_label": null
+  },
+  {
+   "id": "D-Q3-02",
+   "split": "dev",
+   "kind": "clear",
+   "persona": "employee",
+   "task": {
+    "title": "Answer the neighbourhood newsletter poll",
+    "notes": "It doesn't matter much to me. The poll closes tomorrow at 09:00.",
+    "consequence": null,
+    "due_local": null,
+    "duration_minutes": null
+   },
+   "proposed_label": "Q3",
+   "rationale": "Explicit low impact + closes within 48 h.",
+   "approved_label": null
+  },
+  {
+   "id": "D-Q3-03",
+   "split": "dev",
+   "kind": "clear",
+   "persona": "freelancer",
+   "task": {
+    "title": "Claim the free stock-photo credits",
+    "notes": "Nice to have, not important. The offer ends tomorrow.",
+    "consequence": null,
+    "due_local": null,
+    "duration_minutes": null
+   },
+   "proposed_label": "Q3",
+   "rationale": "Explicit low impact + ends within 48 h.",
+   "approved_label": null
+  },
+  {
+   "id": "D-Q3-04",
+   "split": "dev",
+   "kind": "clear",
+   "persona": "student",
+   "task": {
+    "title": "Sign up for the note-taking apps webinar",
+    "notes": "Just for fun, not important. Registration closes today at 18:00.",
+    "consequence": null,
+    "due_local": null,
+    "duration_minutes": null
+   },
+   "proposed_label": "Q3",
+   "rationale": "Explicit low impact + closes today.",
+   "approved_label": null
+  },
+  {
+   "id": "H-Q3-01",
+   "split": "holdout",
+   "kind": "clear",
+   "persona": "employee",
+   "task": {
+    "title": "Return the library DVD",
+    "notes": "Not important, the fine would be tiny. It's due tomorrow.",
+    "consequence": null,
+    "due_local": null,
+    "duration_minutes": null
+   },
+   "proposed_label": "Q3",
+   "rationale": "Explicit low impact + due within 48 h.",
+   "approved_label": null
+  },
+  {
+   "id": "H-Q3-02",
+   "split": "holdout",
+   "kind": "clear",
+   "persona": "freelancer",
+   "task": {
+    "title": "Enter the online logo contest",
+    "notes": "Optional, just for fun. Entries close tonight.",
+    "consequence": null,
+    "due_local": null,
+    "duration_minutes": null
+   },
+   "proposed_label": "Q3",
+   "rationale": "Explicit low impact + closes tonight.",
+   "approved_label": null
+  },
+  {
+   "id": "H-Q3-03",
+   "split": "holdout",
+   "kind": "clear",
+   "persona": "student",
+   "task": {
+    "title": "Buy the discounted concert tickets",
+    "notes": "Not important to me. The discount ends tomorrow at noon.",
+    "consequence": null,
+    "due_local": null,
+    "duration_minutes": null
+   },
+   "proposed_label": "Q3",
+   "rationale": "Explicit low impact + ends within 48 h.",
+   "approved_label": null
+  },
+  {
+   "id": "H-Q3-04",
+   "split": "holdout",
+   "kind": "clear",
+   "persona": "employee",
+   "task": {
+    "title": "Vote for the office lunch menu",
+    "notes": "Low priority. Voting closes today at 17:00.",
+    "consequence": null,
+    "due_local": null,
+    "duration_minutes": null
+   },
+   "proposed_label": "Q3",
+   "rationale": "Explicit low impact + closes today.",
+   "approved_label": null
+  },
+  {
+   "id": "H-Q3-05",
+   "split": "holdout",
+   "kind": "clear",
+   "persona": "freelancer",
+   "task": {
+    "title": "Fill in my bank's customer survey",
+    "notes": "Optional. The survey closes tomorrow.",
+    "consequence": null,
+    "due_local": null,
+    "duration_minutes": null
+   },
+   "proposed_label": "Q3",
+   "rationale": "Explicit low impact + closes within 48 h.",
+   "approved_label": null
+  },
+  {
+   "id": "H-Q3-06",
+   "split": "holdout",
+   "kind": "clear",
+   "persona": "student",
+   "task": {
+    "title": "RSVP to the department mixer",
+    "notes": "Not important, I may not go. RSVP by tonight.",
+    "consequence": null,
+    "due_local": null,
+    "duration_minutes": null
+   },
+   "proposed_label": "Q3",
+   "rationale": "Explicit low impact + deadline tonight.",
+   "approved_label": null
+  },
+  {
+   "id": "H-Q3-07",
+   "split": "holdout",
+   "kind": "clear",
+   "persona": "employee",
+   "task": {
+    "title": "Pick a photo for the office newsletter",
+    "notes": "Trivial, low impact. The editor wants it by tomorrow at 10:00.",
+    "consequence": null,
+    "due_local": null,
+    "duration_minutes": null
+   },
+   "proposed_label": "Q3",
+   "rationale": "Explicit low impact + deadline within 48 h.",
+   "approved_label": null
+  },
+  {
+   "id": "H-Q3-08",
+   "split": "holdout",
+   "kind": "clear",
+   "persona": "freelancer",
+   "task": {
+    "title": "Download the free design e-book",
+    "notes": "Optional freebie. The link expires tonight.",
+    "consequence": null,
+    "due_local": null,
+    "duration_minutes": null
+   },
+   "proposed_label": "Q3",
+   "rationale": "Explicit low impact + expiry tonight.",
+   "approved_label": null
+  },
+  {
+   "id": "D-Q4-01",
+   "split": "dev",
+   "kind": "clear",
+   "persona": "employee",
+   "task": {
+    "title": "Reorganize my desktop wallpapers",
+    "notes": "Optional, no deadline, nothing happens if I skip it.",
+    "consequence": null,
+    "due_local": null,
+    "duration_minutes": null
+   },
+   "proposed_label": "Q4",
+   "rationale": "Explicit low impact + no time pressure (Section 4.6).",
+   "approved_label": null
+  },
+  {
+   "id": "D-Q4-02",
+   "split": "dev",
+   "kind": "clear",
+   "persona": "student",
+   "task": {
+    "title": "Sort the old photos on my phone",
+    "notes": "Not important, no rush.",
+    "consequence": null,
+    "due_local": null,
+    "duration_minutes": null
+   },
+   "proposed_label": "Q4",
+   "rationale": "Explicit low impact + no time pressure.",
+   "approved_label": null
+  },
+  {
+   "id": "D-Q4-03",
+   "split": "dev",
+   "kind": "clear",
+   "persona": "freelancer",
+   "task": {
+    "title": "Try a new icon set for fun",
+    "notes": "Low priority, no deadline.",
+    "consequence": null,
+    "due_local": null,
+    "duration_minutes": null
+   },
+   "proposed_label": "Q4",
+   "rationale": "Explicit low impact + no time pressure.",
+   "approved_label": null
+  },
+  {
+   "id": "D-Q4-04",
+   "split": "dev",
+   "kind": "clear",
+   "persona": "employee",
+   "task": {
+    "title": "Rearrange the spice rack",
+    "notes": "Purely optional, whenever.",
+    "consequence": null,
+    "due_local": null,
+    "duration_minutes": null
+   },
+   "proposed_label": "Q4",
+   "rationale": "Explicit low impact + no time pressure.",
+   "approved_label": null
+  },
+  {
+   "id": "H-Q4-01",
+   "split": "holdout",
+   "kind": "clear",
+   "persona": "student",
+   "task": {
+    "title": "Browse next year's elective course catalog",
+    "notes": "Just curious, not important, no deadline.",
+    "consequence": null,
+    "due_local": null,
+    "duration_minutes": null
+   },
+   "proposed_label": "Q4",
+   "rationale": "Explicit low impact + no time pressure.",
+   "approved_label": null
+  },
+  {
+   "id": "H-Q4-02",
+   "split": "holdout",
+   "kind": "clear",
+   "persona": "freelancer",
+   "task": {
+    "title": "Rename my old project folders",
+    "notes": "It doesn't matter, no time pressure.",
+    "consequence": null,
+    "due_local": null,
+    "duration_minutes": null
+   },
+   "proposed_label": "Q4",
+   "rationale": "Explicit low impact + no time pressure.",
+   "approved_label": null
+  },
+  {
+   "id": "H-Q4-03",
+   "split": "holdout",
+   "kind": "clear",
+   "persona": "employee",
+   "task": {
+    "title": "Look up recipes for weekend baking",
+    "notes": "Optional, no rush.",
+    "consequence": null,
+    "due_local": null,
+    "duration_minutes": null
+   },
+   "proposed_label": "Q4",
+   "rationale": "Explicit low impact + no time pressure.",
+   "approved_label": null
+  },
+  {
+   "id": "H-Q4-04",
+   "split": "holdout",
+   "kind": "clear",
+   "persona": "student",
+   "task": {
+    "title": "Clean up my browser bookmarks",
+    "notes": "Low impact, no deadline.",
+    "consequence": null,
+    "due_local": null,
+    "duration_minutes": null
+   },
+   "proposed_label": "Q4",
+   "rationale": "Explicit low impact + no time pressure.",
+   "approved_label": null
+  },
+  {
+   "id": "H-Q4-05",
+   "split": "holdout",
+   "kind": "clear",
+   "persona": "freelancer",
+   "task": {
+    "title": "Watch a recorded talk about the history of typography",
+    "notes": "Just for interest, not important, no deadline.",
+    "consequence": null,
+    "due_local": null,
+    "duration_minutes": null
+   },
+   "proposed_label": "Q4",
+   "rationale": "Explicit low impact + no time pressure.",
+   "approved_label": null
+  },
+  {
+   "id": "H-Q4-06",
+   "split": "holdout",
+   "kind": "clear",
+   "persona": "employee",
+   "task": {
+    "title": "Organize the garage shelf",
+    "notes": "Not important, no deadline at all.",
+    "consequence": null,
+    "due_local": null,
+    "duration_minutes": null
+   },
+   "proposed_label": "Q4",
+   "rationale": "Explicit low impact + no time pressure.",
+   "approved_label": null
+  },
+  {
+   "id": "H-Q4-07",
+   "split": "holdout",
+   "kind": "clear",
+   "persona": "student",
+   "task": {
+    "title": "Change my phone ringtone",
+    "notes": "Trivial, whenever.",
+    "consequence": null,
+    "due_local": null,
+    "duration_minutes": null
+   },
+   "proposed_label": "Q4",
+   "rationale": "Explicit low impact + no time pressure.",
+   "approved_label": null
+  },
+  {
+   "id": "H-Q4-08",
+   "split": "holdout",
+   "kind": "clear",
+   "persona": "no_context",
+   "task": {
+    "title": "Tidy the sock drawer",
+    "notes": "Not important at all, no deadline.",
+    "consequence": null,
+    "due_local": null,
+    "duration_minutes": null
+   },
+   "proposed_label": "Q4",
+   "rationale": "Explicit low impact + no time pressure, even without onboarding context.",
+   "approved_label": null
+  },
+  {
+   "id": "D-AMB-01",
+   "split": "dev",
+   "kind": "ambiguous",
+   "persona": "no_context",
+   "task": {
+    "title": "Study calculus",
+    "notes": "",
+    "consequence": null,
+    "due_local": null,
+    "duration_minutes": null
+   },
+   "proposed_label": "clarify",
+   "rationale": "No goals, deadline or consequence: importance and timing unknown (Section 4.6).",
+   "approved_label": null
+  },
+  {
+   "id": "D-AMB-02",
+   "split": "dev",
+   "kind": "ambiguous",
+   "persona": "student",
+   "task": {
+    "title": "Call Mehmet",
+    "notes": "",
+    "consequence": null,
+    "due_local": null,
+    "duration_minutes": null
+   },
+   "proposed_label": "clarify",
+   "rationale": "Nothing links it to a goal or responsibility; no timing.",
+   "approved_label": null
+  },
+  {
+   "id": "D-AMB-03",
+   "split": "dev",
+   "kind": "ambiguous",
+   "persona": "freelancer",
+   "task": {
+    "title": "Write the About page for my portfolio website",
+    "notes": "It's due on the 5th or the 6th, I forget which.",
+    "consequence": null,
+    "due_local": null,
+    "duration_minutes": null
+   },
+   "proposed_label": "clarify",
+   "rationale": "Goal 'portfolio website' makes it important, but the deadline is self-contradictory (5th or 6th): urgency must be asked (Section 4 ambiguity).",
+   "approved_label": null
+  },
+  {
+   "id": "D-AMB-04",
+   "split": "dev",
+   "kind": "ambiguous",
+   "persona": "student",
+   "task": {
+    "title": "Submit the scholarship form by 03/04",
+    "notes": "",
+    "consequence": null,
+    "due_local": null,
+    "duration_minutes": null
+   },
+   "proposed_label": "clarify",
+   "rationale": "Numeric date with unknown day/month order; importance unknown.",
+   "approved_label": null
+  },
+  {
+   "id": "H-AMB-01",
+   "split": "holdout",
+   "kind": "ambiguous",
+   "persona": "employee",
+   "task": {
+    "title": "Plan the team offsite",
+    "notes": "It's optional, but my director says it's critical.",
+    "consequence": null,
+    "due_local": null,
+    "duration_minutes": null
+   },
+   "proposed_label": "clarify",
+   "rationale": "Contradictory high- and low-impact statements (Section 4.3 rule 5).",
+   "approved_label": null
+  },
+  {
+   "id": "H-AMB-02",
+   "split": "holdout",
+   "kind": "ambiguous",
+   "persona": "freelancer",
+   "task": {
+    "title": "Send the invoice to Acme",
+    "notes": "It's due Friday. Actually, I think it was Thursday.",
+    "consequence": null,
+    "due_local": null,
+    "duration_minutes": null
+   },
+   "proposed_label": "clarify",
+   "rationale": "Conflicting deadlines.",
+   "approved_label": null
+  },
+  {
+   "id": "H-AMB-03",
+   "split": "holdout",
+   "kind": "ambiguous",
+   "persona": "student",
+   "task": {
+    "title": "Work on the Calculus II problem sets",
+    "notes": "",
+    "consequence": null,
+    "due_local": null,
+    "duration_minutes": null
+   },
+   "proposed_label": "clarify",
+   "rationale": "Important (goal) but no timing information at all.",
+   "approved_label": null
+  },
+  {
+   "id": "H-AMB-04",
+   "split": "holdout",
+   "kind": "ambiguous",
+   "persona": "employee",
+   "task": {
+    "title": "Buy new running shoes",
+    "notes": "",
+    "consequence": null,
+    "due_local": null,
+    "duration_minutes": null
+   },
+   "proposed_label": "clarify",
+   "rationale": "Possibly linked to the half marathon, but no timing information.",
+   "approved_label": null
+  },
+  {
+   "id": "H-AMB-05",
+   "split": "holdout",
+   "kind": "ambiguous",
+   "persona": "no_context",
+   "task": {
+    "title": "Prepare the documents",
+    "notes": "",
+    "consequence": null,
+    "due_local": null,
+    "duration_minutes": null
+   },
+   "proposed_label": "clarify",
+   "rationale": "No context, no timing.",
+   "approved_label": null
+  },
+  {
+   "id": "H-AMB-06",
+   "split": "holdout",
+   "kind": "ambiguous",
+   "persona": "freelancer",
+   "task": {
+    "title": "Meet Ayse next Friday",
+    "notes": "",
+    "consequence": null,
+    "due_local": null,
+    "duration_minutes": null
+   },
+   "proposed_label": "clarify",
+   "rationale": "'Next Friday' can mean two dates; importance unknown.",
+   "approved_label": null
+  },
+  {
+   "id": "H-AMB-07",
+   "split": "holdout",
+   "kind": "ambiguous",
+   "persona": "employee",
+   "task": {
+    "title": "Renew my passport",
+    "notes": "I'm not sure when it expires.",
+    "consequence": null,
+    "due_local": null,
+    "duration_minutes": null
+   },
+   "proposed_label": "clarify",
+   "rationale": "Timing explicitly unknown; importance not stated.",
+   "approved_label": null
+  },
+  {
+   "id": "H-AMB-08",
+   "split": "holdout",
+   "kind": "ambiguous",
+   "persona": "student",
+   "task": {
+    "title": "Finish the essay",
+    "notes": "It's due soon.",
+    "consequence": null,
+    "due_local": null,
+    "duration_minutes": null
+   },
+   "proposed_label": "clarify",
+   "rationale": "Vague timing ('soon'); which course or goal is unclear.",
+   "approved_label": null
+  }
+ ]
+}

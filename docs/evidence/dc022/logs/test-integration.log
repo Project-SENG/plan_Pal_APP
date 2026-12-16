@@ -1,0 +1,22 @@
+$ npm run test:integration
+
+> plan-pal@0.0.0 test:integration
+> node --env-file-if-exists=.env node_modules/vitest/vitest.mjs run --config vitest.integration.config.ts
+
+
+ RUN  v5.1.0 <repo>
+
+
+ Test Files  13 passed (13)
+      Tests  319 passed (319)
+   Start at  02:50:44
+   Duration  19.22s (tests 80%, import 17%, transform 2%)
+
+    Isolate  13 workers spawned · ~137ms startup each (spawn + environment, per file)
+             at least ~1.64s faster with isolate: false — reuses workers across files instead of one per file
+
+
+.env not found. Continuing without it.
+
+
+Exit code: 0

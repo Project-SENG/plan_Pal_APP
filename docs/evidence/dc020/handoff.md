@@ -9,7 +9,7 @@
 | Downstream | DC-041 (AI consent), DC-056/058 (entitlements and quota: replace the allowlist), DC-045 (async jobs, if ever needed), the shell owner (entry point to `/voice`) |
 | Branch | `feature/dc-020-voice-capture` |
 | Verified commit | see `verification.json` → `commit` |
-| Status | Review round 1 (B, on `9def455`): all 12 points addressed, see **Review fixes** below. Live provider + real device results are pending a funded key (see `live-device-checklist.md`). |
+| Status | Review round 1 (B, on `9def455`): all 12 points addressed. Round 2 (B's DC-021 review, stacking note): the voice page no longer creates tasks. See **Review fixes** below. Live provider + real device results are pending a funded key (see `live-device-checklist.md`). |
 
 ## Review fixes (round 1, reviewer B on `9def455`)
 
@@ -25,7 +25,7 @@
 | 8 | Wrong Content-Type returned 500 | Any non-multipart body on this route is `422 VALIDATION_ERROR` (bounded, after the eligibility check) | `transcription.test.ts` › "a wrong Content-Type is 422…" |
 | 9 | Local user path in logs | `collect-evidence.ps1` replaces the repository folder, user folder and user name with `<repo>`, `<home>`, `<user>` in every log | the regenerated logs |
 | 10 | `git restore` discarded other tickets' local changes | The script only restores `dc001`/`dc011` if they were clean **before** the run; otherwise it leaves them and warns | `collect-evidence.ps1` |
-| 11 | "Add as task" may overlap with DC-021 | Shared decision 8 | `docs/architecture/voice-transcription.md` |
+| 11 | "Add as task" may overlap with DC-021 | Round 2: **removed**. It posted the transcript straight to `/tasks`, skipping interpret → preview → confirm (Section 6). The page now stops at the editable transcript (Copy text, Add task by typing). Shared decision 8 | `voice-audio.test.ts` › "never writes a task itself"; `voice.spec.ts` (no task request, Copy text works); `voice-live.spec.ts` (no task row) |
 | 12 | Handoff cited a PR CI run with no PR; `DEV_ALLOWED_HOSTS` missing from `.env.example` | PR opened with this round; `DEV_ALLOWED_HOSTS=` added (empty, commented) | this file; `.env.example` |
 
 Every new test was checked against the old code: with the old `recorder.ts`/`VoicePage.tsx`/`api.ts`/`session.ts` the new tests fail, and each recorder fix removed on its own makes a recorder test fail (`sandbox-precheck-2026-12-15.md`).
@@ -34,7 +34,7 @@ Every new test was checked against the old code: with the old `recorder.ts`/`Voi
 
 Real microphone input becomes editable text on desktop and mobile browsers.
 
-The person opens **Voice capture** (`/voice`), reads that the recording goes to OpenAI only to make text, and presses **Start recording**. They speak for up to 30 seconds, then press **Stop and transcribe**. The page shows the text in an editable box, and **Add as task** saves it as a task.
+The person opens **Voice capture** (`/voice`), reads that the recording goes to OpenAI only to make text, and presses **Start recording**. They speak for up to 30 seconds, then press **Stop and transcribe**. The page shows the text in an editable box. They can correct it and copy it. Nothing is saved: acting on the text (interpret → preview → confirm) is the command panel's job (DC-021/DC-022/DC-023).
 
 The page never asks for the microphone until the person presses Start, and never for Free accounts. Audio stays in memory only. It is sent once to Plan Pal's API, which sends it to the provider with the server-side key, returns the text once, and keeps nothing.
 
@@ -56,7 +56,7 @@ The page never asks for the microphone until the person presses Start, and never
 
 | Acceptance criterion | Verified by |
 |---|---|
-| Live desktop and mobile recordings transcribe | **Automated:** `voice.spec.ts` › "records the microphone…" (Chrome's fake microphone produces a real audio signal through the real page). `voice-live.spec.ts` (built API + PostgreSQL + real OpenAI adapter → task saved): **CI and sandbox only** (`voice-live-sandbox.log`); skipped on the team's machines. **Live provider and real devices:** `live-device-checklist.md` D1–D4 and M1–M2. These are BLOCKED until a funded key is available, and are not claimed. |
+| Live desktop and mobile recordings transcribe | **Automated:** `voice.spec.ts` › "records the microphone…" (Chrome's fake microphone produces a real audio signal through the real page). `voice-live.spec.ts` (built API + PostgreSQL + real OpenAI adapter → editable text, and no task written): **CI and sandbox only** (`voice-live-sandbox.log`); skipped on the team's machines. **Live provider and real devices:** `live-device-checklist.md` D1–D4 and M1–M2. These are BLOCKED until a funded key is available, and are not claimed. |
 | Denied permission is explicit | `voice.spec.ts` › "denied microphone permission…", "a missing or busy microphone…", "a browser without microphone support…"; unit tests › capture problems; checklist D7/M5 |
 | Network outage is explicit | `voice.spec.ts` › "a network outage during upload…" (Retry sends it exactly once), "a transcription failure…"; server tests › provider timeout/failure → 503; checklist D8/M6 |
 | Cancel stops all tracks | `voice.spec.ts` › "cancel stops every microphone track…" (every track `ended`, AudioContext `closed`, nothing sent), "hiding the page…", "leaving the page while the microphone prompt is open…", "Cancel is offered while waiting…", "Cancel during the upload…"; `voice-recorder.test.ts`; checklist D5/M3/M7 |
@@ -91,7 +91,7 @@ The actual results are in the `*.log` files and `verification.json` (written by 
 5. The in-flight limit is per instance, in memory.
 6. The entry point to `/voice` (nav link or mic button in Add task) is the shell owner's change.
 7. `live-stack.ts` gains an optional `env` option and `logs()` (additive).
-8. **Add as task** saves the person's own edited text through `POST /tasks` (manual entry); spoken *commands* go through DC-021 drafts. Whether the voice page also offers "Send as command" is DC-023's decision.
+8. **The voice page stops at the editable transcript.** No direct task creation (Section 6: interpret → preview → confirm); DC-023 connects the transcript to DC-021/DC-022. Manual fallback: copy the text or **Add task by typing**.
 
 Full text: `docs/architecture/voice-transcription.md`.
 
@@ -104,7 +104,8 @@ Full text: `docs/architecture/voice-transcription.md`.
 - **Content-Security-Policy:** any future CSP must allow `blob:` for the AudioWorklet module.
 - **Cancel during an upload** aborts the request at once; a call that already reached the API still completes once at the provider, and its text is discarded (nothing stored).
 - **Provider terms:** the disclosure quotes OpenAI's published data policy as read on 2026-12-15; re-check it before release.
-- **Transcript and messages:** the transcript is not stored by DC-020, only what the person saves as a task. Messages are English only.
+- **Transcript and messages:** the transcript is not stored by DC-020, and no task is created from it on this page. Messages are English only.
+- **Until DC-023,** the transcript can only be copied or retyped into Add task; turning it into an action is the command panel's job.
 
 ## Handoff fields
 

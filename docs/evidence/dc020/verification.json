@@ -1,9 +1,9 @@
 ﻿{
     "ticket":  "DC-020",
     "title":  "Voice capture and transcription",
-    "generated_at":  "2026-12-15T20:57:47Z",
+    "generated_at":  "2026-12-15T21:49:16Z",
     "branch":  "feature/dc-020-voice-capture",
-    "commit":  "28183dc071414a581a49b132f199e0453dc84f6f",
+    "commit":  "46539fbb6df6ff96bf8f118a356e49165b8c59b1",
     "dc020_code_uncommitted":  false,
     "node":  "v24.21.0",
     "npm":  "11.19.0",

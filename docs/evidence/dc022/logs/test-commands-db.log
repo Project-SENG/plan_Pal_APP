@@ -1,0 +1,36 @@
+$ npm run test:commands:db -- --reporter=verbose
+
+> plan-pal@0.0.0 test:commands:db
+> node --env-file-if-exists=.env node_modules/vitest/vitest.mjs run --config vitest.commands-db.config.ts --reporter=verbose
+
+
+ RUN  v5.1.0 <repo>
+
+ ✓ tests/commands-db/commands.test.mjs > 01 creates once, initializes the manual classification path and replays the stored result 2092ms
+ ✓ tests/commands-db/commands.test.mjs > 02 serializes concurrent retries 1028ms
+ ✓ tests/commands-db/commands.test.mjs > 03 rejects a key reused for a different revision or draft before lookup 1515ms
+ ✓ tests/commands-db/commands.test.mjs > 04 rejects expired, stale and foreign edits and confirmations without writes 1759ms
+ ✓ tests/commands-db/commands.test.mjs > 05 validates intent and fields, preserves expiry, bumps version and rejects consumed edits 1765ms
+ ✓ tests/commands-db/commands.test.mjs > 06 requires owned candidate selection, completes only the chosen task and reopens it 2980ms
+ ✓ tests/commands-db/commands.test.mjs > 07 edits via task rules and rolls back stale task confirmation 2816ms
+ ✓ tests/commands-db/commands.test.mjs > 08 proposes and replays a plan without applying placements 2122ms
+ ✓ tests/commands-db/commands.test.mjs > 09 schedules, moves and unschedules with one schedule version bump per write 2811ms
+ ✓ tests/commands-db/commands.test.mjs > 10 overlap matches the manual conflict and rolls back 2216ms
+ ✓ tests/commands-db/commands.test.mjs > 11 outside availability matches the manual conflict and rolls back 1642ms
+ ✓ tests/commands-db/commands.test.mjs > 12 deadline matches the manual conflict and rolls back 2199ms
+ ✓ tests/commands-db/commands.test.mjs > 13 rejects a foreign target even when embedded in a draft 1308ms
+ ✓ tests/commands-db/commands.test.mjs > 14 consumes the draft once even when concurrent keys differ 918ms
+ ✓ tests/commands-db/commands.test.mjs > 15 rolls back execution when recording the result fails 1277ms
+ ✓ tests/commands-db/commands.test.mjs > 16 serializes confirmation and editing of the same revision 960ms
+ ✓ tests/commands-db/commands.test.mjs > 17 rejects a foreign draft inside the confirmation transaction without HTTP identity checks 957ms
+
+ Test Files  1 passed (1)
+      Tests  17 passed (17)
+   Start at  02:50:11
+   Duration  32.21s (tests 98%, import 2%)
+
+
+.env not found. Continuing without it.
+
+
+Exit code: 0

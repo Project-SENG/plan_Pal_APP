@@ -1,0 +1,19 @@
+$ npm run test:schedule:db
+
+> plan-pal@0.0.0 test:schedule:db
+> node --env-file-if-exists=.env node_modules/vitest/vitest.mjs run --config vitest.schedule-db.config.ts
+
+
+ RUN  v5.1.0 <repo>
+
+
+ Test Files  1 passed (1)
+      Tests  7 passed (7)
+   Start at  02:52:48
+   Duration  20.23s (tests 96%, import 3%, transform 1%)
+
+
+.env not found. Continuing without it.
+
+
+Exit code: 0

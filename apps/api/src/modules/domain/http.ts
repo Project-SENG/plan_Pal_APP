@@ -15,7 +15,8 @@ export const missing = () => new DomainError(404, 'NOT_FOUND', 'Resource not fou
 export const stale = () => new DomainError(409, 'VERSION_CONFLICT', 'Resource version has changed.');
 export const invalid = () => new DomainError(422, 'VALIDATION_ERROR', 'Invalid request.');
 
-const validator = createValidator(Ajv2020, formats) as {
+export const validator = createValidator(Ajv2020, formats) as {
+  validate(schema: string, value: unknown, context: { timezone: string }): { valid: boolean };
   request(operation: string, input: unknown, context?: { timezone: string }): { valid: boolean };
   response(operation: string, status: number, output: unknown): { valid: boolean };
 };
@@ -25,7 +26,7 @@ export const validRequest = (operation: string, input: unknown) => validator.req
 export const validResponse = (operation: string, status: number, output: unknown) => validator.response(operation, status, output).valid;
 
 const dateFields = new Set(['created_at','updated_at','completed_at','due_at','archived_at','classified_at','start_at','end_at']);
-function normalizeDates(value: unknown): unknown {
+export function normalizeDates(value: unknown): unknown {
   if (Array.isArray(value)) return value.map(normalizeDates);
   if (!value || typeof value !== 'object') return value;
   return Object.fromEntries(Object.entries(value).map(([key, item]) =>

@@ -1,0 +1,12 @@
+{$STAGING_DOMAIN} {
+	encode gzip
+	@api path /api/* /health/*
+	handle @api {
+		reverse_proxy {$API_UPSTREAM:api:3001}
+	}
+	handle {
+		root * {$WEB_ROOT:/srv}
+		try_files {path} /index.html
+		file_server
+	}
+}

@@ -1,0 +1,21 @@
+.cmd, .cmd form, .cmd-fields, .cmd-options, .cmd-fields label {
+  display: grid;
+  min-width: 0;
+  gap: var(--pp-space-2);
+}
+.cmd { max-width: 640px; gap: var(--pp-space-4); overflow-wrap: anywhere; }
+.cmd h2, .cmd p, .cmd-options { margin: 0; }
+.cmd h2 { font-size: 18px; line-height: 26px; font-weight: 600; }
+.cmd .vc { border-top: 1px solid var(--pp-divider); padding-top: var(--pp-space-4); }
+.cmd textarea { padding-block: var(--pp-space-2); resize: vertical; }
+.cmd-options { border: 0; padding: 0; }
+.cmd-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--pp-space-3); }
+.cmd .cmd-choice { display: flex; gap: var(--pp-space-2); align-items: center; min-height: var(--pp-control-h); }
+.cmd-choice .pp-check { flex-shrink: 0; }
+.cmd-choice .pp-check[type="radio"] { border-radius: 50%; }
+.cmd-error { color: var(--pp-danger); }
+@media (max-width: 767px), (pointer: coarse) {
+  .cmd-pair { grid-template-columns: minmax(0, 1fr); }
+  .vc-page :is(.pp-btn, .pp-input, .cmd-choice) { min-height: 48px; }
+  .cmd .pp-input { min-width: 0; font-size: 16px; }
+}

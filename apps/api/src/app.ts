@@ -6,6 +6,8 @@ import { registerProfiles } from './modules/domain/profiles.js';
 import { registerClassificationLifecycle } from './modules/domain/classification-lifecycle.js';
 import { DomainError, invalid } from './modules/domain/http.js';
 import { registerTranscription, type TranscriptionOptions } from './modules/transcription/route.js';
+import { registerCommandExecution } from './modules/commands/apply.js';
+import { registerCommands, type CommandOptions } from './modules/commands/route.js';
 import Fastify from 'fastify';
 import { registerIdentity } from './modules/identity/boundary.js';
 import type { IdentityVerifier } from './modules/identity/auth.js';
@@ -18,6 +20,7 @@ declare module 'fastify' { interface FastifyInstance { accountIdle(): Promise<vo
 export type AccountDependencies = Omit<AccountErasureDependencies, 'database'> & { limits?: AccountRouteLimits };
 
 export function createApp(dependencies: { database?: DatabaseDependency; identity?: IdentityVerifier; allowedOrigins?: readonly string[]; transcription?: TranscriptionOptions; account?: AccountDependencies; trustedProxies?: string[] } = {}) {
+export function createApp(dependencies: { database?: DatabaseDependency; identity?: IdentityVerifier; allowedOrigins?: readonly string[]; transcription?: TranscriptionOptions; commands?: CommandOptions } = {}) {
   const database = dependencies.database ?? unavailableDatabase;
   const app = Fastify({ logger: false, trustProxy: dependencies.trustedProxies?.length ? dependencies.trustedProxies : false });
   registerIdentity(app, dependencies.identity, dependencies.allowedOrigins ?? [], database);
@@ -33,6 +36,9 @@ export function createApp(dependencies: { database?: DatabaseDependency; identit
   registerAccount(app, erasure, limits);
   app.decorate('accountIdle', () => erasure.idle());
   app.addHook('onClose', async () => { await erasure.idle(); await database.close(); });
+  registerCommandExecution(app, database);
+  registerCommands(app, database, dependencies.commands);
+  app.addHook('onClose', async () => database.close());
   app.setNotFoundHandler(async (request, reply) => reply.code(404).send({
     error: { code: 'NOT_FOUND', message: 'Resource not found.', requestId: request.id },
   }));
