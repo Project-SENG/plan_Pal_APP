@@ -72,6 +72,8 @@ jobs:
         run: npm run test:apply:db
       - name: Verify DC-022 command execution on isolated PostgreSQL
         run: npm run test:commands:db
+      - name: Verify DC-026 planner invariants and races on isolated PostgreSQL
+        run: npm run test:planner-race:db
       - name: Verify DC-003 owner boundaries on isolated PostgreSQL
         run: npm run test:identity:db
       - name: Verify DC-029 privacy, provider limits and access hardening on isolated PostgreSQL
