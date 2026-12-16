@@ -66,6 +66,8 @@ async function countOwned(client: Client, tables: string[], owner: string) {
  * A receipt left in `processing` is finished by resumePending() (npm run jobs:account:erasure).
  */
 export class AccountErasure {
+  readonly #background = new Set<Promise<void>>();
+
   constructor(private readonly deps: AccountErasureDependencies) {}
 
   #transaction<T>(run: (client: Client) => Promise<T>) {
@@ -147,13 +149,32 @@ export class AccountErasure {
     }
   }
 
-  /** Public request: the same acknowledgment whether or not the email has an account. */
+  /** Resolves when work started after a response has finished. */
+  async idle() {
+    while (this.#background.size) await Promise.all(this.#background);
+  }
+
+  /**
+   * Public request: the same acknowledgment whether or not the email has an account.
+   * The lookup runs for every email; the work that only an existing account needs
+   * runs after the answer, so response time does not show which emails exist.
+   */
   async requestPublic(email: string) {
     const { admin, mailer, publicOrigin } = this.deps;
     if (!admin || !mailer || !publicOrigin) throw unavailable();
     let owner: string | null;
     try { owner = await admin.findAccountByEmail(email); } catch { throw unavailable(); }
     if (!owner) return;
+    // A failure here must look like every other answer; the person can ask again.
+    const work: Promise<void> = this.#issueVerification(owner, email)
+      .catch(() => { process.stderr.write('Account deletion email could not be prepared.\n'); })
+      .finally(() => this.#background.delete(work));
+    this.#background.add(work);
+  }
+
+  async #issueVerification(owner: string, email: string) {
+    const mailer = this.deps.mailer!;
+    const publicOrigin = this.deps.publicOrigin!;
     const verify = newToken();
     const read = newToken();
     const receiptId = await this.#transaction(async client => {

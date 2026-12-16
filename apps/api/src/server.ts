@@ -1,5 +1,5 @@
 import { createApp } from './app.js';
-import { ConfigurationError, readApiConfig } from './config.js';
+import { ConfigurationError, readApiConfig, readTrustedProxies } from './config.js';
 import { PostgresDatabase } from './database.js';
 import { identityConfig, SupabaseIdentity } from './modules/identity/auth.js';
 import { readAllowedOrigins } from './modules/identity/origins.js';
@@ -15,6 +15,7 @@ async function main() {
   const voice = transcriptionConfig(process.env); // DC-020: undefined (off) unless TRANSCRIPTION_ENABLED=true
   const verifier = identity ? new SupabaseIdentity(identity) : undefined;
   const app = createApp({ database: new PostgresDatabase(config.databaseUrl),
+    trustedProxies: readTrustedProxies(process.env),
     ...(verifier ? { identity: verifier } : {}),
     account: {
       ...(verifier ? { sessions: verifier } : {}),

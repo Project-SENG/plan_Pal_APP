@@ -10,6 +10,8 @@ The design, retention map and restore procedure are in [docs/architecture/accoun
 - **In-app deletion, native:** the "Delete account" section is in Settings. `NativeIdentity.deleteAccount` does the same steps. On success, the secure store and the account cache are cleared and the sign-in screen shows the outcome.
 - **Public web path:** `/delete-account` gives the same acknowledgment for every email. The emailed `/delete-account/confirm#token=…` link deletes the account after one button press. Retrying with the same token replays the same idempotency key. `/delete-account/receipt?id=…#token=…` shows the status. Tokens stay in the URL fragment and are removed from the address bar. The sign-in page footer links to `/delete-account`.
 - **Server:** the lifecycle is `requested -> sessions revoked -> processing -> provider account deleted -> data erased -> completed`. Every session is revoked first through `revokeAllSessions`. If any request token still verifies, the flow stops with `503` and erases nothing. Data is erased in one transaction across every table that has `owner_id`, including queued and running `jobs`. A zero-rows check runs before commit. A tombstone blocks the owner from coming back. The audit trail holds events and row counts, with no personal data.
+- **Access:** once a deletion is confirmed (`processing`), the API refuses the account with 401, even if the provider account still exists. Only the in-app deletion request can be retried.
+- **Deployment:** set `TRUSTED_PROXIES` wherever a reverse proxy fronts the API (`uniquelocal` for the Caddy staging setup), or all visitors share one rate limit.
 - **Recovery:** `npm run jobs:account:erasure` finishes receipts left in `processing` after a provider outage. It also removes public requests not verified within 7 days, and expired links. `npm run db:erasure:export` and `npm run db:erasure:replay` reapply the erasure log after a restore.
 
 ## Endpoints and migration
@@ -83,7 +85,7 @@ These are listed in `account-erasure.md`, "Shared decisions":
 ## Limits
 
 - Rate limits are per API instance.
-- A receipt stays `processing` until the job runs after a provider outage. Sessions are already revoked by then.
+- A receipt stays `processing` until the job runs after a provider outage. The API refuses the account meanwhile. On the public path the provider still accepts a sign-in until the job runs, and background jobs already queued for the owner are not stopped until erasure.
 - If the Supabase Auth project is restored from a backup, deleted provider accounts must be deleted again by the owner's runbook.
 - `voice.spec.ts` is flaky under load. It is pre-existing DC-020 behavior and outside this ticket.
 

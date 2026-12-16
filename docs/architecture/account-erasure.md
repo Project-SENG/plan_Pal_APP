@@ -19,6 +19,8 @@ requested -> sessions revoked -> processing -> sign-in account deleted -> owned 
 
 The flow never erases data while the account can still sign in or still has a live session.
 
+A public request sends its email after the response, so response time does not show whether an account exists. If the process stops in between, the person asks again.
+
 ## Endpoints (DC-002 contract, unchanged)
 
 | Method | Path | Auth | Notes |
@@ -111,5 +113,5 @@ The project administrator must apply `infra/supabase/dc040-account-lookup.sql` t
 
 ## Limitations
 
-- After a provider outage, a receipt stays `processing` until the job runs. The sessions are already revoked, so the account cannot be used meanwhile.
+- After a provider outage, a receipt stays `processing` until the job runs. The API answers 401 for that account meanwhile, on every route except the in-app deletion retry. The public path has no user session to revoke, so the provider itself still accepts a sign-in until the job deletes the account.
 - Data is erased only after the provider account is confirmed deleted. A tombstoned owner with a live provider account can therefore only appear if the Supabase Auth project itself is restored from a backup. The API then answers that account with `401`, and a public request for it is acknowledged without action. The owner's restore runbook must delete such accounts again. The erasure log gives the digests to match.

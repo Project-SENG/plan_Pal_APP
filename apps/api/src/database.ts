@@ -18,6 +18,8 @@ export type DatabaseDependency = Readonly<{
   ping(): Promise<void>;
   close(): Promise<void>;
   ownsResource?(identity: Identity, kind: OwnedResource, id: string): Promise<boolean>;
+  /** DC-040: true once this owner's deletion is confirmed but not yet finished. */
+  deletionPending?(ownerId: string): Promise<boolean>;
 }>;
 
 export class PostgresDatabase implements DatabaseDependency {
@@ -56,6 +58,12 @@ export class PostgresDatabase implements DatabaseDependency {
 
   async ownsResource(identity: Identity, kind: OwnedResource, id: string) {
     return ownsResource(this.#pool, identity, kind, id);
+  }
+
+  async deletionPending(ownerId: string) {
+    const { rows } = await this.#pool.query(
+      "SELECT 1 FROM account_deletion_receipts WHERE owner_id=$1 AND state='processing' LIMIT 1", [ownerId]);
+    return rows.length > 0;
   }
 
   async close() {

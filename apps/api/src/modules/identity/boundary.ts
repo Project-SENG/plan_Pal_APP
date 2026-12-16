@@ -65,6 +65,20 @@ export function registerIdentity(app: FastifyInstance, verifier: IdentityVerifie
       const err = sendError(request, unavailable ? 503 : 401, unavailable ? 'PROVIDER_UNAVAILABLE' : 'UNAUTHENTICATED', unavailable ? 'Sign-in service is unavailable.' : 'Your session is invalid or expired.');
       return reply.code(err.status).send(err.payload);
     }
+    // DC-040: a confirmed deletion ends access at once, even while the provider
+    // account still exists. Only the deletion request itself may be retried; it
+    // demands a fresh re-authentication.
+    if (!database.deletionPending || (request.method === 'POST' && route === '/api/v1/account/deletion')) return;
+    let pending: boolean;
+    try { pending = await database.deletionPending(request.identity.ownerId); }
+    catch {
+      const err = sendError(request, 503, 'PROVIDER_UNAVAILABLE', 'Data service is unavailable.');
+      return reply.code(err.status).send(err.payload);
+    }
+    if (pending) {
+      const err = sendError(request, 401, 'UNAUTHENTICATED', 'Your session is invalid or expired.');
+      return reply.code(err.status).send(err.payload);
+    }
   });
   app.addHook('preValidation', async (request, reply) => {
     if (containsOwnership(request.body) || containsOwnership(request.query)) {

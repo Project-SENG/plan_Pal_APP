@@ -13,11 +13,13 @@ import { type DatabaseDependency, unavailableDatabase } from './database.js';
 import { AccountErasure, type AccountErasureDependencies } from './modules/account/erasure.js';
 import { registerAccount, type AccountRouteLimits } from './modules/account/routes.js';
 
+declare module 'fastify' { interface FastifyInstance { accountIdle(): Promise<void> } }
+
 export type AccountDependencies = Omit<AccountErasureDependencies, 'database'> & { limits?: AccountRouteLimits };
 
-export function createApp(dependencies: { database?: DatabaseDependency; identity?: IdentityVerifier; allowedOrigins?: readonly string[]; transcription?: TranscriptionOptions; account?: AccountDependencies } = {}) {
+export function createApp(dependencies: { database?: DatabaseDependency; identity?: IdentityVerifier; allowedOrigins?: readonly string[]; transcription?: TranscriptionOptions; account?: AccountDependencies; trustedProxies?: string[] } = {}) {
   const database = dependencies.database ?? unavailableDatabase;
-  const app = Fastify({ logger: false });
+  const app = Fastify({ logger: false, trustProxy: dependencies.trustedProxies?.length ? dependencies.trustedProxies : false });
   registerIdentity(app, dependencies.identity, dependencies.allowedOrigins ?? [], database);
   registerProfiles(app, database);
   registerAvailability(app, database);
@@ -27,8 +29,10 @@ export function createApp(dependencies: { database?: DatabaseDependency; identit
   registerClassificationLifecycle(app, database);
   registerTranscription(app, dependencies.transcription);
   const { limits, ...account } = dependencies.account ?? {};
-  registerAccount(app, new AccountErasure({ database, ...account }), limits); // DC-040
-  app.addHook('onClose', async () => database.close());
+  const erasure = new AccountErasure({ database, ...account }); // DC-040
+  registerAccount(app, erasure, limits);
+  app.decorate('accountIdle', () => erasure.idle());
+  app.addHook('onClose', async () => { await erasure.idle(); await database.close(); });
   app.setNotFoundHandler(async (request, reply) => reply.code(404).send({
     error: { code: 'NOT_FOUND', message: 'Resource not found.', requestId: request.id },
   }));

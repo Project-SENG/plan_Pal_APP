@@ -6,7 +6,7 @@ import { spawn, spawnSync } from 'node:child_process';
 import { createServer } from 'node:http';
 import pg from 'pg';
 import { exportJWK, generateKeyPair, SignJWT } from 'jose';
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { createApp } from '../../apps/api/src/app.ts';
 import { PostgresDatabase } from '../../apps/api/src/database.ts';
 import { SupabaseIdentity } from '../../apps/api/src/modules/identity/auth.ts';
@@ -269,6 +269,9 @@ describe('DC-040 provider outage and resume job', () => {
     expect(first.json().state).toBe('processing');
     expect(total(await ownedCounts(pool, B))).toBeGreaterThan(0);
     expect([...sessions.values()]).not.toContain(B);
+    // The provider would still sign B in, but the API refuses every use of the account.
+    const signedInAgain = await signIn(B);
+    expect((await inject({ method: 'GET', url: '/api/v1/me', headers: { authorization: `Bearer ${signedInAgain}` } })).statusCode).toBe(401);
     // A retry with the same key after signing in again replays the same receipt.
     const again = await deleteRequest(await signIn(B), { reauthentication_token: await signIn(B), idempotency_key: 'k-outage' });
     expect(again.json()).toMatchObject({ receipt_id: first.json().receipt_id, state: 'processing' });
@@ -306,6 +309,7 @@ describe('DC-040 public web request path', () => {
   it('answers the same for unknown and existing emails and only mails the account owner', async () => {
     const unknown = await request('nobody@example.invalid');
     const known = await request('C@Example.invalid');
+    await app.accountIdle();
     expect(unknown.statusCode).toBe(202);
     expect(known.statusCode).toBe(202);
     expect(known.body).toBe(unknown.body);
@@ -323,9 +327,43 @@ describe('DC-040 public web request path', () => {
     expect((await request('c@example.invalid')).statusCode).toBe(429);
     expect((await request('other@example.invalid')).statusCode).toBe(202);
     expect((await request('other2@example.invalid')).statusCode).toBe(429);
+    await app.accountIdle();
     // A second email for the same request replaced the first link.
     expect(mails).toHaveLength(2);
     expect((await verify(confirm, 'old-link')).statusCode).toBe(404);
+  });
+});
+
+describe('DC-040 access after a public confirmation', () => {
+  afterEach(async () => { await app.close(); app = undefined; });
+  const ask = email => inject({ method: 'POST', url: '/api/v1/account/deletion-requests', payload: { email } });
+
+  it('cuts off a signed-in session even when the provider account cannot be deleted yet', async () => {
+    app = buildApp(); await app.ready();
+    const phone = await signIn(C);
+    const me = () => inject({ method: 'GET', url: '/api/v1/me', headers: { authorization: `Bearer ${phone}` } });
+    expect((await ask('c@example.invalid')).statusCode).toBe(202);
+    await app.accountIdle();
+    // An unconfirmed request changes nothing: anyone can send one for any email.
+    expect((await me()).statusCode).toBe(200);
+    fault.adminDelete = 500;
+    const done = await inject({ method: 'POST', url: '/api/v1/account/deletion-requests/verify', payload: { verification_token: links(mails[0]).confirm, idempotency_key: 'cut' } });
+    expect(done.json().state).toBe('processing');
+    expect((await me()).statusCode).toBe(401);
+    expect((await inject({ method: 'POST', url: '/api/v1/tasks', headers: { authorization: `Bearer ${phone}`, 'idempotency-key': 'late' }, payload: { title: 'late write' } })).statusCode).toBe(401);
+    // Leave C as later tests expect it.
+    await pool.query("DELETE FROM account_deletion_receipts WHERE receipt_id=$1", [done.json().receipt_id]);
+  });
+
+  it('answers before the mail is sent, so timing does not show which emails exist', async () => {
+    let release;
+    const sent = new Promise(resolve => { release = resolve; });
+    let started = 0;
+    app = buildApp({ mailer: { send: () => { started++; return sent; } } }); await app.ready();
+    expect((await ask('c@example.invalid')).statusCode).toBe(202);
+    release();
+    await app.accountIdle();
+    expect(started).toBe(1);
   });
 });
 
@@ -336,6 +374,7 @@ describe('DC-040 public confirmation and restore rehearsal', () => {
 
   it('rejects unknown and expired tokens, confirms once, replays the same key and refuses another', async () => {
     expect((await inject({ method: 'POST', url: '/api/v1/account/deletion-requests', payload: { email: 'c@example.invalid' } })).statusCode).toBe(202);
+    await app.accountIdle();
     const { confirm, receiptId } = links(mails[0]);
     expect((await verify('forged-token', 'k1')).statusCode).toBe(404);
     await pool.query("UPDATE deletion_verification_tokens SET expires_at = now() - interval '1 second' WHERE receipt_id=$1 AND purpose='verify_request'", [receiptId]);

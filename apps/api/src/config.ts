@@ -40,3 +40,24 @@ export function readApiConfig(env: Readonly<Record<string, string | undefined>>)
     databaseUrl: databaseUrl as string,
   });
 }
+
+/**
+ * Addresses of the reverse proxies in front of the API, as IPs, CIDR ranges,
+ * `loopback` or `uniquelocal` (private networks). Rate limits use the client
+ * address, which is only correct when the proxy is listed. Unset trusts nothing,
+ * so a directly reachable API ignores X-Forwarded-For. Hop counts are not
+ * accepted: they cannot check who is connecting.
+ */
+export function readTrustedProxies(env: Readonly<Record<string, string | undefined>>): string[] {
+  const entries = (env.TRUSTED_PROXIES ?? '').split(',').map(entry => entry.trim()).filter(Boolean);
+  const valid = (entry: string) => {
+    if (entry === 'loopback' || entry === 'uniquelocal') return true;
+    const [address = '', bits, extra] = entry.split('/');
+    const family = isIP(address);
+    if (!family || extra !== undefined) return false;
+    // A /0 range would trust everyone.
+    return bits === undefined || (/^\d{1,3}$/.test(bits) && Number(bits) >= 1 && Number(bits) <= (family === 4 ? 32 : 128));
+  };
+  if (!entries.every(valid)) throw new ConfigurationError(['TRUSTED_PROXIES']);
+  return entries;
+}
