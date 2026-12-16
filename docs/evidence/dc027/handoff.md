@@ -42,6 +42,8 @@ CI already runs `npm run test:e2e`, and `playwright.config.ts` picks up every sp
 | journey-voice-live | passed (speech stand-in) | PlanPal CI #197 |
 | Whole e2e suite | 90 passed, 1 skipped (the real-zoom test, which CI skips by design) | PlanPal CI #197 |
 
+After review (B, PR #41) the voice spec was tightened: it keeps the spoken transcript, the stand-in model returns the spoken text as the title only if its request contains it, and the test waits for real audio samples. The final head commit f68a489 is green: PlanPal CI #206 (push) and #207 (pull request #41), 90 e2e tests passed. The results table above (run #197) was the first green run; the specs were then changed only as described here.
+
 Runs #184 to #196 on the same branch failed while the new specs were being corrected against the real stack (see the defect register). Those failures were wrong expectations in the new tests, not product bugs.
 
 ## Acceptance checklist from the ticket
@@ -59,5 +61,6 @@ Runs #184 to #196 on the same branch failed while the new specs were being corre
 
 - The specs were not run locally. Several CI runs failed on wrong expectations in the tests (moved-block lock state, the `/voice` page flow, the plan date range, schedule versions and task duration). All are corrected.
 - A block moved by hand from an automatic plan becomes `manual` but not `locked`. The journey records this as an annotation and does not assert it. The product owner should confirm it is intended (defect D-06).
+- Review gaps recorded in the defect register: the provider-failure case accepts any 4xx/5xx and may be refused before the provider is reached (D-08); the manual journey sets the second priority through the API and has no classify or clarify step (D-09).
 - The stale-classification and clarify-with-open-questions paths need a provider-classified task. They are not exercised end to end here.
 - The identity provider is a local stand-in (as in every live spec). The AI and transcription providers are stand-ins. Nothing here is live-provider evidence.
