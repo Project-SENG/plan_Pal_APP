@@ -16,3 +16,5 @@
 .plan-fieldset { border: 0; margin: 0; padding: 0; display: grid; gap: var(--pp-space-2); }
 .plan-fieldset legend { font-weight: 600; margin-bottom: var(--pp-space-1); }
 .plan-actions { flex-wrap: wrap; }
+/* DC-028: each proposed change keeps a 44px tap target on touch screens. */
+@media (pointer: coarse) { .plan-pick { display: flex; align-items: center; min-height: 44px; } }

@@ -15,7 +15,7 @@ This record covers the web client as built on branch `arda-dc-028`. The checks r
 | 720 × 450 px, the size of a 1440 px window at 200% zoom | light | mouse | no | no |
 | Real 200% browser zoom in a 1440 px Chrome window, signed-in views only | light | mouse | no | no |
 
-The first five rows give 192 view checks. The real zoom run adds 23. The runs marked "no" under Screenshots are why there are fewer screenshots (137) than view checks.
+Every run also audits two states that appear only after an action: a week with a scheduled block, and a generated plan proposal. That makes 206 view checks in the first five rows. The real zoom run has 25 checks, but it has not been run since these two states were added. `audit.json`, `verification.json` and the screenshots predate them. The runs marked "no" under Screenshots are why there are fewer screenshots (137) than view checks.
 
 | DC-005 group | Views audited |
 |---|---|
@@ -74,8 +74,9 @@ All fixes use existing tokens and sizes. No token, product rule, API, schema or 
 | 9 | After moving a task in Matrix, focus was lost to the page body. | `features/matrix/MatrixPage.tsx` | Focus returns to the moved task's quadrant field. |
 | 10 | After generating or applying a plan, focus was lost because the step was replaced. | `features/plan/PlanReviewPage.tsx` | Focus moves to the heading of the new step. |
 | 11 | "Try again" on Plans was enabled but did nothing. | `features/RoutePage.tsx` | It is disabled unless an error or offline state is shown. |
+| 12 | On touch screens, each change in the plan proposal had a 24 px tap target. The audit did not open that state. | `features/plan/plan.css` | On coarse pointers the label is at least 44 px tall. |
 
-Differences from the DC-005 boards that were also fixed (logo, "Needs clarification" label, underlined button links) are listed in the [board comparison](board-comparison.md).
+Differences from the DC-005 boards that were also fixed (logo, "Needs clarification" label, underlined button links, readable evidence names, quadrant meanings, round radio buttons, centred sign-in logo) are listed in the [board comparison](board-comparison.md).
 
 ## Results
 

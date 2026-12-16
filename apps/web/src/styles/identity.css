@@ -25,3 +25,5 @@
 .profile-feedback > :not(:empty) { margin-block-start: var(--pp-space-2); }
 /* DC-028: the home link keeps a 44px hit area on touch screens. */
 @media (pointer: coarse) { .brand { min-height: 44px; } }
+/* Sign-in screens centre the logo above the card, as on the AUTH boards. */
+.identity-page .brand { margin-inline: auto; }

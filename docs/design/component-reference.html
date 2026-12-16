@@ -160,6 +160,9 @@
 .pp-check:hover { border-color: var(--pp-primary); }
 .pp-check:checked { background: var(--pp-primary); border-color: var(--pp-primary); }
 .pp-check:checked::after { content: ""; width: 5px; height: 10px; border: solid var(--pp-primary-on-fill); border-width: 0 2px 2px 0; transform: rotate(45deg) translate(-1px,-1px); }
+.pp-check[type="radio"] { border-radius: 50%; }
+.pp-check[type="radio"]:checked { background: var(--pp-surface); }
+.pp-check[type="radio"]:checked::after { width: 10px; height: 10px; border: 0; border-radius: 50%; background: var(--pp-primary); transform: none; }
 .pp-check[disabled] { border-color: var(--pp-divider); background: var(--pp-canvas); cursor: not-allowed; }
 
 /* Checkbox hit area: 24px visual box in a 24px cell on desktop, 44px minimum on touch (48dp on Android native). */

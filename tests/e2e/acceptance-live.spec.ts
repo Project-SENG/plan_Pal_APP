@@ -7,7 +7,7 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { chromium, expect, test, type Browser, type Page } from '@playwright/test';
-import { requireDatabase, startLiveStack, type LiveStack } from './live-stack';
+import { instant, nextWeek, requireDatabase, startLiveStack, type LiveStack } from './live-stack';
 import type { Task } from '../../apps/web/src/features/tasks/model';
 
 requireDatabase();
@@ -24,6 +24,14 @@ test.beforeAll(async () => {
     taskId ||= task.id;
   }
   await stack.call('POST', '/tasks', { title: 'Ask the tutor about the essay scope' });
+  // A filled Schedule and a plan proposal need availability, one placed block and tasks still to place.
+  const week = nextWeek();
+  await stack.call('POST', '/availability', { start_at: instant(week.iso, '09:00'), end_at: instant(week.iso, '17:00') });
+  const placed = await stack.call<Task>('GET', '/tasks/' + taskId).then((d) => (d as unknown as { task: Task }).task);
+  const range = new URLSearchParams({ from: instant(week.iso, '00:00'), to: instant(week.iso, '23:59') });
+  const schedule = await stack.call<{ schedule_version: number }>('GET', '/schedule?' + range);
+  await stack.call('POST', '/schedule', { task_id: taskId, start_at: instant(week.iso, '09:00'), end_at: instant(week.iso, '09:45'),
+    expected_task_version: placed.version, expected_schedule_version: schedule.schedule_version });
 });
 test.afterAll(async () => { await stack?.stop(); });
 
@@ -149,6 +157,19 @@ async function check(page: Page, view: string, coarse = false) {
   summary.push({ view, controls: result.controls, issues: unique.size });
 }
 
+/** States that only appear after an action: a week with blocks, and a generated plan proposal. */
+const states: { name: string; url: string; open: (page: Page) => Promise<void> }[] = [
+  { name: 'schedule-filled', url: '/schedule', open: async (page) => {
+    await page.getByRole('button', { name: 'Next week', exact: true }).click();
+    await expect(page.getByRole('button', { name: 'Unschedule Prepare lab report' })).toBeVisible();
+  } },
+  { name: 'plan-proposal', url: '/plan', open: async (page) => {
+    await page.getByRole('radio', { name: 'Next week', exact: true }).check();
+    await page.getByRole('button', { name: 'Generate plan', exact: true }).click();
+    await expect(page.getByRole('heading', { name: /Proposed changes/ })).toBeVisible();
+  } },
+];
+
 /** Tabs through the page: every stop must be visible and carry a 2 px focus indicator. */
 async function focusWalk(page: Page, view: string) {
   // Start sequential navigation from the top of the document.
@@ -257,6 +278,15 @@ for (const { theme, width, touch } of runs) {
         if (walk) await focusWalk(page, view);
       }
       if (signIn) {
+        for (const state of states) {
+          await page.goto(state.url);
+          await settle(page);
+          await state.open(page);
+          await settle(page);
+          const view = `${state.name} ${theme} ${size}`;
+          await check(page, view, coarse);
+          if (shoot) await screenshot(page, `${state.name}-${theme}-${width}`, theme === 'light');
+        }
         await page.goto('/tasks');
         await settle(page);
         await page.locator('.sh-add-head:visible, .sh-fab:visible').first().click();
@@ -299,6 +329,13 @@ test('real 200% browser zoom at 1440 px', async ({ baseURL }, info) => {
       await page.goto(url);
       await settle(page);
       await check(page, `${name} real-zoom 200%`);
+    }
+    for (const state of states) {
+      await page.goto(state.url);
+      await settle(page);
+      await state.open(page);
+      await settle(page);
+      await check(page, `${state.name} real-zoom 200%`);
     }
   } finally { await context.close(); }
   expect(issues.filter((i) => i.view.endsWith(' real-zoom 200%'))).toEqual([]);

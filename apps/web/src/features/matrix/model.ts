@@ -45,6 +45,13 @@ export const QUADRANT_LABELS: Record<Quadrant, string> = {
   Q4: 'Q4 Consider later',
 };
 
+export const QUADRANT_MEANINGS: Record<Quadrant, string> = {
+  Q1: 'Urgent and important',
+  Q2: 'Important, not urgent',
+  Q3: 'Urgent, not important',
+  Q4: 'Neither urgent nor important',
+};
+
 export const QUADRANTS: readonly Quadrant[] = ['Q1', 'Q2', 'Q3', 'Q4'];
 
 export function isClarification(detail: MatrixTaskDetail): boolean {

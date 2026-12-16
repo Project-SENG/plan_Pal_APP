@@ -12,7 +12,6 @@
 .cmd-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--pp-space-3); }
 .cmd .cmd-choice { display: flex; gap: var(--pp-space-2); align-items: center; min-height: var(--pp-control-h); }
 .cmd-choice .pp-check { flex-shrink: 0; }
-.cmd-choice .pp-check[type="radio"] { border-radius: 50%; }
 .cmd-error { color: var(--pp-danger); }
 @media (max-width: 767px), (pointer: coarse) {
   .cmd-pair { grid-template-columns: minmax(0, 1fr); }
