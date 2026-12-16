@@ -23,3 +23,5 @@
 @media (max-width: 480px) { .identity-page { padding: 24px 16px; } .identity-panel { padding: 24px; } .identity-panel button { min-height: 48px; font-size: 16px; } }
 
 .profile-feedback > :not(:empty) { margin-block-start: var(--pp-space-2); }
+/* DC-028: the home link keeps a 44px hit area on touch screens. */
+@media (pointer: coarse) { .brand { min-height: 44px; } }

@@ -142,7 +142,7 @@ export function TasksPage({ listId, today = false }: { listId?: string | undefin
       task.duration_minutes && task.duration_minutes + ' min',
       task.due_at && zone && 'Due ' + stampLabel(task.due_at, zone),
       classification.quadrant ? QUADRANT_LABELS[classification.quadrant] :
-        classification.state === 'manual_required' ? 'Manual priority' : classification.state.replaceAll('_', ' '),
+        classification.state === 'manual_required' ? 'Needs clarification' : classification.state.replaceAll('_', ' '),
     ].filter(Boolean).join(' · ');
     return <div className="workspace-item" key={task.id}>
       <label className="pp-check-hit"><input className="pp-check" type="checkbox" checked={done} disabled={busy}

@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useLocation } from 'react-router-dom';
+import { BrandMark } from '../../components/Icons';
 import { useIdentity } from './IdentityContext';
 import { authClient, authEvents, authStorage, authStorageKey } from './client';
 import { signOutOnDevice } from './logout';
@@ -73,7 +74,7 @@ export function AuthScreen() {
   const title = { signin: 'Welcome back', signup: 'Create your account', recovery: 'Reset your password', password: 'Choose a new password' }[mode];
   const action = { signin: 'Sign in', signup: 'Create account', recovery: 'Send reset link', password: 'Save new password' }[mode];
   return <main className="identity-page">
-    <a className="brand" href="/" aria-label="Plan Pal home">Plan Pal</a>
+    <a className="brand" href="/" aria-label="Plan Pal home"><BrandMark />Plan Pal</a>
     <section className="identity-panel" aria-labelledby="identity-title">
       {session && mode !== 'password' ? <>
         <p className="eyebrow">YOUR ACCOUNT</p><h1 id="identity-title">{verified ? 'You’re signed in' : 'Verifying your account'}</h1>

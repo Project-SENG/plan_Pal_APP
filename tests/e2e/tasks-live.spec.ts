@@ -64,10 +64,12 @@ test('Free manual title-only capture by keyboard never asks for AI', async ({ pa
   await page.keyboard.type('Library books');
   await page.keyboard.press('Escape');
   await expect(create(page)).toBeFocused();
+  // The browser returns focus just before the close event: reopen only once the app has closed the drawer too.
+  await expect(page.locator('dialog .task-editor')).toHaveCount(0);
   await page.keyboard.press('Enter');
   await expect(title).toHaveValue('Library books');
   await title.press('Enter');
-  await expect(row(page, 'Library books')).toContainText('Manual priority');
+  await expect(row(page, 'Library books')).toContainText('Needs clarification');
   const results = page.waitForResponse(r => new URL(r.url()).searchParams.get('q') === 'Library' && r.ok());
   await page.getByPlaceholder('Search tasks').fill('Library');
   await results;

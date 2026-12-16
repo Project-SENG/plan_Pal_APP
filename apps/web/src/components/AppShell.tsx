@@ -71,11 +71,26 @@ export function AppShell() {
       return;
     }
     // Wait a frame so a closing modal has released the page before the heading takes focus.
+    let observer: MutationObserver | undefined;
+    let timer: number | undefined;
     const frame = window.requestAnimationFrame(() => {
-      mainRef.current?.querySelector<HTMLElement>('h1')?.focus();
       leftViaMenu.current = false;
+      const main = mainRef.current;
+      const heading = main?.querySelector<HTMLElement>('h1');
+      if (!main || heading) { heading?.focus(); return; }
+      // A page that loads its data shows its heading later (DC-028): focus it when it appears,
+      // unless the user has already moved focus somewhere else.
+      const origin = document.activeElement;
+      observer = new MutationObserver(() => {
+        const late = main.querySelector<HTMLElement>('h1');
+        if (!late) return;
+        observer?.disconnect();
+        if (document.activeElement === origin || document.activeElement === document.body) late.focus();
+      });
+      observer.observe(main, { childList: true, subtree: true });
+      timer = window.setTimeout(() => observer?.disconnect(), 10000);
     });
-    return () => window.cancelAnimationFrame(frame);
+    return () => { window.cancelAnimationFrame(frame); observer?.disconnect(); window.clearTimeout(timer); };
   }, [pathname]);
 
   const tabs = mobileTabs();

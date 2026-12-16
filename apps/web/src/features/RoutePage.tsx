@@ -69,7 +69,8 @@ export function RoutePage({ route }: { route: RouteDef }) {
       case 'Browse templates': return () => navigate('/templates');
       case 'Invite friends': return () => navigate('/referrals');
       case 'Set priorities manually': return () => navigate('/matrix');
-      case 'Try again': return () => setParams({});
+      // Retry only clears a shown error or offline state; with none shown it would do nothing (DC-028).
+      case 'Try again': return state === 'default' ? null : () => setParams({});
       default: return null;
     }
   };

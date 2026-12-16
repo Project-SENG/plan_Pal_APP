@@ -1,0 +1,1542 @@
+{
+  "issues": [],
+  "summary": [
+    {
+      "view": "today light 1440",
+      "controls": 34,
+      "issues": 0
+    },
+    {
+      "view": "today light 1440",
+      "focusStops": 34
+    },
+    {
+      "view": "tasks light 1440",
+      "controls": 41,
+      "issues": 0
+    },
+    {
+      "view": "tasks light 1440",
+      "focusStops": 39
+    },
+    {
+      "view": "task-detail light 1440",
+      "controls": 19,
+      "issues": 0
+    },
+    {
+      "view": "task-detail light 1440",
+      "focusStops": 20
+    },
+    {
+      "view": "list light 1440",
+      "controls": 41,
+      "issues": 0
+    },
+    {
+      "view": "list light 1440",
+      "focusStops": 36
+    },
+    {
+      "view": "matrix light 1440",
+      "controls": 35,
+      "issues": 0
+    },
+    {
+      "view": "matrix light 1440",
+      "focusStops": 35
+    },
+    {
+      "view": "schedule light 1440",
+      "controls": 36,
+      "issues": 0
+    },
+    {
+      "view": "schedule light 1440",
+      "focusStops": 35
+    },
+    {
+      "view": "plan light 1440",
+      "controls": 26,
+      "issues": 0
+    },
+    {
+      "view": "plan light 1440",
+      "focusStops": 23
+    },
+    {
+      "view": "ai light 1440",
+      "controls": 19,
+      "issues": 0
+    },
+    {
+      "view": "ai light 1440",
+      "focusStops": 19
+    },
+    {
+      "view": "voice light 1440",
+      "controls": 20,
+      "issues": 0
+    },
+    {
+      "view": "voice light 1440",
+      "focusStops": 19
+    },
+    {
+      "view": "plans light 1440",
+      "controls": 18,
+      "issues": 0
+    },
+    {
+      "view": "plans light 1440",
+      "focusStops": 17
+    },
+    {
+      "view": "billing light 1440",
+      "controls": 18,
+      "issues": 0
+    },
+    {
+      "view": "billing light 1440",
+      "focusStops": 18
+    },
+    {
+      "view": "wallet light 1440",
+      "controls": 18,
+      "issues": 0
+    },
+    {
+      "view": "wallet light 1440",
+      "focusStops": 18
+    },
+    {
+      "view": "referrals light 1440",
+      "controls": 18,
+      "issues": 0
+    },
+    {
+      "view": "referrals light 1440",
+      "focusStops": 17
+    },
+    {
+      "view": "templates light 1440",
+      "controls": 18,
+      "issues": 0
+    },
+    {
+      "view": "templates light 1440",
+      "focusStops": 17
+    },
+    {
+      "view": "institution light 1440",
+      "controls": 18,
+      "issues": 0
+    },
+    {
+      "view": "institution light 1440",
+      "focusStops": 17
+    },
+    {
+      "view": "privacy light 1440",
+      "controls": 18,
+      "issues": 0
+    },
+    {
+      "view": "privacy light 1440",
+      "focusStops": 17
+    },
+    {
+      "view": "account light 1440",
+      "controls": 22,
+      "issues": 0
+    },
+    {
+      "view": "account light 1440",
+      "focusStops": 22
+    },
+    {
+      "view": "settings light 1440",
+      "controls": 22,
+      "issues": 0
+    },
+    {
+      "view": "settings light 1440",
+      "focusStops": 20
+    },
+    {
+      "view": "help light 1440",
+      "controls": 19,
+      "issues": 0
+    },
+    {
+      "view": "help light 1440",
+      "focusStops": 17
+    },
+    {
+      "view": "onboarding light 1440",
+      "controls": 6,
+      "issues": 0
+    },
+    {
+      "view": "onboarding light 1440",
+      "focusStops": 6
+    },
+    {
+      "view": "state-error light 1440",
+      "controls": 19,
+      "issues": 0
+    },
+    {
+      "view": "state-error light 1440",
+      "focusStops": 19
+    },
+    {
+      "view": "state-offline light 1440",
+      "controls": 18,
+      "issues": 0
+    },
+    {
+      "view": "state-offline light 1440",
+      "focusStops": 18
+    },
+    {
+      "view": "not-found light 1440",
+      "controls": 1,
+      "issues": 0
+    },
+    {
+      "view": "not-found light 1440",
+      "focusStops": 1
+    },
+    {
+      "view": "add-task light 1440",
+      "controls": 12,
+      "issues": 0
+    },
+    {
+      "view": "add-task light 1440",
+      "modalStops": 9
+    },
+    {
+      "view": "sign-in light 1440",
+      "controls": 6,
+      "issues": 0
+    },
+    {
+      "view": "sign-in light 1440",
+      "focusStops": 6
+    },
+    {
+      "view": "sign-up light 1440",
+      "controls": 5,
+      "issues": 0
+    },
+    {
+      "view": "sign-up light 1440",
+      "focusStops": 5
+    },
+    {
+      "view": "reset-password light 1440",
+      "controls": 4,
+      "issues": 0
+    },
+    {
+      "view": "reset-password light 1440",
+      "focusStops": 4
+    },
+    {
+      "view": "today light 768",
+      "controls": 34,
+      "issues": 0
+    },
+    {
+      "view": "tasks light 768",
+      "controls": 41,
+      "issues": 0
+    },
+    {
+      "view": "task-detail light 768",
+      "controls": 19,
+      "issues": 0
+    },
+    {
+      "view": "list light 768",
+      "controls": 41,
+      "issues": 0
+    },
+    {
+      "view": "matrix light 768",
+      "controls": 35,
+      "issues": 0
+    },
+    {
+      "view": "schedule light 768",
+      "controls": 36,
+      "issues": 0
+    },
+    {
+      "view": "plan light 768",
+      "controls": 26,
+      "issues": 0
+    },
+    {
+      "view": "ai light 768",
+      "controls": 19,
+      "issues": 0
+    },
+    {
+      "view": "voice light 768",
+      "controls": 20,
+      "issues": 0
+    },
+    {
+      "view": "plans light 768",
+      "controls": 18,
+      "issues": 0
+    },
+    {
+      "view": "billing light 768",
+      "controls": 18,
+      "issues": 0
+    },
+    {
+      "view": "wallet light 768",
+      "controls": 18,
+      "issues": 0
+    },
+    {
+      "view": "referrals light 768",
+      "controls": 18,
+      "issues": 0
+    },
+    {
+      "view": "templates light 768",
+      "controls": 18,
+      "issues": 0
+    },
+    {
+      "view": "institution light 768",
+      "controls": 18,
+      "issues": 0
+    },
+    {
+      "view": "privacy light 768",
+      "controls": 18,
+      "issues": 0
+    },
+    {
+      "view": "account light 768",
+      "controls": 22,
+      "issues": 0
+    },
+    {
+      "view": "settings light 768",
+      "controls": 22,
+      "issues": 0
+    },
+    {
+      "view": "help light 768",
+      "controls": 19,
+      "issues": 0
+    },
+    {
+      "view": "onboarding light 768",
+      "controls": 6,
+      "issues": 0
+    },
+    {
+      "view": "state-error light 768",
+      "controls": 19,
+      "issues": 0
+    },
+    {
+      "view": "state-offline light 768",
+      "controls": 18,
+      "issues": 0
+    },
+    {
+      "view": "not-found light 768",
+      "controls": 1,
+      "issues": 0
+    },
+    {
+      "view": "add-task light 768",
+      "controls": 12,
+      "issues": 0
+    },
+    {
+      "view": "add-task light 768",
+      "modalStops": 9
+    },
+    {
+      "view": "sign-in light 768",
+      "controls": 6,
+      "issues": 0
+    },
+    {
+      "view": "sign-up light 768",
+      "controls": 5,
+      "issues": 0
+    },
+    {
+      "view": "reset-password light 768",
+      "controls": 4,
+      "issues": 0
+    },
+    {
+      "view": "today light 390",
+      "controls": 25,
+      "issues": 0
+    },
+    {
+      "view": "today light 390",
+      "focusStops": 25
+    },
+    {
+      "view": "tasks light 390",
+      "controls": 32,
+      "issues": 0
+    },
+    {
+      "view": "tasks light 390",
+      "focusStops": 30
+    },
+    {
+      "view": "task-detail light 390",
+      "controls": 10,
+      "issues": 0
+    },
+    {
+      "view": "task-detail light 390",
+      "focusStops": 11
+    },
+    {
+      "view": "list light 390",
+      "controls": 32,
+      "issues": 0
+    },
+    {
+      "view": "list light 390",
+      "focusStops": 27
+    },
+    {
+      "view": "matrix light 390",
+      "controls": 26,
+      "issues": 0
+    },
+    {
+      "view": "matrix light 390",
+      "focusStops": 26
+    },
+    {
+      "view": "schedule light 390",
+      "controls": 27,
+      "issues": 0
+    },
+    {
+      "view": "schedule light 390",
+      "focusStops": 26
+    },
+    {
+      "view": "plan light 390",
+      "controls": 17,
+      "issues": 0
+    },
+    {
+      "view": "plan light 390",
+      "focusStops": 14
+    },
+    {
+      "view": "ai light 390",
+      "controls": 10,
+      "issues": 0
+    },
+    {
+      "view": "ai light 390",
+      "focusStops": 10
+    },
+    {
+      "view": "voice light 390",
+      "controls": 11,
+      "issues": 0
+    },
+    {
+      "view": "voice light 390",
+      "focusStops": 10
+    },
+    {
+      "view": "plans light 390",
+      "controls": 9,
+      "issues": 0
+    },
+    {
+      "view": "plans light 390",
+      "focusStops": 8
+    },
+    {
+      "view": "billing light 390",
+      "controls": 9,
+      "issues": 0
+    },
+    {
+      "view": "billing light 390",
+      "focusStops": 9
+    },
+    {
+      "view": "wallet light 390",
+      "controls": 9,
+      "issues": 0
+    },
+    {
+      "view": "wallet light 390",
+      "focusStops": 9
+    },
+    {
+      "view": "referrals light 390",
+      "controls": 9,
+      "issues": 0
+    },
+    {
+      "view": "referrals light 390",
+      "focusStops": 8
+    },
+    {
+      "view": "templates light 390",
+      "controls": 9,
+      "issues": 0
+    },
+    {
+      "view": "templates light 390",
+      "focusStops": 8
+    },
+    {
+      "view": "institution light 390",
+      "controls": 9,
+      "issues": 0
+    },
+    {
+      "view": "institution light 390",
+      "focusStops": 8
+    },
+    {
+      "view": "privacy light 390",
+      "controls": 9,
+      "issues": 0
+    },
+    {
+      "view": "privacy light 390",
+      "focusStops": 8
+    },
+    {
+      "view": "account light 390",
+      "controls": 13,
+      "issues": 0
+    },
+    {
+      "view": "account light 390",
+      "focusStops": 13
+    },
+    {
+      "view": "settings light 390",
+      "controls": 13,
+      "issues": 0
+    },
+    {
+      "view": "settings light 390",
+      "focusStops": 11
+    },
+    {
+      "view": "help light 390",
+      "controls": 10,
+      "issues": 0
+    },
+    {
+      "view": "help light 390",
+      "focusStops": 8
+    },
+    {
+      "view": "onboarding light 390",
+      "controls": 6,
+      "issues": 0
+    },
+    {
+      "view": "onboarding light 390",
+      "focusStops": 6
+    },
+    {
+      "view": "state-error light 390",
+      "controls": 10,
+      "issues": 0
+    },
+    {
+      "view": "state-error light 390",
+      "focusStops": 10
+    },
+    {
+      "view": "state-offline light 390",
+      "controls": 9,
+      "issues": 0
+    },
+    {
+      "view": "state-offline light 390",
+      "focusStops": 9
+    },
+    {
+      "view": "not-found light 390",
+      "controls": 1,
+      "issues": 0
+    },
+    {
+      "view": "not-found light 390",
+      "focusStops": 1
+    },
+    {
+      "view": "add-task light 390",
+      "controls": 12,
+      "issues": 0
+    },
+    {
+      "view": "add-task light 390",
+      "modalStops": 9
+    },
+    {
+      "view": "menu light 390",
+      "controls": 14,
+      "issues": 0
+    },
+    {
+      "view": "menu light 390",
+      "modalStops": 15
+    },
+    {
+      "view": "sign-in light 390",
+      "controls": 6,
+      "issues": 0
+    },
+    {
+      "view": "sign-in light 390",
+      "focusStops": 6
+    },
+    {
+      "view": "sign-up light 390",
+      "controls": 5,
+      "issues": 0
+    },
+    {
+      "view": "sign-up light 390",
+      "focusStops": 5
+    },
+    {
+      "view": "reset-password light 390",
+      "controls": 4,
+      "issues": 0
+    },
+    {
+      "view": "reset-password light 390",
+      "focusStops": 4
+    },
+    {
+      "view": "today dark 1440",
+      "controls": 34,
+      "issues": 0
+    },
+    {
+      "view": "today dark 1440",
+      "focusStops": 34
+    },
+    {
+      "view": "tasks dark 1440",
+      "controls": 41,
+      "issues": 0
+    },
+    {
+      "view": "tasks dark 1440",
+      "focusStops": 39
+    },
+    {
+      "view": "task-detail dark 1440",
+      "controls": 19,
+      "issues": 0
+    },
+    {
+      "view": "task-detail dark 1440",
+      "focusStops": 20
+    },
+    {
+      "view": "list dark 1440",
+      "controls": 41,
+      "issues": 0
+    },
+    {
+      "view": "list dark 1440",
+      "focusStops": 36
+    },
+    {
+      "view": "matrix dark 1440",
+      "controls": 35,
+      "issues": 0
+    },
+    {
+      "view": "matrix dark 1440",
+      "focusStops": 35
+    },
+    {
+      "view": "schedule dark 1440",
+      "controls": 36,
+      "issues": 0
+    },
+    {
+      "view": "schedule dark 1440",
+      "focusStops": 35
+    },
+    {
+      "view": "plan dark 1440",
+      "controls": 26,
+      "issues": 0
+    },
+    {
+      "view": "plan dark 1440",
+      "focusStops": 23
+    },
+    {
+      "view": "ai dark 1440",
+      "controls": 19,
+      "issues": 0
+    },
+    {
+      "view": "ai dark 1440",
+      "focusStops": 19
+    },
+    {
+      "view": "voice dark 1440",
+      "controls": 20,
+      "issues": 0
+    },
+    {
+      "view": "voice dark 1440",
+      "focusStops": 19
+    },
+    {
+      "view": "plans dark 1440",
+      "controls": 18,
+      "issues": 0
+    },
+    {
+      "view": "plans dark 1440",
+      "focusStops": 17
+    },
+    {
+      "view": "billing dark 1440",
+      "controls": 18,
+      "issues": 0
+    },
+    {
+      "view": "billing dark 1440",
+      "focusStops": 18
+    },
+    {
+      "view": "wallet dark 1440",
+      "controls": 18,
+      "issues": 0
+    },
+    {
+      "view": "wallet dark 1440",
+      "focusStops": 18
+    },
+    {
+      "view": "referrals dark 1440",
+      "controls": 18,
+      "issues": 0
+    },
+    {
+      "view": "referrals dark 1440",
+      "focusStops": 17
+    },
+    {
+      "view": "templates dark 1440",
+      "controls": 18,
+      "issues": 0
+    },
+    {
+      "view": "templates dark 1440",
+      "focusStops": 17
+    },
+    {
+      "view": "institution dark 1440",
+      "controls": 18,
+      "issues": 0
+    },
+    {
+      "view": "institution dark 1440",
+      "focusStops": 17
+    },
+    {
+      "view": "privacy dark 1440",
+      "controls": 18,
+      "issues": 0
+    },
+    {
+      "view": "privacy dark 1440",
+      "focusStops": 17
+    },
+    {
+      "view": "account dark 1440",
+      "controls": 22,
+      "issues": 0
+    },
+    {
+      "view": "account dark 1440",
+      "focusStops": 22
+    },
+    {
+      "view": "settings dark 1440",
+      "controls": 22,
+      "issues": 0
+    },
+    {
+      "view": "settings dark 1440",
+      "focusStops": 20
+    },
+    {
+      "view": "help dark 1440",
+      "controls": 19,
+      "issues": 0
+    },
+    {
+      "view": "help dark 1440",
+      "focusStops": 17
+    },
+    {
+      "view": "onboarding dark 1440",
+      "controls": 6,
+      "issues": 0
+    },
+    {
+      "view": "onboarding dark 1440",
+      "focusStops": 6
+    },
+    {
+      "view": "state-error dark 1440",
+      "controls": 19,
+      "issues": 0
+    },
+    {
+      "view": "state-error dark 1440",
+      "focusStops": 19
+    },
+    {
+      "view": "state-offline dark 1440",
+      "controls": 18,
+      "issues": 0
+    },
+    {
+      "view": "state-offline dark 1440",
+      "focusStops": 18
+    },
+    {
+      "view": "not-found dark 1440",
+      "controls": 1,
+      "issues": 0
+    },
+    {
+      "view": "not-found dark 1440",
+      "focusStops": 1
+    },
+    {
+      "view": "add-task dark 1440",
+      "controls": 12,
+      "issues": 0
+    },
+    {
+      "view": "add-task dark 1440",
+      "modalStops": 9
+    },
+    {
+      "view": "sign-in dark 1440",
+      "controls": 6,
+      "issues": 0
+    },
+    {
+      "view": "sign-in dark 1440",
+      "focusStops": 6
+    },
+    {
+      "view": "sign-up dark 1440",
+      "controls": 5,
+      "issues": 0
+    },
+    {
+      "view": "sign-up dark 1440",
+      "focusStops": 5
+    },
+    {
+      "view": "reset-password dark 1440",
+      "controls": 4,
+      "issues": 0
+    },
+    {
+      "view": "reset-password dark 1440",
+      "focusStops": 4
+    },
+    {
+      "view": "today dark 390",
+      "controls": 25,
+      "issues": 0
+    },
+    {
+      "view": "today dark 390",
+      "focusStops": 25
+    },
+    {
+      "view": "tasks dark 390",
+      "controls": 32,
+      "issues": 0
+    },
+    {
+      "view": "tasks dark 390",
+      "focusStops": 30
+    },
+    {
+      "view": "task-detail dark 390",
+      "controls": 10,
+      "issues": 0
+    },
+    {
+      "view": "task-detail dark 390",
+      "focusStops": 11
+    },
+    {
+      "view": "list dark 390",
+      "controls": 32,
+      "issues": 0
+    },
+    {
+      "view": "list dark 390",
+      "focusStops": 27
+    },
+    {
+      "view": "matrix dark 390",
+      "controls": 26,
+      "issues": 0
+    },
+    {
+      "view": "matrix dark 390",
+      "focusStops": 26
+    },
+    {
+      "view": "schedule dark 390",
+      "controls": 27,
+      "issues": 0
+    },
+    {
+      "view": "schedule dark 390",
+      "focusStops": 26
+    },
+    {
+      "view": "plan dark 390",
+      "controls": 17,
+      "issues": 0
+    },
+    {
+      "view": "plan dark 390",
+      "focusStops": 14
+    },
+    {
+      "view": "ai dark 390",
+      "controls": 10,
+      "issues": 0
+    },
+    {
+      "view": "ai dark 390",
+      "focusStops": 10
+    },
+    {
+      "view": "voice dark 390",
+      "controls": 11,
+      "issues": 0
+    },
+    {
+      "view": "voice dark 390",
+      "focusStops": 10
+    },
+    {
+      "view": "plans dark 390",
+      "controls": 9,
+      "issues": 0
+    },
+    {
+      "view": "plans dark 390",
+      "focusStops": 8
+    },
+    {
+      "view": "billing dark 390",
+      "controls": 9,
+      "issues": 0
+    },
+    {
+      "view": "billing dark 390",
+      "focusStops": 9
+    },
+    {
+      "view": "wallet dark 390",
+      "controls": 9,
+      "issues": 0
+    },
+    {
+      "view": "wallet dark 390",
+      "focusStops": 9
+    },
+    {
+      "view": "referrals dark 390",
+      "controls": 9,
+      "issues": 0
+    },
+    {
+      "view": "referrals dark 390",
+      "focusStops": 8
+    },
+    {
+      "view": "templates dark 390",
+      "controls": 9,
+      "issues": 0
+    },
+    {
+      "view": "templates dark 390",
+      "focusStops": 8
+    },
+    {
+      "view": "institution dark 390",
+      "controls": 9,
+      "issues": 0
+    },
+    {
+      "view": "institution dark 390",
+      "focusStops": 8
+    },
+    {
+      "view": "privacy dark 390",
+      "controls": 9,
+      "issues": 0
+    },
+    {
+      "view": "privacy dark 390",
+      "focusStops": 8
+    },
+    {
+      "view": "account dark 390",
+      "controls": 13,
+      "issues": 0
+    },
+    {
+      "view": "account dark 390",
+      "focusStops": 13
+    },
+    {
+      "view": "settings dark 390",
+      "controls": 13,
+      "issues": 0
+    },
+    {
+      "view": "settings dark 390",
+      "focusStops": 11
+    },
+    {
+      "view": "help dark 390",
+      "controls": 10,
+      "issues": 0
+    },
+    {
+      "view": "help dark 390",
+      "focusStops": 8
+    },
+    {
+      "view": "onboarding dark 390",
+      "controls": 6,
+      "issues": 0
+    },
+    {
+      "view": "onboarding dark 390",
+      "focusStops": 6
+    },
+    {
+      "view": "state-error dark 390",
+      "controls": 10,
+      "issues": 0
+    },
+    {
+      "view": "state-error dark 390",
+      "focusStops": 10
+    },
+    {
+      "view": "state-offline dark 390",
+      "controls": 9,
+      "issues": 0
+    },
+    {
+      "view": "state-offline dark 390",
+      "focusStops": 9
+    },
+    {
+      "view": "not-found dark 390",
+      "controls": 1,
+      "issues": 0
+    },
+    {
+      "view": "not-found dark 390",
+      "focusStops": 1
+    },
+    {
+      "view": "add-task dark 390",
+      "controls": 12,
+      "issues": 0
+    },
+    {
+      "view": "add-task dark 390",
+      "modalStops": 9
+    },
+    {
+      "view": "menu dark 390",
+      "controls": 14,
+      "issues": 0
+    },
+    {
+      "view": "menu dark 390",
+      "modalStops": 15
+    },
+    {
+      "view": "sign-in dark 390",
+      "controls": 6,
+      "issues": 0
+    },
+    {
+      "view": "sign-in dark 390",
+      "focusStops": 6
+    },
+    {
+      "view": "sign-up dark 390",
+      "controls": 5,
+      "issues": 0
+    },
+    {
+      "view": "sign-up dark 390",
+      "focusStops": 5
+    },
+    {
+      "view": "reset-password dark 390",
+      "controls": 4,
+      "issues": 0
+    },
+    {
+      "view": "reset-password dark 390",
+      "focusStops": 4
+    },
+    {
+      "view": "today light 720",
+      "controls": 25,
+      "issues": 0
+    },
+    {
+      "view": "tasks light 720",
+      "controls": 32,
+      "issues": 0
+    },
+    {
+      "view": "task-detail light 720",
+      "controls": 10,
+      "issues": 0
+    },
+    {
+      "view": "list light 720",
+      "controls": 32,
+      "issues": 0
+    },
+    {
+      "view": "matrix light 720",
+      "controls": 26,
+      "issues": 0
+    },
+    {
+      "view": "schedule light 720",
+      "controls": 27,
+      "issues": 0
+    },
+    {
+      "view": "plan light 720",
+      "controls": 17,
+      "issues": 0
+    },
+    {
+      "view": "ai light 720",
+      "controls": 10,
+      "issues": 0
+    },
+    {
+      "view": "voice light 720",
+      "controls": 11,
+      "issues": 0
+    },
+    {
+      "view": "plans light 720",
+      "controls": 9,
+      "issues": 0
+    },
+    {
+      "view": "billing light 720",
+      "controls": 9,
+      "issues": 0
+    },
+    {
+      "view": "wallet light 720",
+      "controls": 9,
+      "issues": 0
+    },
+    {
+      "view": "referrals light 720",
+      "controls": 9,
+      "issues": 0
+    },
+    {
+      "view": "templates light 720",
+      "controls": 9,
+      "issues": 0
+    },
+    {
+      "view": "institution light 720",
+      "controls": 9,
+      "issues": 0
+    },
+    {
+      "view": "privacy light 720",
+      "controls": 9,
+      "issues": 0
+    },
+    {
+      "view": "account light 720",
+      "controls": 13,
+      "issues": 0
+    },
+    {
+      "view": "settings light 720",
+      "controls": 13,
+      "issues": 0
+    },
+    {
+      "view": "help light 720",
+      "controls": 10,
+      "issues": 0
+    },
+    {
+      "view": "onboarding light 720",
+      "controls": 6,
+      "issues": 0
+    },
+    {
+      "view": "state-error light 720",
+      "controls": 10,
+      "issues": 0
+    },
+    {
+      "view": "state-offline light 720",
+      "controls": 9,
+      "issues": 0
+    },
+    {
+      "view": "not-found light 720",
+      "controls": 1,
+      "issues": 0
+    },
+    {
+      "view": "add-task light 720",
+      "controls": 12,
+      "issues": 0
+    },
+    {
+      "view": "add-task light 720",
+      "modalStops": 9
+    },
+    {
+      "view": "menu light 720",
+      "controls": 14,
+      "issues": 0
+    },
+    {
+      "view": "menu light 720",
+      "modalStops": 15
+    },
+    {
+      "view": "sign-in light 720",
+      "controls": 6,
+      "issues": 0
+    },
+    {
+      "view": "sign-up light 720",
+      "controls": 5,
+      "issues": 0
+    },
+    {
+      "view": "reset-password light 720",
+      "controls": 4,
+      "issues": 0
+    },
+    {
+      "view": "today light 768 touch",
+      "controls": 34,
+      "issues": 0
+    },
+    {
+      "view": "tasks light 768 touch",
+      "controls": 41,
+      "issues": 0
+    },
+    {
+      "view": "task-detail light 768 touch",
+      "controls": 19,
+      "issues": 0
+    },
+    {
+      "view": "list light 768 touch",
+      "controls": 41,
+      "issues": 0
+    },
+    {
+      "view": "matrix light 768 touch",
+      "controls": 35,
+      "issues": 0
+    },
+    {
+      "view": "schedule light 768 touch",
+      "controls": 36,
+      "issues": 0
+    },
+    {
+      "view": "plan light 768 touch",
+      "controls": 26,
+      "issues": 0
+    },
+    {
+      "view": "ai light 768 touch",
+      "controls": 19,
+      "issues": 0
+    },
+    {
+      "view": "voice light 768 touch",
+      "controls": 20,
+      "issues": 0
+    },
+    {
+      "view": "plans light 768 touch",
+      "controls": 18,
+      "issues": 0
+    },
+    {
+      "view": "billing light 768 touch",
+      "controls": 18,
+      "issues": 0
+    },
+    {
+      "view": "wallet light 768 touch",
+      "controls": 18,
+      "issues": 0
+    },
+    {
+      "view": "referrals light 768 touch",
+      "controls": 18,
+      "issues": 0
+    },
+    {
+      "view": "templates light 768 touch",
+      "controls": 18,
+      "issues": 0
+    },
+    {
+      "view": "institution light 768 touch",
+      "controls": 18,
+      "issues": 0
+    },
+    {
+      "view": "privacy light 768 touch",
+      "controls": 18,
+      "issues": 0
+    },
+    {
+      "view": "account light 768 touch",
+      "controls": 22,
+      "issues": 0
+    },
+    {
+      "view": "settings light 768 touch",
+      "controls": 22,
+      "issues": 0
+    },
+    {
+      "view": "help light 768 touch",
+      "controls": 19,
+      "issues": 0
+    },
+    {
+      "view": "onboarding light 768 touch",
+      "controls": 6,
+      "issues": 0
+    },
+    {
+      "view": "state-error light 768 touch",
+      "controls": 19,
+      "issues": 0
+    },
+    {
+      "view": "state-offline light 768 touch",
+      "controls": 18,
+      "issues": 0
+    },
+    {
+      "view": "not-found light 768 touch",
+      "controls": 1,
+      "issues": 0
+    },
+    {
+      "view": "add-task light 768 touch",
+      "controls": 12,
+      "issues": 0
+    },
+    {
+      "view": "add-task light 768 touch",
+      "modalStops": 9
+    },
+    {
+      "view": "sign-in light 768 touch",
+      "controls": 6,
+      "issues": 0
+    },
+    {
+      "view": "sign-up light 768 touch",
+      "controls": 5,
+      "issues": 0
+    },
+    {
+      "view": "reset-password light 768 touch",
+      "controls": 4,
+      "issues": 0
+    },
+    {
+      "view": "browser-zoom",
+      "ratio": 2,
+      "width": 712,
+      "outer": 1440
+    },
+    {
+      "view": "today real-zoom 200%",
+      "controls": 25,
+      "issues": 0
+    },
+    {
+      "view": "tasks real-zoom 200%",
+      "controls": 32,
+      "issues": 0
+    },
+    {
+      "view": "task-detail real-zoom 200%",
+      "controls": 10,
+      "issues": 0
+    },
+    {
+      "view": "list real-zoom 200%",
+      "controls": 32,
+      "issues": 0
+    },
+    {
+      "view": "matrix real-zoom 200%",
+      "controls": 26,
+      "issues": 0
+    },
+    {
+      "view": "schedule real-zoom 200%",
+      "controls": 27,
+      "issues": 0
+    },
+    {
+      "view": "plan real-zoom 200%",
+      "controls": 17,
+      "issues": 0
+    },
+    {
+      "view": "ai real-zoom 200%",
+      "controls": 10,
+      "issues": 0
+    },
+    {
+      "view": "voice real-zoom 200%",
+      "controls": 11,
+      "issues": 0
+    },
+    {
+      "view": "plans real-zoom 200%",
+      "controls": 9,
+      "issues": 0
+    },
+    {
+      "view": "billing real-zoom 200%",
+      "controls": 9,
+      "issues": 0
+    },
+    {
+      "view": "wallet real-zoom 200%",
+      "controls": 9,
+      "issues": 0
+    },
+    {
+      "view": "referrals real-zoom 200%",
+      "controls": 9,
+      "issues": 0
+    },
+    {
+      "view": "templates real-zoom 200%",
+      "controls": 9,
+      "issues": 0
+    },
+    {
+      "view": "institution real-zoom 200%",
+      "controls": 9,
+      "issues": 0
+    },
+    {
+      "view": "privacy real-zoom 200%",
+      "controls": 9,
+      "issues": 0
+    },
+    {
+      "view": "account real-zoom 200%",
+      "controls": 13,
+      "issues": 0
+    },
+    {
+      "view": "settings real-zoom 200%",
+      "controls": 13,
+      "issues": 0
+    },
+    {
+      "view": "help real-zoom 200%",
+      "controls": 10,
+      "issues": 0
+    },
+    {
+      "view": "onboarding real-zoom 200%",
+      "controls": 6,
+      "issues": 0
+    },
+    {
+      "view": "state-error real-zoom 200%",
+      "controls": 10,
+      "issues": 0
+    },
+    {
+      "view": "state-offline real-zoom 200%",
+      "controls": 9,
+      "issues": 0
+    },
+    {
+      "view": "not-found real-zoom 200%",
+      "controls": 1,
+      "issues": 0
+    }
+  ]
+}

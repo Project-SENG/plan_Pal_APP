@@ -45,3 +45,5 @@
   .workspace-filters label:first-child { grid-column: 1 / -1; }
   .workspace-filters .pp-input, .workspace .pp-btn { min-height: var(--pp-space-7); }
 }
+/* DC-028: summary links are standalone targets; 44px hit area on touch screens. */
+@media (pointer: coarse) { .workspace-summary a { display: inline-flex; align-items: center; min-height: 44px; } }
