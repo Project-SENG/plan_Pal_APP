@@ -9,6 +9,7 @@ import { registerTranscription, type TranscriptionOptions } from './modules/tran
 import { registerCommandExecution } from './modules/commands/apply.js';
 import { registerCommands, type CommandOptions } from './modules/commands/route.js';
 import { autoClassify, registerJobs, type ClassificationJobsOptions } from './modules/jobs/route.js';
+import { registerUsageDashboard, type UsageDashboardOptions } from './modules/usage/dashboard.js';
 import Fastify from 'fastify';
 import { registerObservability } from './observability/http.js';
 import { TRACE_HEADER, traceIdFrom } from './observability/trace.js';
@@ -32,7 +33,7 @@ function isClientBodyError(error: unknown, code: unknown) {
   return String(code).startsWith('FST_ERR_CTP_') && status >= 400 && status < 500;
 }
 
-export function createApp(dependencies: { database?: DatabaseDependency; identity?: IdentityVerifier; allowedOrigins?: readonly string[]; transcription?: TranscriptionOptions; commands?: CommandOptions; classification?: ClassificationJobsOptions; accessLog?: AccessLogSink; consent?: ConsentGate; account?: AccountDependencies; trustedProxies?: string[] } = {}) {
+export function createApp(dependencies: { database?: DatabaseDependency; identity?: IdentityVerifier; allowedOrigins?: readonly string[]; transcription?: TranscriptionOptions; commands?: CommandOptions; classification?: ClassificationJobsOptions; usageDashboard?: UsageDashboardOptions; accessLog?: AccessLogSink; consent?: ConsentGate; account?: AccountDependencies; trustedProxies?: string[] } = {}) {
   const database = dependencies.database ?? unavailableDatabase;
   // DC-041: AI-sharing consent read from the database before every provider transmission.
   const consent = dependencies.consent ?? databaseConsentGate(database);
@@ -56,6 +57,7 @@ export function createApp(dependencies: { database?: DatabaseDependency; identit
   const classify = autoClassify(dependencies.classification);
   registerTasks(app, database, classify);
   registerJobs(app, database, dependencies.classification);
+  registerUsageDashboard(app, database, dependencies.usageDashboard);
   registerClassificationLifecycle(app, database);
   registerConsents(app, database);
   registerTranscription(app, dependencies.transcription, consent);

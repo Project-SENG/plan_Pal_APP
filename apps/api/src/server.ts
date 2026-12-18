@@ -33,7 +33,10 @@ async function main() {
   if (!['', 'on', 'off'].includes(accessLog)) throw new ConfigurationError(['API_ACCESS_LOG']);
   const database = new PostgresDatabase(config.databaseUrl, readDatabasePoolConfig(process.env));
   const usage = new UsageGovernor(database, readUsageLimits(process.env)); // DC-048: quotas shared through PostgreSQL by every replica
+  // DC-048: operator owner IDs (comma-separated) may open the cost dashboard; empty keeps it off.
+  const usageOperators = (process.env.USAGE_OPERATOR_OWNERS ?? '').split(',').map((id) => id.trim().toLowerCase()).filter(Boolean);
   const app = createApp({ database,
+    usageDashboard: { operators: usageOperators, thresholdMicros: readUsageLimits(process.env).spendAlertMicrosPerDay },
     trustedProxies: readTrustedProxies(process.env),
     ...(accessLog === 'off' ? {} : { accessLog: stdoutAccessLog }), // DC-029: allow-listed fields only
     ...(verifier ? { identity: verifier } : {}),

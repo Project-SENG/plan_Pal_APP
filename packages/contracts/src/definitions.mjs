@@ -96,7 +96,13 @@ export const schemas = {
   Consent: object({ owner_id: uuid, version, ai_sharing: bool, document_version: str(100, 1), granted_at: nullable(utc), revoked_at: nullable(utc) }),
   ConsentPatch: object({ ...expected, ai_sharing: bool, document_version: str(100, 1) }),
   JobReference: object({ job_id: uuid, status_url: { type: 'string', pattern: '^/api/v1/jobs/[0-9a-fA-F-]{36}$' } }),
-  Job: object({ ...ownedVersioned, kind: values('classification', 'transcription', 'planning'), state: values('queued', 'running', 'succeeded', 'failed', 'cancelled'), source_version: version, context_version: version, attempt: integer(0), max_attempts: integer(1), result: nullable(ref('JobResult')), error: nullable(ref('ErrorEnvelope')), ...timestamps }),
+  Job: object({ ...ownedVersioned, kind: values('classification', 'transcription', 'planning'), state: values('queued', 'running', 'held', 'succeeded', 'failed', 'cancelled'), source_version: version, context_version: version, attempt: integer(0), max_attempts: integer(1), result: nullable(ref('JobResult')), error: nullable(ref('ErrorEnvelope')), ...timestamps }),
+  JobPage: object({ items: array(ref('Job')) }),
+  UsageDashboard: object({
+    generated_at: utc, threshold_micros: integer(0), today_micros: integer(0), over_budget: bool,
+    protection: object({ active: bool, trip_count: integer(0), last_reason: nullable(str(1000, 1)) }),
+    spend: array(object({ day: str(10, 10), provider: str(100, 1), model: str(200, 1), unit: str(100, 1), price_version: str(100, 1), basis: str(100, 1), quantity: { type: 'number', minimum: 0 }, cost_micros: integer(0), events: integer(0) })),
+  }),
   JobResult: { oneOf: [result('classification', ref('Classification')), result('transcription', ref('Transcription')), result('planning', ref('PlanProposal'))] },
   DeletionRequest: object({ reauthentication_token: str(4096, 1), idempotency_key: ref('IdempotencyKey') }),
   PublicDeletionRequest: object({ email: { type: 'string', format: 'email', maxLength: 254 } }),
@@ -132,7 +138,7 @@ schemas.CommandDraft.allOf = [
 ];
 schemas.Job.allOf = [
   { if: { properties: { state: { const: 'succeeded' } } }, then: { properties: { result: ref('JobResult'), error: { type: 'null' } } }, else: { properties: { result: { type: 'null' } } } },
-  { if: { properties: { state: { const: 'failed' } } }, then: { properties: { error: ref('ErrorEnvelope') } }, else: { properties: { error: { type: 'null' } } } },
+  { if: { properties: { state: { enum: ['failed', 'held'] } } }, then: { properties: { error: ref('ErrorEnvelope') } }, else: { properties: { error: { type: 'null' } } } },
   ...['classification', 'transcription', 'planning'].map(kind => ({ if: { properties: { kind: { const: kind }, state: { const: 'succeeded' } } }, then: { properties: { result: { properties: { kind: { const: kind } } } } } })),
 ];
 
@@ -187,6 +193,9 @@ op('patch', '/lists/{id}', 'patchList', 'ListPatch', 'List');
 op('delete', '/lists/{id}', 'deleteList', 'ListDeleteQuery', null, 204, { input: 'query' });
 op('get', '/jobs/{id}', 'getJob', null, 'Job');
 op('delete', '/jobs/{id}', 'cancelJob', null, 'Job', 200);
+op('get', '/jobs/review', 'listReviewJobs', null, 'JobPage');
+op('post', '/jobs/{id}/retry', 'retryJob', null, 'Job', 200);
+op('get', '/usage/dashboard', 'getUsageDashboard', null, 'UsageDashboard');
 op('get', '/consents', 'getConsent', null, 'Consent');
 op('patch', '/consents', 'patchConsent', 'ConsentPatch', 'Consent');
 op('post', '/account/deletion', 'requestAccountDeletion', 'DeletionRequest', 'DeletionReceipt', 202, { idempotent: true });

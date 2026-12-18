@@ -3004,6 +3004,7 @@
           "enum": [
             "queued",
             "running",
+            "held",
             "succeeded",
             "failed",
             "cancelled"
@@ -3103,7 +3104,10 @@
           "if": {
             "properties": {
               "state": {
-                "const": "failed"
+                "enum": [
+                  "failed",
+                  "held"
+                ]
               }
             }
           },
@@ -3192,6 +3196,143 @@
           }
         }
       ]
+    },
+    "JobPage": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Job"
+          }
+        }
+      },
+      "required": [
+        "items"
+      ],
+      "additionalProperties": false
+    },
+    "UsageDashboard": {
+      "type": "object",
+      "properties": {
+        "generated_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,6})?Z$"
+        },
+        "threshold_micros": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "today_micros": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "over_budget": {
+          "type": "boolean"
+        },
+        "protection": {
+          "type": "object",
+          "properties": {
+            "active": {
+              "type": "boolean"
+            },
+            "trip_count": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "last_reason": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 1000
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "active",
+            "trip_count",
+            "last_reason"
+          ],
+          "additionalProperties": false
+        },
+        "spend": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "day": {
+                "type": "string",
+                "minLength": 10,
+                "maxLength": 10
+              },
+              "provider": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 100
+              },
+              "model": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "unit": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 100
+              },
+              "price_version": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 100
+              },
+              "basis": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 100
+              },
+              "quantity": {
+                "type": "number",
+                "minimum": 0
+              },
+              "cost_micros": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "events": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "day",
+              "provider",
+              "model",
+              "unit",
+              "price_version",
+              "basis",
+              "quantity",
+              "cost_micros",
+              "events"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "generated_at",
+        "threshold_micros",
+        "today_micros",
+        "over_budget",
+        "protection",
+        "spend"
+      ],
+      "additionalProperties": false
     },
     "JobResult": {
       "oneOf": [

@@ -4,7 +4,7 @@ import type { DatabaseDependency } from '../../database.js';
 import { checkVersion, DomainError, lockProfile, missing, route, type Client } from '../domain/http.js';
 import { refusalFor, type Refusal } from './admission.js';
 import type { ClassificationJobsConfig } from './config.js';
-import { cancelJob, DEFAULT_QUEUE_LIMITS, enqueueClassification, type QueueLimits } from './queue.js';
+import { cancelJob, DEFAULT_QUEUE_LIMITS, enqueueClassification, JOB_COLUMNS, listHeldJobs, retryHeldJob, type QueueLimits } from './queue.js';
 
 export type ClassificationJobsOptions = ClassificationJobsConfig & { limits?: QueueLimits };
 
@@ -33,7 +33,7 @@ export function autoClassify(options: ClassificationJobsOptions | undefined) {
 export type AutoClassify = ReturnType<typeof autoClassify>;
 
 const jobSelect = `SELECT to_jsonb(item) AS value FROM (
-  SELECT id, owner_id, version, kind, state, source_version, context_version, attempt, max_attempts, result, error, created_at, updated_at
+  SELECT ${JOB_COLUMNS}
   FROM jobs WHERE owner_id=$1 AND id=$2) item`;
 
 async function readJob(client: Client, owner: string, id: string) {
@@ -68,6 +68,20 @@ export function registerJobs(app: FastifyInstance, db: DatabaseDependency, optio
     await lockProfile(client, owner);
     await readJob(client, owner, id);
     await cancelJob(client, owner, id);
+    return readJob(client, owner, id);
+  });
+  // DC-048: the review queue holds classification jobs stopped by the owner's usage quota.
+  route(app, db, 'GET', '/jobs/review', 'listReviewJobs', 200, async (client, owner) => ({
+    items: await listHeldJobs(client, owner),
+  }));
+  route(app, db, 'POST', '/jobs/:id/retry', 'retryJob', 200, async (client, owner, request) => {
+    const { id } = request.params as { id: string };
+    await lockProfile(client, owner);
+    await readJob(client, owner, id);
+    const outcome = await retryHeldJob(client, owner, id, options?.limits ?? DEFAULT_QUEUE_LIMITS);
+    if (outcome === 'not_held') throw new DomainError(409, 'VERSION_CONFLICT', 'This job is no longer waiting for review.');
+    if (outcome === 'active') throw new DomainError(409, 'VERSION_CONFLICT', 'Classification is already queued for this task.');
+    if (outcome === 'full') throw new DomainError(429, 'RATE_LIMITED', 'Too many tasks are waiting to be classified. Try again in a few minutes.');
     return readJob(client, owner, id);
   });
 }

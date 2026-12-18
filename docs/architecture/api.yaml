@@ -1812,6 +1812,135 @@ paths:
         idempotent: false
         requiresOwnedResources: true
         domainRules: See dc002-decisions.md; schemas do not prove authorization or paid funding.
+  /jobs/review:
+    get:
+      operationId: listReviewJobs
+      tags:
+        - jobs
+      summary: list Review Jobs
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Schema-valid successful result.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JobPage'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+        '503':
+          $ref: '#/components/responses/Error503'
+      x-plan-pal-contract:
+        requestSchema: null
+        input: none
+        paidProviderBoundary: false
+        idempotent: false
+        requiresOwnedResources: true
+        domainRules: See dc002-decisions.md; schemas do not prove authorization or paid funding.
+  /jobs/{id}/retry:
+    post:
+      operationId: retryJob
+      tags:
+        - jobs
+      summary: retry Job
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/UUID'
+          example: 20000000-0000-4000-8000-000000000001
+      responses:
+        '200':
+          description: Schema-valid successful result.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Job'
+              example:
+                id: 90000000-0000-4000-8000-000000000001
+                owner_id: 10000000-0000-4000-8000-000000000001
+                version: 1
+                kind: classification
+                state: queued
+                source_version: 2
+                context_version: 1
+                attempt: 0
+                max_attempts: 3
+                result: null
+                error: null
+                created_at: '2026-11-02T08:00:00Z'
+                updated_at: '2026-11-02T08:00:00Z'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+        '503':
+          $ref: '#/components/responses/Error503'
+      x-plan-pal-contract:
+        requestSchema: null
+        input: none
+        paidProviderBoundary: false
+        idempotent: false
+        requiresOwnedResources: true
+        domainRules: See dc002-decisions.md; schemas do not prove authorization or paid funding.
+  /usage/dashboard:
+    get:
+      operationId: getUsageDashboard
+      tags:
+        - usage
+      summary: get Usage Dashboard
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Schema-valid successful result.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UsageDashboard'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+        '503':
+          $ref: '#/components/responses/Error503'
+      x-plan-pal-contract:
+        requestSchema: null
+        input: none
+        paidProviderBoundary: false
+        idempotent: false
+        requiresOwnedResources: true
+        domainRules: See dc002-decisions.md; schemas do not prove authorization or paid funding.
   /consents:
     get:
       operationId: getConsent
@@ -4073,6 +4202,7 @@ components:
           enum:
             - queued
             - running
+            - held
             - succeeded
             - failed
             - cancelled
@@ -4137,7 +4267,9 @@ components:
         - if:
             properties:
               state:
-                const: failed
+                enum:
+                  - failed
+                  - held
           then:
             properties:
               error:
@@ -4182,6 +4314,107 @@ components:
                 properties:
                   kind:
                     const: planning
+    JobPage:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Job'
+      required:
+        - items
+      additionalProperties: false
+    UsageDashboard:
+      type: object
+      properties:
+        generated_at:
+          type: string
+          format: date-time
+          pattern: ^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?Z$
+        threshold_micros:
+          type: integer
+          minimum: 0
+        today_micros:
+          type: integer
+          minimum: 0
+        over_budget:
+          type: boolean
+        protection:
+          type: object
+          properties:
+            active:
+              type: boolean
+            trip_count:
+              type: integer
+              minimum: 0
+            last_reason:
+              anyOf:
+                - type: string
+                  minLength: 1
+                  maxLength: 1000
+                - type: 'null'
+          required:
+            - active
+            - trip_count
+            - last_reason
+          additionalProperties: false
+        spend:
+          type: array
+          items:
+            type: object
+            properties:
+              day:
+                type: string
+                minLength: 10
+                maxLength: 10
+              provider:
+                type: string
+                minLength: 1
+                maxLength: 100
+              model:
+                type: string
+                minLength: 1
+                maxLength: 200
+              unit:
+                type: string
+                minLength: 1
+                maxLength: 100
+              price_version:
+                type: string
+                minLength: 1
+                maxLength: 100
+              basis:
+                type: string
+                minLength: 1
+                maxLength: 100
+              quantity:
+                type: number
+                minimum: 0
+              cost_micros:
+                type: integer
+                minimum: 0
+              events:
+                type: integer
+                minimum: 0
+            required:
+              - day
+              - provider
+              - model
+              - unit
+              - price_version
+              - basis
+              - quantity
+              - cost_micros
+              - events
+            additionalProperties: false
+      required:
+        - generated_at
+        - threshold_micros
+        - today_micros
+        - over_budget
+        - protection
+        - spend
+      additionalProperties: false
     JobResult:
       oneOf:
         - type: object
