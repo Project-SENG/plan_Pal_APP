@@ -578,8 +578,8 @@
   },
   "DC-055": {
    "jira": null,
-   "repository": "not in Jira",
-   "branch": null,
+   "repository": "partial — versioned offer plan and 192-cell matrix; store sandbox proof blocked",
+   "branch": "c-dc-055",
    "tip": null,
    "prs": []
   },

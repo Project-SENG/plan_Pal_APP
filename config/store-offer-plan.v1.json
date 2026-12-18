@@ -1,0 +1,98 @@
+{
+  "schemaVersion": 1,
+  "planVersion": "2026-12-dc055-proposal-1",
+  "status": "proposed_not_store_configured",
+  "source": "Plan-Pal-Execution-Blueprint-2.md sections 19, 21, DC-055",
+  "note": "Proposal only. The platform eligibility strings (for example offer_code_expired_subscriber) are unverified candidate names, not confirmed store values; confirm each in a store sandbox before use.",
+  "currencyReference": "USD",
+  "territories": [],
+  "subscriptionProducts": [
+    {
+      "productKey": "pro_monthly",
+      "proposedProductId": "planpal.pro.monthly",
+      "tier": "Pro",
+      "billingPeriod": "P1M",
+      "referencePriceMinor": 1499,
+      "appleProductId": null,
+      "googleSubscriptionId": null,
+      "googleBasePlanId": null
+    },
+    {
+      "productKey": "pro_plus_monthly",
+      "proposedProductId": "planpal.pro-plus.monthly",
+      "tier": "Pro Plus",
+      "billingPeriod": "P1M",
+      "referencePriceMinor": 2999,
+      "appleProductId": null,
+      "googleSubscriptionId": null,
+      "googleBasePlanId": null
+    },
+    {
+      "productKey": "pro_annual",
+      "proposedProductId": "planpal.pro.annual",
+      "tier": "Pro",
+      "billingPeriod": "P1Y",
+      "referencePriceMinor": 13999,
+      "appleProductId": null,
+      "googleSubscriptionId": null,
+      "googleBasePlanId": null
+    },
+    {
+      "productKey": "pro_plus_annual",
+      "proposedProductId": "planpal.pro-plus.annual",
+      "tier": "Pro Plus",
+      "billingPeriod": "P1Y",
+      "referencePriceMinor": 27999,
+      "appleProductId": null,
+      "googleSubscriptionId": null,
+      "googleBasePlanId": null
+    }
+  ],
+  "referralPolicy": {
+    "policyVersion": "referral-discount.v1",
+    "discountPercentForQualifiedFriendCount": "friendCount < 1 ? 0 : min(30, 10 + 2 * (friendCount - 1))",
+    "eligibleFriendCounts": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11],
+    "discountPercentByTier": [10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30],
+    "discountDuration": "one_billing_period",
+    "subscriptionProducts": ["pro_monthly", "pro_plus_monthly"],
+    "annualPlans": "referral_discount_not_applied_pending_owner_compatibility_decision",
+    "stacking": "not_approved_do_not_stack",
+    "recipient": "referrer_only_pending_owner_confirmation",
+    "qualification": "new_friend_first_verified_paid_subscription_unrefunded_14_days_proposed_pending_owner_confirmation",
+    "capPercent": 30,
+    "unqualifiedOrUnverified": "no_offer"
+  },
+  "subscriberStates": [
+    { "key": "new_or_free", "appleEligibility": "offer_code_new_subscriber", "googleEligibility": "new_customer_acquisition" },
+    { "key": "active", "appleEligibility": "offer_code_existing_subscriber", "googleEligibility": "developer_determined" },
+    { "key": "grace_or_billing_retry", "appleEligibility": "offer_code_existing_subscriber_verify_store_state", "googleEligibility": "developer_determined_verify_store_state" },
+    { "key": "expired", "appleEligibility": "offer_code_expired_subscriber", "googleEligibility": "developer_determined_or_resubscribe_verify" }
+  ],
+  "platforms": {
+    "apple": {
+      "mechanism": "subscription_offer_code",
+      "activePromotionalOfferLimitPerSubscription": 10,
+      "activePromotionalOffersLimitAppliesToOfferCodes": false,
+      "quarterlyRedemptionCodeLimitPerApp": 1000000,
+      "territoryPriceMustBeConfiguredAndSandboxVerified": true,
+      "storeSetup": "blocked_owner_app_store_connect_access_and_product_ids"
+    },
+    "google_play": {
+      "mechanism": "subscription_offer_developer_determined_or_new_acquisition",
+      "maxActiveOffersPerSubscription": 50,
+      "maxCombinedBasePlansAndOffersPerSubscription": 250,
+      "offerTagLimitPerBasePlanOrOffer": 20,
+      "territoryPriceMustBeConfiguredAndSandboxVerified": true,
+      "storeSetup": "blocked_owner_play_console_access_and_product_ids"
+    }
+  },
+  "offerMappings": [],
+  "guardrails": [
+    "This is proposed configuration, not a claim that products or offers exist in either store.",
+    "Do not display an advertised discount until its exact localized store price, duration, eligibility and renewal terms are returned by the store and verified in sandbox.",
+    "Compute target price from the store's localized base price, then select an actual supported store price point; report the resulting effective discount if it differs from the target tier.",
+    "Do not substitute a different offer mechanism, duplicate products to evade platform limits, or silently omit a tier.",
+    "Do not promise that a referral reward is applied automatically to the next renewal until that is verified in the store sandbox. Apple offer codes need the user to redeem them, which matters for the referrer reward.",
+    "Free core is not a paid store product and receives no referral discount or AI subsidy."
+  ]
+}
