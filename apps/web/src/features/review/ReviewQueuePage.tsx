@@ -4,7 +4,7 @@ import { useIdentity } from '../identity/IdentityContext';
 import { ApiError } from '../identity/session';
 
 // DC-048: tasks held because the owner's daily AI quota ran out, plus the operator cost dashboard.
-interface HeldJob { id: string; error: { error: { message: string } } | null }
+interface HeldJob { id: string; task_title: string | null; error: { error: { message: string } } | null }
 interface Dashboard {
   threshold_micros: number;
   today_micros: number;
@@ -22,14 +22,15 @@ export function ReviewQueuePage() {
   const owner = session?.user.id;
 
   const review = useQuery({
-    queryKey: [owner, 'review-queue'], enabled: Boolean(session), retry: false,
-    queryFn: () => account.request('/api/v1/jobs/review') as Promise<{ items: HeldJob[] }>,
+    queryKey: [owner, 'review-queue'], enabled: Boolean(session), retry: false, refetchInterval: 15_000,
+    queryFn: () => account.request('/api/v1/jobs/review') as Promise<{ items: HeldJob[]; truncated: boolean }>,
   });
   // Non-operators get 404 from this endpoint, so the dashboard section is simply hidden for them.
   const dashboard = useQuery({
     queryKey: [owner, 'usage-dashboard'], enabled: Boolean(session), retry: false,
     queryFn: () => account.request('/api/v1/usage/dashboard') as Promise<Dashboard>,
   });
+  const dashboardHidden = dashboard.error instanceof ApiError && dashboard.error.status === 404;
 
   const refresh = () => cache.invalidateQueries({ queryKey: [owner, 'review-queue'] });
   const onActionError = (error: Error) => {
@@ -72,20 +73,28 @@ export function ReviewQueuePage() {
           ? <p className="plan-empty">Nothing is waiting for review.</p>
           : (
             <ul className="plan-list">
-              {items.map((job) => (
-                <li key={job.id}>
-                  <span className="plan-why">{job.error?.error.message ?? 'Waiting for review.'}</span>
-                  <div className="sh-actions">
-                    <button type="button" className="pp-btn pp-btn--primary" disabled={busy} onClick={() => retry.mutate(job.id)}>Retry classification</button>
-                    <button type="button" className="pp-btn pp-btn--ghost" disabled={busy} onClick={() => dismiss.mutate(job.id)}>Dismiss</button>
-                  </div>
-                </li>
-              ))}
+              {items.map((job) => {
+                const name = job.task_title ?? 'this task';
+                return (
+                  <li key={job.id}>
+                    <strong>{name}</strong>{' '}
+                    <span className="plan-why">{job.error?.error.message ?? 'Waiting for review.'}</span>
+                    <div className="sh-actions">
+                      <button type="button" className="pp-btn pp-btn--primary" aria-label={`Retry classification for ${name}`} disabled={busy} onClick={() => retry.mutate(job.id)}>Retry classification</button>
+                      <button type="button" className="pp-btn pp-btn--ghost" aria-label={`Dismiss ${name} from review`} disabled={busy} onClick={() => dismiss.mutate(job.id)}>Dismiss</button>
+                    </div>
+                  </li>
+                );
+              })}
             </ul>
           )}
+        {review.data.truncated && <p className="plan-empty">Only the 50 most recent tasks are shown. Retry or dismiss some to see the rest.</p>}
       </section>
 
-      {dashboard.data && (
+      {dashboard.isError && !dashboardHidden && (
+        <Banner kind="err" action={<button type="button" className="pp-btn" onClick={() => void dashboard.refetch()}>Try again</button>}>The cost dashboard could not be loaded.</Banner>
+      )}
+      {dashboard.data && !dashboardHidden && (
         <section className="sh-card" aria-labelledby="usage-heading">
           <h2 id="usage-heading">Operator cost dashboard</h2>
           <p className="plan-empty">Costs are estimates from the price book in use, not invoices.</p>

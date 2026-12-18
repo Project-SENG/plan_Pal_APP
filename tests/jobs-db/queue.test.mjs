@@ -414,3 +414,63 @@ it('removes finished jobs after 30 days', async () => {
   expect(await purge(db)).toBe(1);
   expect(await jobs(a)).toEqual([]);
 });
+
+// --- review queue (DC-048) -------------------------------------------------------------------------
+describe('review queue', () => {
+  const quotaError = { error: { code: 'QUOTA_EXHAUSTED', message: 'Your daily AI quota is used up.', requestId: 'test-request' } };
+  const hold = id => sql(`UPDATE jobs SET state='held', error=$2::jsonb, lease_token=NULL, lease_expires_at=NULL, updated_at=now() WHERE id=$1`, [id, JSON.stringify(quotaError)]);
+  const heldJobs = async owner => (await jobs(owner)).filter(job => job.state === 'held');
+
+  it('dismissing a held job clears its error and settles the task to manual priority', async () => {
+    const task = await newTask(a);
+    const [row] = await jobs(a);
+    await hold(row.id);
+    expect(await request(a, 'DELETE', '/jobs/' + row.id, 200)).toMatchObject({ state: 'cancelled', error: null });
+    expect((await classification(task.id)).state).toBe('manual_required');
+  });
+  it('dismissing an old held job does not settle a task that still has a job waiting', async () => {
+    const task = await newTask(a);
+    const [queued] = await jobs(a);
+    await sql(`INSERT INTO jobs(owner_id, kind, state, task_id, source_version, context_version, max_attempts, error)
+      SELECT owner_id, kind, 'held', task_id, source_version, context_version, max_attempts, $2::jsonb FROM jobs WHERE id=$1`,
+    [queued.id, JSON.stringify(quotaError)]);
+    const [held] = await heldJobs(a);
+    await request(a, 'DELETE', '/jobs/' + held.id, 200);
+    expect((await classification(task.id)).state).toBe('pending');
+    expect((await request(a, 'GET', '/jobs/' + queued.id, 200)).state).toBe('queued');
+  });
+  it('a new request replaces the older held job for the same task', async () => {
+    const task = await newTask(a);
+    const [row] = await jobs(a);
+    await hold(row.id);
+    const queued = await request(a, 'POST', `/tasks/${task.id}/classify`, 202, { expected_version: task.version });
+    expect(queued.job_id).not.toBe(row.id);
+    expect(await heldJobs(a)).toEqual([]);
+    expect(await request(a, 'GET', '/jobs/' + row.id, 200)).toMatchObject({ state: 'cancelled', error: null });
+  });
+  it('held jobs count against the owner limit', async () => {
+    for (let i = 0; i < 4; i++) await newTask(a, 'Task ' + i);
+    await hold((await jobs(a))[0].id);
+    const late = await newTask(a, 'Late task');
+    expect(await jobs(a)).toHaveLength(4); // the held job still counts, so the new task gets no job
+    expect(await heldJobs(a)).toHaveLength(1);
+    await request(a, 'POST', `/tasks/${late.id}/classify`, 429, { expected_version: late.version });
+  });
+  it('lists held jobs with their task title, and says when the list is cut short', async () => {
+    const task = await newTask(a);
+    await sql(`INSERT INTO jobs(owner_id, kind, state, task_id, source_version, context_version, max_attempts, error)
+      SELECT $1, 'classification', 'held', $2, 1, 1, 3, $3::jsonb FROM generate_series(1, 51)`, [a, task.id, JSON.stringify(quotaError)]);
+    const page = await request(a, 'GET', '/jobs/review', 200);
+    expect(page.items).toHaveLength(50);
+    expect(page.truncated).toBe(true);
+    expect(page.items[0]).toMatchObject({ state: 'held', task_title: 'Study calculus' });
+  });
+  it('keeps held jobs past the retention window until the owner acts on them', async () => {
+    await newTask(a);
+    const [row] = await jobs(a);
+    await hold(row.id);
+    await sql("UPDATE jobs SET updated_at=now() - interval '31 days'");
+    expect(await purge(db)).toBe(0);
+    expect(await heldJobs(a)).toHaveLength(1);
+  });
+});

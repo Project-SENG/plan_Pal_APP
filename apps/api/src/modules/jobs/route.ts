@@ -71,9 +71,7 @@ export function registerJobs(app: FastifyInstance, db: DatabaseDependency, optio
     return readJob(client, owner, id);
   });
   // DC-048: the review queue holds classification jobs stopped by the owner's usage quota.
-  route(app, db, 'GET', '/jobs/review', 'listReviewJobs', 200, async (client, owner) => ({
-    items: await listHeldJobs(client, owner),
-  }));
+  route(app, db, 'GET', '/jobs/review', 'listReviewJobs', 200, async (client, owner) => listHeldJobs(client, owner));
   route(app, db, 'POST', '/jobs/:id/retry', 'retryJob', 200, async (client, owner, request) => {
     const { id } = request.params as { id: string };
     await lockProfile(client, owner);

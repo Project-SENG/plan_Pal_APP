@@ -97,7 +97,7 @@ export const schemas = {
   ConsentPatch: object({ ...expected, ai_sharing: bool, document_version: str(100, 1) }),
   JobReference: object({ job_id: uuid, status_url: { type: 'string', pattern: '^/api/v1/jobs/[0-9a-fA-F-]{36}$' } }),
   Job: object({ ...ownedVersioned, kind: values('classification', 'transcription', 'planning'), state: values('queued', 'running', 'held', 'succeeded', 'failed', 'cancelled'), source_version: version, context_version: version, attempt: integer(0), max_attempts: integer(1), result: nullable(ref('JobResult')), error: nullable(ref('ErrorEnvelope')), ...timestamps }),
-  JobPage: object({ items: array(ref('Job')) }),
+  JobPage: object({ items: array(ref('ReviewJob')), truncated: bool }),
   UsageDashboard: object({
     generated_at: utc, threshold_micros: integer(0), today_micros: integer(0), over_budget: bool,
     protection: object({ active: bool, trip_count: integer(0), last_reason: nullable(str(1000, 1)) }),
@@ -141,6 +141,9 @@ schemas.Job.allOf = [
   { if: { properties: { state: { enum: ['failed', 'held'] } } }, then: { properties: { error: ref('ErrorEnvelope') } }, else: { properties: { error: { type: 'null' } } } },
   ...['classification', 'transcription', 'planning'].map(kind => ({ if: { properties: { kind: { const: kind }, state: { const: 'succeeded' } } }, then: { properties: { result: { properties: { kind: { const: kind } } } } } })),
 ];
+
+// A held job as the review queue shows it: the job plus the title of its task.
+schemas.ReviewJob = object({ ...schemas.Job.properties, task_title: nullable(str(120, 1)) }, [...schemas.Job.required, 'task_title'], { allOf: schemas.Job.allOf });
 
 schemas.Task.allOf = [
   { if: { properties: { status: { const: 'completed' } } }, then: { properties: { completed_at: utc } }, else: { properties: { completed_at: { type: 'null' } } } },
