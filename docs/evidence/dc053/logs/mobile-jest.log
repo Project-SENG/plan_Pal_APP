@@ -1,0 +1,95 @@
+
+> plan-pal@0.0.0 test:mobile
+> npm test --prefix apps/mobile
+
+
+> @plan-pal/mobile@0.1.0 test
+> jest --ci && npm run test:release
+
+
+Test Suites: 56 passed, 56 total
+Tests:       3 skipped, 449 passed, 452 total
+Snapshots:   0 total
+Time:        41.192 s
+Ran all test suites in 2 projects.
+
+> @plan-pal/mobile@0.1.0 test:release
+> node --test "scripts/__tests__/*.test.mjs"
+
+✔ a change to screens, components or API client code may go over the air (0.8577ms)
+✔ dependency, configuration and native changes need a store build (0.5695ms)
+✔ policy-relevant JavaScript needs review even though it is JavaScript (0.1305ms)
+✔ an unknown file under apps/mobile fails closed; files outside the app are ignored (0.0879ms)
+✔ mixed changes report every reason (0.0996ms)
+✔ windows separators are understood (0.091ms)
+✔ the update must target the same runtime version as the build in the field (0.2692ms)
+✔ the repository keeps the fingerprint runtime policy (1.039ms)
+warning: in the working copy of 'apps/api/src/modules/classification/versions.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'apps/api/src/modules/commands/intent-schema.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/architecture/api.yaml', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'packages/domain/classification/types.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'apps/api/src/modules/classification/versions.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'apps/api/src/modules/commands/intent-schema.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/architecture/api.yaml', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'packages/domain/classification/types.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'apps/api/src/modules/classification/versions.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'apps/api/src/modules/commands/intent-schema.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/architecture/api.yaml', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'packages/domain/classification/types.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'apps/api/src/modules/classification/versions.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'apps/api/src/modules/commands/intent-schema.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/architecture/api.yaml', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'packages/domain/classification/types.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'apps/api/src/modules/classification/versions.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'apps/api/src/modules/commands/intent-schema.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/architecture/api.yaml', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'packages/domain/classification/types.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'apps/api/src/modules/classification/versions.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'apps/api/src/modules/commands/intent-schema.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/architecture/api.yaml', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'packages/domain/classification/types.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'apps/api/src/modules/classification/versions.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'apps/api/src/modules/commands/intent-schema.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/architecture/api.yaml', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'packages/domain/classification/types.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'apps/api/src/modules/classification/versions.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'apps/api/src/modules/commands/intent-schema.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/architecture/api.yaml', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'packages/domain/classification/types.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'apps/api/src/modules/classification/versions.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'apps/api/src/modules/commands/intent-schema.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/architecture/api.yaml', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'packages/domain/classification/types.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'apps/api/src/modules/classification/versions.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'apps/api/src/modules/commands/intent-schema.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/architecture/api.yaml', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'packages/domain/classification/types.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'apps/api/src/modules/classification/versions.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'apps/api/src/modules/commands/intent-schema.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/architecture/api.yaml', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'packages/domain/classification/types.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'apps/api/src/modules/classification/versions.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'apps/api/src/modules/commands/intent-schema.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/architecture/api.yaml', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'packages/domain/classification/types.ts', LF will be replaced by CRLF the next time Git touches it
+✔ a clean pair of production builds produces a manifest and checksums (531.0844ms)
+✔ a secret inside an artifact blocks the manifest (487.8611ms)
+✔ builds from another commit, profile or status are refused (972.5228ms)
+✔ development or unexpected identifiers are refused (584.2991ms)
+✔ the owner identifiers must be set, and a build without an identifier is refused (734.2983ms)
+✔ a code or bundle entry that cannot be scanned blocks the manifest; other skipped entries warn (1982.0518ms)
+✔ entries over the size limit are skipped with a reason and flagged when they hold code (1.9185ms)
+✔ a production Android build must be an AAB (500.3948ms)
+✔ uncommitted changes in the source tree are refused (431.2777ms)
+✔ symbol files are hashed when given (427.1483ms)
+✔ the secret patterns match real key shapes and ignore the public publishable key (0.194ms)
+✔ the ZIP reader returns deflated entries (1.8487ms)
+✔ the build driver checks the owner identifiers and never submits (136.3211ms)
+ℹ tests 21
+ℹ suites 0
+ℹ pass 21
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6876.5488
