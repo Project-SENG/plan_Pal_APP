@@ -80,3 +80,11 @@ Commit `manifest.json` and `SHA256SUMS` under `docs/evidence/dc042/candidates/<p
 sha256sum -c SHA256SUMS                      # Linux or macOS
 Get-FileHash <file> -Algorithm SHA256        # Windows PowerShell; compare with SHA256SUMS
 ```
+
+## 6. Compatibility with the backend (DC-051)
+
+Set `PLAN_PAL_STORE_URL_IOS` and `PLAN_PAL_STORE_URL_ANDROID` in the EAS environment for `preview` and `production` so the
+update screen can open the store page (https only; the default is a marked placeholder). Before submitting, check the
+backend serves the build: `GET /api/v1/client-policy` with the build's `X-Plan-Pal-Client` header must say `supported`.
+Rules, matrix and the corrective-release steps are in `docs/architecture/client-compatibility.md` and
+`docs/runbooks/client-compatibility.md`. Over-the-air updates: run `apps/mobile/scripts/ota-guard.mjs` first.

@@ -18,15 +18,25 @@ export class SessionExpiredError extends Error {
   }
 }
 
-async function errorBody(response: Response): Promise<{ code: string | null; detail: string | null }> {
+/** DC-051: hooks into the app-wide version check. Tests leave it out. */
+export type CompatHooks = Readonly<{
+  /** Headers that tell the API which build is calling (version strings only). */
+  headers(): Record<string, string>;
+  /** The API answered 426 UPGRADE_REQUIRED: this build is no longer supported. */
+  upgradeRequired(detail: { minimumVersion: string | null; updateUrl: string | null; reason: string | null }): void;
+}>;
+
+async function errorBody(response: Response): Promise<{ code: string | null; detail: string | null; upgrade: { minimumVersion: string | null; updateUrl: string | null; reason: string | null } }> {
   try {
-    const body = (await response.json()) as { error?: { code?: unknown; message?: unknown } };
+    const body = (await response.json()) as { error?: { code?: unknown; message?: unknown; minimum_version?: unknown; update_url?: unknown; reason?: unknown } };
+    const text = (value: unknown) => (typeof value === 'string' ? value : null);
     return {
       code: typeof body.error?.code === 'string' ? body.error.code : null,
       detail: typeof body.error?.message === 'string' ? body.error.message : null,
+      upgrade: { minimumVersion: text(body.error?.minimum_version), updateUrl: text(body.error?.update_url), reason: text(body.error?.reason) },
     };
   } catch {
-    return { code: null, detail: null };
+    return { code: null, detail: null, upgrade: { minimumVersion: null, updateUrl: null, reason: null } };
   }
 }
 
@@ -82,6 +92,7 @@ export class AccountSession {
     private readonly changed: (session: Session | null) => void,
     private readonly expired: () => void,
     private readonly fetchImpl: Fetch = (input, init) => fetch(input, init),
+    private readonly compat?: CompatHooks,
   ) {}
 
   get current() {
@@ -138,6 +149,7 @@ export class AccountSession {
     try {
       const headers = new Headers(init.headers);
       headers.set('Authorization', `Bearer ${session.access_token}`);
+      for (const [name, value] of Object.entries(this.compat?.headers() ?? {})) headers.set(name, value);
       const response = await this.fetchImpl(`${this.apiUrl}${path}`, {
         ...init,
         headers,
@@ -153,7 +165,9 @@ export class AccountSession {
         throw new SessionExpiredError();
       }
       if (!response.ok) {
-        const { code, detail } = await errorBody(response);
+        const { code, detail, upgrade } = await errorBody(response);
+        // DC-051: the server no longer supports this build. The update screen replaces the app; the caller still gets an error.
+        if (response.status === 426 && code === 'UPGRADE_REQUIRED') this.compat?.upgradeRequired(upgrade);
         throw new ApiError(
           response.status === 503 ? 'Sign-in service is unavailable. Try again later.' : 'The request could not be completed.',
           response.status,

@@ -1,0 +1,25 @@
+
+ RUN  v5.1.0 C:/Users/ardab/Documents/ChatGPT/plan_Pal_APP-dc051
+
+ ✓ tests/compat/compat.test.mjs > the current contract expands the previous supported build contract > has no removed or retyped field, no new required request field and no lost operation 3ms
+ ✓ tests/compat/compat.test.mjs > the current contract expands the previous supported build contract > still carries every response field the previous build reads, with the kind it expects 3ms
+ ✓ tests/compat/compat.test.mjs > the current contract expands the previous supported build contract > every operation the profile names exists in the frozen contract too (the profile is not stale) 2ms
+ ✓ tests/compat/compat.test.mjs > the check fails when the rule is broken > a response field the previous build reads is removed 4ms
+ ✓ tests/compat/compat.test.mjs > the check fails when the rule is broken > a response field is retyped 2ms
+ ✓ tests/compat/compat.test.mjs > the check fails when the rule is broken > a nullable response field turns non-null-only or a required one turns optional 2ms
+ ✓ tests/compat/compat.test.mjs > the check fails when the rule is broken > a response enum loses a value 2ms
+ ✓ tests/compat/compat.test.mjs > the check fails when the rule is broken > a request gains a REQUIRED field, or an optional request field becomes required 1ms
+ ✓ tests/compat/compat.test.mjs > the check fails when the rule is broken > adding an OPTIONAL request field and a response field is allowed 2ms
+ ✓ tests/compat/compat.test.mjs > the check fails when the rule is broken > an operation is removed or its success status changes 2ms
+ ✓ tests/compat/compat.test.mjs > response bodies are checked against the same profile > accepts a complete body and reports a missing or retyped field 1ms
+ ✓ tests/compat/compat.test.mjs > response bodies are checked against the same profile > walks arrays and tolerates fields the build marks optional 0ms
+ ✓ tests/compat/compat.test.mjs > response bodies are checked against the same profile > schemaPath finds nested kinds and reports a missing path as null 0ms
+ ✓ tests/compat/compat.test.mjs > migrations > migrations the previous build shipped with are unchanged and still present 6ms
+ ✓ tests/compat/compat.test.mjs > migrations > every migration added since is expand-only 1ms
+ ✓ tests/compat/compat.test.mjs > migrations > flags contracting statements and accepts expanding ones 3ms
+
+ Test Files  1 passed (1)
+      Tests  16 passed (16)
+   Start at  12:46:10
+   Duration  260ms (tests 38%, transform 30%, import 25%, worker 7%)
+

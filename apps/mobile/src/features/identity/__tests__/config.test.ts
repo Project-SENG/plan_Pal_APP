@@ -1,6 +1,6 @@
 import { Platform } from 'react-native';
 
-import appConfig from '../../../../app.config';
+import appConfig, { STORE_URL_PLACEHOLDER } from '../../../../app.config';
 import { authRedirect, LINK_PATHS, readIdentityConfig } from '../config';
 
 const resolve = () => appConfig({ config: {} } as Parameters<typeof appConfig>[0]);
@@ -17,7 +17,7 @@ describe(`owner-controlled identity configuration (${Platform.OS})`, () => {
 
   it('has no identity settings, links or associated domains unless the owner supplies them', () => {
     const config = resolve();
-    expect(config.extra).toEqual({});
+    expect(config.extra).toEqual({ compat: { storeUrlIos: STORE_URL_PLACEHOLDER, storeUrlAndroid: STORE_URL_PLACEHOLDER } });
     expect(config.ios?.associatedDomains).toBeUndefined();
     expect(config.android?.intentFilters).toBeUndefined();
     expect(readIdentityConfig(config.extra)).toBeNull();

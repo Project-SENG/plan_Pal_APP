@@ -1,0 +1,34 @@
+{
+ "label": "mobile 0.1.0, API contract 1 (main 55d017e)",
+ "frozen_from_commit": "55d017ed742b6315dcbc342e5faa6cf958605617",
+ "migrations": [
+  {
+   "file": "001_dc001_baseline.sql",
+   "sha256": "dd4522e5bf0afaa3adf50bbe2799f294b7648b153995f490eed25845820479a7"
+  },
+  {
+   "file": "002_dc002_contract_baseline.sql",
+   "sha256": "9ec983b37cbb2ee76068c6de6c47cf7fa782b0775cb1056660a4809e0bab3f8e"
+  },
+  {
+   "file": "003_dc011_classification_lifecycle.sql",
+   "sha256": "4abb3eaa99f05aa715060b1e9dfd6541e203f39f8e6a12e39ead5073db0fea53"
+  },
+  {
+   "file": "004_dc040_account_erasure.sql",
+   "sha256": "0036e290a9f0a91efdcc0ace723ebd480660ce2386b531a3d3b511c6b9b58743"
+  },
+  {
+   "file": "005_dc045_job_queue.sql",
+   "sha256": "d0afd0c89a8a9562a5fabba805b4dffa02a21a0e43aded0f38a61d7e1d9b28ad"
+  },
+  {
+   "file": "006_dc047_job_trace.sql",
+   "sha256": "c8971f69c3001d2890181507b21fe8c3d4c167551b367b02d7e3489ddd87f520"
+  },
+  {
+   "file": "007_dc046_large_data_access.sql",
+   "sha256": "3b19453c52622cf071e54d634cae10ba96cda5ccabc072cdbb5a223d2554d5d8"
+  }
+ ]
+}

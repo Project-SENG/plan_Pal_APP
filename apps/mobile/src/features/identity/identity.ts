@@ -1,5 +1,6 @@
 import type { AuthChangeEvent, Session } from '@supabase/supabase-js';
 
+import { nativeCompat } from '../compat/native';
 import { connection, monitoredFetch, OfflineError, type ConnectionMonitor } from '../offline/connection';
 import type { OfflineStore } from '../offline/store';
 import { authRedirect, type IdentityConfig } from './config';
@@ -88,6 +89,7 @@ export class NativeIdentity {
         this.#expiring = this.signOut(EXPIRED_NOTICE);
       },
       monitoredFetch(fetchImpl, monitor),
+      nativeCompat,
     );
     auth.onAuthStateChange((event, session) => {
       // The SDK also reports "no session" when an expired token could not be refreshed because the

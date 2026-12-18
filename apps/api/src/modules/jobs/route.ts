@@ -82,6 +82,8 @@ export function registerJobs(app: FastifyInstance, db: DatabaseDependency, optio
     if (outcome === 'not_held') throw new DomainError(409, 'VERSION_CONFLICT', 'This job is no longer waiting for review.');
     if (outcome === 'active') throw new DomainError(409, 'VERSION_CONFLICT', 'Classification is already queued for this task.');
     if (outcome === 'full') throw new DomainError(429, 'RATE_LIMITED', 'Too many tasks are waiting to be classified. Try again in a few minutes.');
+    const refusal = await refusalFor(client, owner, options);
+    if (refusal) throw REFUSALS[refusal]();
     return readJob(client, owner, id);
   });
 }

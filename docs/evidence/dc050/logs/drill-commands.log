@@ -1,0 +1,25 @@
+# Curated summary of the console output of the four drill runs (not a raw terminal capture). The full reports are the JSON files next to this folder.
+$ node scripts/ops/dr-drill.mjs logical  --out logical-small.json
+DR drill (logical) on PostgreSQL 16.13
+PASS  logical backup restored into an isolated database, then the erasure log replayed  (RTO 0.5s)
+RPO NOT_DEMONSTRATED; RTO MET (0.5s, target 3600s)
+exit code 0
+$ node scripts/ops/dr-drill.mjs logical --owners 50 --tasks 2000 --out logical-large.json
+DR drill (logical) on PostgreSQL 16.13
+PASS  logical backup restored into an isolated database, then the erasure log replayed  (RTO 2.7s)
+RPO NOT_DEMONSTRATED; RTO MET (2.7s, target 3600s)
+exit code 0
+$ node scripts/ops/dr-drill.mjs pitr  --out pitr-small.json
+DR drill (pitr) on PostgreSQL 16.13
+PASS  server lost: replay all archived WAL  (RTO 0.3s)
+PASS  bad change: point-in-time restore to just before it  (RTO 0.5s)
+PASS  old base backup only, then the erasure log replayed  (RTO 0.5s)
+RPO MET (7.7s, target 900s); RTO MET (0.5s, target 3600s)
+exit code 0
+$ node scripts/ops/dr-drill.mjs pitr --owners 50 --tasks 2000 --out pitr-large.json
+DR drill (pitr) on PostgreSQL 16.13
+PASS  server lost: replay all archived WAL  (RTO 0.7s)
+PASS  bad change: point-in-time restore to just before it  (RTO 1.4s)
+PASS  old base backup only, then the erasure log replayed  (RTO 1.6s)
+RPO MET (7.6s, target 900s); RTO MET (1.6s, target 3600s)
+exit code 0

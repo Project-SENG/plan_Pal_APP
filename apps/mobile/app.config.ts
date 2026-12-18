@@ -30,6 +30,26 @@ function linkDomain(): string | undefined {
   return domain;
 }
 
+/**
+ * DC-051 update screen. The store pages are owner-controlled and unknown until the apps are published, so the
+ * default is a clearly marked placeholder on the reserved .invalid host: the update screen treats it as "not set"
+ * and disables its store button instead of opening a made-up page. Set PLAN_PAL_STORE_URL_IOS and
+ * PLAN_PAL_STORE_URL_ANDROID in the EAS environment before the first store build.
+ */
+export const STORE_URL_PLACEHOLDER = 'https://store-link-not-set.invalid/plan-pal';
+
+function storeUrl(name: string): string {
+  const value = optionalEnv(name);
+  if (!value) return STORE_URL_PLACEHOLDER;
+  try {
+    const url = new URL(value);
+    if (url.protocol === 'https:' && !url.username && !url.password) return url.href;
+  } catch {
+    // fall through to the error below
+  }
+  throw new Error(`${name} must be an https store page URL.`);
+}
+
 function identityExtra(domain: string | undefined) {
   const supabaseUrl = optionalEnv('PLAN_PAL_SUPABASE_URL');
   const supabaseKey = optionalEnv('PLAN_PAL_SUPABASE_PUBLISHABLE_KEY');
@@ -188,6 +208,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
     extra: {
       ...(easProjectId ? { eas: { projectId: easProjectId } } : {}),
       ...(identity ? { identity } : {}),
+      compat: { storeUrlIos: storeUrl('PLAN_PAL_STORE_URL_IOS'), storeUrlAndroid: storeUrl('PLAN_PAL_STORE_URL_ANDROID') },
       ...(release ? { release } : {}),
     },
   };

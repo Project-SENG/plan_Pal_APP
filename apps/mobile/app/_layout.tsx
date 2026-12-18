@@ -2,6 +2,7 @@ import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+import { CompatGate } from '../src/features/compat/CompatGate';
 import { IdentityProvider, useIdentity } from '../src/features/identity/IdentityProvider';
 import { useTheme } from '../src/theme/useTheme';
 
@@ -16,9 +17,12 @@ import { useTheme } from '../src/theme/useTheme';
 export default function RootLayout() {
   return (
     <SafeAreaProvider>
-      <IdentityProvider>
-        <RootStack />
-      </IdentityProvider>
+      {/* DC-051: an unsupported build sees the update screen; nothing below runs. */}
+      <CompatGate>
+        <IdentityProvider>
+          <RootStack />
+        </IdentityProvider>
+      </CompatGate>
     </SafeAreaProvider>
   );
 }

@@ -1,0 +1,7 @@
+
+> plan-pal@0.0.0 compat:check
+> node scripts/compat/check.mjs
+
+Previous build: mobile 0.1.0, API contract 1 (apps/mobile at main 55d017e)
+Contract operations checked: 35; client read profiles: 16; migrations frozen: 7; migrations added since: 0.
+Compatibility check passed: the current contract and migrations expand the previous supported build.

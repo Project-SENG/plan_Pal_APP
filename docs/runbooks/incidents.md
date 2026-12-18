@@ -99,3 +99,9 @@ Requests queue for a connection: look for a slow database first, then add tasks.
 
 Record the timeline, cause, user impact and one change that would have caught it
 sooner. Do not include user content.
+
+## A bad mobile build is out (DC-051)
+
+Contain on the server first: switch the risky feature off with `FEATURE_FLAGS`, or block that one build with
+`CLIENT_BLOCKED_BUILDS`, then restart the API. A native build cannot be rolled back; ship a corrective build.
+Steps, limits and owner actions: `client-compatibility.md`.

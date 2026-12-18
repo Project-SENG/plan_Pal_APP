@@ -144,7 +144,7 @@ run "alarms_page_the_owner_and_the_worker_is_off_by_default" {
   command = apply
   variables { alert_emails = ["owner@example.com"] }
   assert {
-    condition     = length(aws_sns_topic_subscription.email) == 1 && length(aws_cloudwatch_metric_alarm.rule) == 11
+    condition     = length(aws_sns_topic_subscription.email) == 1 && length(aws_cloudwatch_metric_alarm.rule) == 13
     error_message = "Every rule except the two classification ones needs an alarm, and someone to page."
   }
   assert {
@@ -161,7 +161,7 @@ run "classification_adds_the_worker_and_its_alarms" {
     classifier_model              = "model"
   }
   assert {
-    condition     = length(aws_ecs_service.worker) == 1 && length(aws_cloudwatch_metric_alarm.rule) == 13
+    condition     = length(aws_ecs_service.worker) == 1 && length(aws_cloudwatch_metric_alarm.rule) == 15
     error_message = "The worker needs to run and be watched."
   }
   assert {

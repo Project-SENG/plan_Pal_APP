@@ -1,0 +1,28 @@
+
+ RUN  v5.1.0 C:/Users/ardab/Documents/ChatGPT/plan_Pal_APP-dc051
+
+ ✓ tests/foundation/client-compat.test.ts > header parsing and version comparison > accepts platform/version[/build] and rejects everything else 2ms
+ ✓ tests/foundation/client-compat.test.ts > header parsing and version comparison > compares numerically, not as text 0ms
+ ✓ tests/foundation/client-compat.test.ts > policy configuration > has safe defaults: minimum 0.1.0, nothing blocked, shipped features on, no store link 0ms
+ ✓ tests/foundation/client-compat.test.ts > policy configuration > reports invalid settings by name only, never by value 1ms
+ ✓ tests/foundation/client-compat.test.ts > policy configuration > refuses a flag name it does not know and a store link that is not https 0ms
+ ✓ tests/foundation/client-compat.test.ts > policy configuration > never lets the latest version sit below the minimum 0ms
+ ✓ tests/foundation/client-compat.test.ts > minimum-version policy on the API > answers 426 UPGRADE_REQUIRED with machine-readable fields before sign-in or any data access 80ms
+ ✓ tests/foundation/client-compat.test.ts > minimum-version policy on the API > serves a build at or above the minimum, and each platform has its own minimum 9ms
+ ✓ tests/foundation/client-compat.test.ts > minimum-version policy on the API > serves clients that send no header, a malformed header or a newer contract (web, tests, older native builds) 7ms
+ ✓ tests/foundation/client-compat.test.ts > minimum-version policy on the API > refuses a client built for a contract below the served minimum 11ms
+ ✓ tests/foundation/client-compat.test.ts > minimum-version policy on the API > does not block CORS preflight or the policy endpoint, and does not touch non-API routes 10ms
+ ✓ tests/foundation/client-compat.test.ts > minimum-version policy on the API > logs version strings only: no token, no raw header text 6ms
+ ✓ tests/foundation/client-compat.test.ts > GET /api/v1/client-policy > is public and returns versions, store links and flag defaults 5ms
+ ✓ tests/foundation/client-compat.test.ts > GET /api/v1/client-policy > tells a known client whether it is still supported, even while blocked elsewhere 6ms
+ ✓ tests/foundation/client-compat.test.ts > GET /api/v1/client-policy > answers only GET 5ms
+ ✓ tests/foundation/client-compat.test.ts > server mitigation without a client release > blocks one bad build (and only that build) when CLIENT_BLOCKED_BUILDS names it 5ms
+ ✓ tests/foundation/client-compat.test.ts > server mitigation without a client release > switches off one risky feature with FEATURE_FLAGS and leaves the rest alone 14ms
+ ✓ tests/foundation/client-compat.test.ts > server mitigation without a client release > switches off voice capture without touching command routes 4ms
+ ✓ tests/foundation/client-compat.test.ts > server mitigation without a client release > ignores flags it does not know in a client request 3ms
+
+ Test Files  1 passed (1)
+      Tests  19 passed (19)
+   Start at  12:46:12
+   Duration  1.04s (import 53%, transform 28%, tests 19%)
+

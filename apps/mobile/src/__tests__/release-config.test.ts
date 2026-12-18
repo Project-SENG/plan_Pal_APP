@@ -4,7 +4,7 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 
-import appConfig from '../../app.config';
+import appConfig, { STORE_URL_PLACEHOLDER } from '../../app.config';
 
 const eas = JSON.parse(readFileSync(path.join(__dirname, '..', '..', 'eas.json'), 'utf8'));
 const resolve = () => appConfig({ config: {} } as Parameters<typeof appConfig>[0]);
@@ -73,7 +73,7 @@ describe('release identifier guard', () => {
     const config = resolve();
     expect(config.ios?.bundleIdentifier).toBe('com.example.planpal');
     expect(config.android?.package).toBe('com.example.planpal');
-    expect(config.extra).toEqual({ eas: { projectId: 'owner-project' }, release: { variant: 'production', commit: COMMIT } });
+    expect(config.extra).toEqual({ eas: { projectId: 'owner-project' }, compat: { storeUrlIos: STORE_URL_PLACEHOLDER, storeUrlAndroid: STORE_URL_PLACEHOLDER }, release: { variant: 'production', commit: COMMIT } });
     expect(config.runtimeVersion).toEqual({ policy: 'fingerprint' });
   });
 

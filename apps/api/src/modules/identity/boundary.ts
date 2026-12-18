@@ -37,7 +37,7 @@ export function registerIdentity(app: FastifyInstance, verifier: IdentityVerifie
   void app.register(cors, {
     origin: [...allowedOrigins], credentials: false,
     methods: ['GET', 'POST', 'PATCH', 'DELETE', 'OPTIONS'],
-    allowedHeaders: ['Authorization', 'Content-Type', 'Idempotency-Key', 'X-Request-Id'], // DC-047 tracing
+    allowedHeaders: ['Authorization', 'Content-Type', 'Idempotency-Key', 'X-Request-Id', 'X-Plan-Pal-Client', 'X-Plan-Pal-Api-Contract'], // DC-047 tracing, DC-051 client version
     exposedHeaders: ['X-Request-Id'],
     strictPreflight: true,
   });
@@ -63,7 +63,9 @@ export function registerIdentity(app: FastifyInstance, verifier: IdentityVerifie
     const publicDeletion = request.method === 'POST' &&
       (path === '/api/v1/account/deletion-requests' || path === '/api/v1/account/deletion-requests/verify');
     const receipt = request.method === 'GET' && /^\/api\/v1\/account\/deletion-requests\/[0-9a-f-]{36}$/i.test(path ?? '');
-    if (publicDeletion || receipt) return;
+    // DC-051: the app reads the version policy before it can sign in.
+    const clientPolicy = request.method === 'GET' && path === '/api/v1/client-policy';
+    if (publicDeletion || receipt || clientPolicy) return;
     const header = request.headers.authorization;
     if (!header || !/^Bearer [^\s,]+$/i.test(header) || header.length > 16384) {
       const err = sendError(request, 401, 'UNAUTHENTICATED', 'Sign in to continue.');

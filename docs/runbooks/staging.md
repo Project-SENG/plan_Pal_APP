@@ -72,7 +72,7 @@ Bad migration or data damage (writes after the backup are lost; record the windo
          pg_restore --exit-on-error --no-owner -d "${DATABASE_URL%/*}/planpal_restored" /backups/<folder>/db.dump'
 
 4. Set `POSTGRES_DB=planpal_restored` in `.env.staging`, check out the matching tag, deploy, smoke test.
-Once account deletion exists (DC-040), reapply deletion records before reopening.
+Account deletion exists (DC-040): before reopening, replay the erasure log and verify the database as described in `docs/runbooks/disaster-recovery.md` (sections 3 and 6).
 
 ## 8. Evidence to record in docs/evidence/dc030
 - [ ] Real staging URL, tag and commit

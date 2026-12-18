@@ -16,6 +16,7 @@ import { commandsConfig } from './modules/commands/config.js';
 import { createOpenAIInterpreter } from './modules/commands/provider.js';
 import { readOwnerLimits } from './security/limits.js';
 import { stdoutAccessLog } from './security/access-log.js';
+import { readClientPolicy } from './modules/compat/policy.js';
 import { readUsageLimits, UsageGovernor } from './modules/usage/governor.js';
 
 async function main() {
@@ -29,13 +30,14 @@ async function main() {
   const commands = commandsConfig(process.env); // DC-021: undefined (off) unless COMMANDS_ENABLED=true
   const classification = classificationJobsConfig(process.env); // DC-045: undefined (off) unless CLASSIFICATION_ENABLED=true
   const limits = readOwnerLimits(process.env); // DC-029: per-owner provider limits (defaults in security/limits.ts)
+  const clientPolicy = readClientPolicy(process.env); // DC-051: minimum versions, blocked builds, feature switches
   const accessLog = (process.env.API_ACCESS_LOG ?? '').trim().toLowerCase();
   if (!['', 'on', 'off'].includes(accessLog)) throw new ConfigurationError(['API_ACCESS_LOG']);
   const database = new PostgresDatabase(config.databaseUrl, readDatabasePoolConfig(process.env));
   const usage = new UsageGovernor(database, readUsageLimits(process.env)); // DC-048: quotas shared through PostgreSQL by every replica
   // DC-048: operator owner IDs (comma-separated) may open the cost dashboard; empty keeps it off.
   const usageOperators = (process.env.USAGE_OPERATOR_OWNERS ?? '').split(',').map((id) => id.trim().toLowerCase()).filter(Boolean);
-  const app = createApp({ database,
+  const app = createApp({ database, clientPolicy,
     usageDashboard: { operators: usageOperators, thresholdMicros: readUsageLimits(process.env).spendAlertMicrosPerDay },
     trustedProxies: readTrustedProxies(process.env),
     ...(accessLog === 'off' ? {} : { accessLog: stdoutAccessLog }), // DC-029: allow-listed fields only
