@@ -1,0 +1,7 @@
+$ node scripts/release-build.mjs --profile production --dry-run   (owner identifiers NOT set)
+build: npx --yes eas-cli@18 build --profile production --platform all --non-interactive --wait --json > release/production/builds.json
+FAIL: not starting (3 problems)
+- PLAN_PAL_IOS_BUNDLE_ID is not set in this shell; set it here and in the EAS "production" environment
+- PLAN_PAL_ANDROID_PACKAGE is not set in this shell; set it here and in the EAS "production" environment
+- PLAN_PAL_EAS_PROJECT_ID is not set in this shell; set it here and in the EAS "production" environment
+exit 1

@@ -1,6 +1,6 @@
 # Mobile release builds (DC-042)
 
-This runbook takes one commit and produces signed iOS and Android release candidates, each traceable to that commit. It ends with release candidates, a manifest and checksums. **It never submits to a store.** Submission, store review and public release are owner actions, covered by the separate owner publishing runbook (DC-054).
+This runbook takes one commit and produces signed iOS and Android release candidates, each traceable to that commit. It ends with release candidates, a manifest and checksums. **It never submits to a store.** Submission, store review and public release are owner actions, covered by the separate owner publishing runbook ([owner-publishing.md](owner-publishing.md), DC-054).
 
 ## 1. What the repository already enforces
 

@@ -1,0 +1,4 @@
+$ node docs/evidence/dc033/check-links.mjs
+checked 263 links and evidence references
+PASS
+exit 0

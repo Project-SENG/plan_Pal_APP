@@ -1,0 +1,7 @@
+$ npx jest release-config
+
+Test Suites: 2 passed, 2 total
+Tests:       20 passed, 20 total
+Snapshots:   0 total
+Time:        1.804 s
+Ran all test suites matching release-config in 2 projects.

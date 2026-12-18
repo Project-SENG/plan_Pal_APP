@@ -1,0 +1,4 @@
+$ node scripts/release-build.mjs --profile production --dry-run   (rehearsal values, not real accounts)
+build: npx --yes eas-cli@18 build --profile production --platform all --non-interactive --wait --json > release/production/builds.json
+dry run: preconditions met, nothing sent to EAS
+exit 0

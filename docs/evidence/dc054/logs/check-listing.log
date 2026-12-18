@@ -1,0 +1,10 @@
+$ node docs/evidence/dc043/check-listing.mjs
+Name: 8/30
+Subtitle: 25/30
+Promotional text: 103/170
+Keywords: 57/100
+App name: 8/30
+Short description: 63/80
+Description: 811/4000
+What's New: 14/4000
+PASS: 8 fields within limits, no banned names, no BLOCKED claims
