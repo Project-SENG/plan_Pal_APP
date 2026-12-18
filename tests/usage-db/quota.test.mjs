@@ -234,11 +234,13 @@ describe('classification jobs', () => {
     expect(quota).toEqual([{ unit: 'ai_job', used: 1 }, { unit: 'token', used: 4500 }]);
   });
 
-  it('cancels the job without a provider call when the owner is over quota', async () => {
+  it('holds the job for review without a provider call when the owner is over quota', async () => {
     const [governor] = env.governors({ owner: { aiJobsPerDay: 0 } });
-    expect(await runNext(worker(governor))).toBe('cancelled');
+    expect(await runNext(worker(governor))).toBe('held');
     expect(calls.n).toBe(0);
-    expect((await env.sql('SELECT state FROM jobs'))[0].state).toBe('cancelled');
+    const [job] = await env.sql('SELECT state, error FROM jobs');
+    expect(job.state).toBe('held');
+    expect(job.error.error.code).toBe('QUOTA_EXHAUSTED');
     expect(await env.sql('SELECT 1 FROM usage_events')).toEqual([]);
   });
 

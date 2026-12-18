@@ -3004,6 +3004,7 @@
           "enum": [
             "queued",
             "running",
+            "held",
             "succeeded",
             "failed",
             "cancelled"
@@ -3103,7 +3104,10 @@
           "if": {
             "properties": {
               "state": {
-                "const": "failed"
+                "enum": [
+                  "failed",
+                  "held"
+                ]
               }
             }
           },
@@ -3192,6 +3196,147 @@
           }
         }
       ]
+    },
+    "JobPage": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ReviewJob"
+          }
+        },
+        "truncated": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "items",
+        "truncated"
+      ],
+      "additionalProperties": false
+    },
+    "UsageDashboard": {
+      "type": "object",
+      "properties": {
+        "generated_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,6})?Z$"
+        },
+        "threshold_micros": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "today_micros": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "over_budget": {
+          "type": "boolean"
+        },
+        "protection": {
+          "type": "object",
+          "properties": {
+            "active": {
+              "type": "boolean"
+            },
+            "trip_count": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "last_reason": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 1000
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "active",
+            "trip_count",
+            "last_reason"
+          ],
+          "additionalProperties": false
+        },
+        "spend": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "day": {
+                "type": "string",
+                "minLength": 10,
+                "maxLength": 10
+              },
+              "provider": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 100
+              },
+              "model": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "unit": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 100
+              },
+              "price_version": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 100
+              },
+              "basis": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 100
+              },
+              "quantity": {
+                "type": "number",
+                "minimum": 0
+              },
+              "cost_micros": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "events": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "day",
+              "provider",
+              "model",
+              "unit",
+              "price_version",
+              "basis",
+              "quantity",
+              "cost_micros",
+              "events"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "generated_at",
+        "threshold_micros",
+        "today_micros",
+        "over_budget",
+        "protection",
+        "spend"
+      ],
+      "additionalProperties": false
     },
     "JobResult": {
       "oneOf": [
@@ -3396,6 +3541,238 @@
         },
         {
           "$ref": "#/$defs/PlanCreate"
+        }
+      ]
+    },
+    "ReviewJob": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "owner_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "kind": {
+          "enum": [
+            "classification",
+            "transcription",
+            "planning"
+          ]
+        },
+        "state": {
+          "enum": [
+            "queued",
+            "running",
+            "held",
+            "succeeded",
+            "failed",
+            "cancelled"
+          ]
+        },
+        "source_version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "context_version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "attempt": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "max_attempts": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "result": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/JobResult"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "error": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ErrorEnvelope"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,6})?Z$"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,6})?Z$"
+        },
+        "task_title": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "owner_id",
+        "version",
+        "kind",
+        "state",
+        "source_version",
+        "context_version",
+        "attempt",
+        "max_attempts",
+        "result",
+        "error",
+        "created_at",
+        "updated_at",
+        "task_title"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "state": {
+                "const": "succeeded"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "result": {
+                "$ref": "#/$defs/JobResult"
+              },
+              "error": {
+                "type": "null"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "result": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "state": {
+                "enum": [
+                  "failed",
+                  "held"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "error": {
+                "$ref": "#/$defs/ErrorEnvelope"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "error": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "classification"
+              },
+              "state": {
+                "const": "succeeded"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "result": {
+                "properties": {
+                  "kind": {
+                    "const": "classification"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "transcription"
+              },
+              "state": {
+                "const": "succeeded"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "result": {
+                "properties": {
+                  "kind": {
+                    "const": "transcription"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "planning"
+              },
+              "state": {
+                "const": "succeeded"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "result": {
+                "properties": {
+                  "kind": {
+                    "const": "planning"
+                  }
+                }
+              }
+            }
+          }
         }
       ]
     },

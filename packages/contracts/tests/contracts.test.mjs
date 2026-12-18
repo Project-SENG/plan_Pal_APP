@@ -20,6 +20,7 @@ test('Section 8 route coverage plus explicit list/job/consent/deletion additions
     'get /availability','post /availability','delete /availability/{id}', 'get /schedule','post /schedule','patch /schedule/{id}','delete /schedule/{id}',
     'post /plans','post /plans/{id}/apply','post /transcriptions','post /commands/interpret','patch /commands/{id}','post /commands/{id}/confirm',
     'get /lists','post /lists','patch /lists/{id}','delete /lists/{id}', 'get /jobs/{id}','delete /jobs/{id}',
+    'get /jobs/review','post /jobs/{id}/retry','get /usage/dashboard',
     'get /consents','patch /consents','post /account/deletion','post /account/deletion-requests','post /account/deletion-requests/verify','get /account/deletion-requests/{receipt_id}',
   ];
   assert.deepEqual(operations.map(op => `${op.method} ${op.path}`).sort(), required.sort());

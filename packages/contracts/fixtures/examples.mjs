@@ -21,6 +21,7 @@ export const draft = { id: ids.command, owner_id: ids.owner, intent: 'create_tas
 export const receipt = { receipt_id: ids.job, state: 'requested', requested_at: t, completed_at: null };
 export const error = { error: { code: 'VALIDATION_ERROR', message: 'Invalid field.', requestId: 'synthetic-request-1', fieldErrors: [{ field: 'title', message: 'Required.' }] } };
 export const job = { id: ids.job, owner_id: ids.owner, version: 1, kind: 'classification', state: 'queued', source_version: 2, context_version: 1, attempt: 0, max_attempts: 3, result: null, error: null, created_at: t, updated_at: t };
+const heldJob = { ...job, state: 'held', error: { error: { code: 'QUOTA_EXHAUSTED', message: 'Your daily AI quota is used up.', requestId: 'synthetic-request-2' } }, task_title: 'Submit assignment' };
 export const responseExamples = {
   UserProfile: profile, Task: task, TaskPage: { items: [task], nextCursor: null },
   TaskDetail: { task, classification, block: null }, Classification: classified,
@@ -31,6 +32,8 @@ export const responseExamples = {
   PlanProposal: plan, AppliedPlan: { proposal_id: ids.plan, blocks: [block], schedule_version: 2 },
   Transcription: { text: 'Create a task to submit assignment.' }, CommandDraft: draft,
   CommandResult: { kind: 'task', value: task }, List: list, ListPage: { items: [list] }, Job: job,
+  JobPage: { items: [heldJob], truncated: false },
+  UsageDashboard: { generated_at: t, threshold_micros: 5_000_000, today_micros: 1_250_000, over_budget: false, protection: { active: false, trip_count: 0, last_reason: null }, spend: [] },
   Consent: { owner_id: ids.owner, version: 1, ai_sharing: false, document_version: 'fixture-only-v1', granted_at: null, revoked_at: null },
   DeletionReceipt: receipt, PublicDeletionAcknowledgment: { message: 'If the request is eligible, verification instructions will be sent.' },
 };

@@ -8,6 +8,8 @@ import type { Client } from '../domain/http.js';
 import { currentTraceId } from '../../observability/trace.js';
 
 export const KIND = 'classification';
+/** Columns of a job as the API returns it (no lease token). */
+export const JOB_COLUMNS = 'id, owner_id, version, kind, state, source_version, context_version, attempt, max_attempts, result, error, created_at, updated_at';
 
 export type QueueLimits = Readonly<{
   maxAttempts: number;
@@ -69,11 +71,11 @@ export async function enqueueClassification(
     return { outcome: 'existing', id: active.id };
   }
   if (active) await cancelRows(client, owner, active.id);
-  const counts = (await client.query<{ own: number; total: number }>(`
-    SELECT (SELECT count(*)::int FROM jobs WHERE owner_id=$1 AND state IN ('queued','running')) AS own,
-      (SELECT count(*)::int FROM (SELECT 1 FROM jobs WHERE kind=$2 AND state='queued' LIMIT $3) q) AS total`,
-  [owner, KIND, limits.total])).rows[0]!;
-  if (counts.own >= limits.perOwner || counts.total >= limits.total) return { outcome: 'full' };
+  if (!await hasRoom(client, owner, limits, taskId)) return { outcome: 'full' };
+  // A job held for review belongs to an older attempt; the new job replaces it.
+  await client.query(`
+    UPDATE jobs SET state='cancelled', error=NULL, lease_token=NULL, lease_expires_at=NULL, version=version+1, updated_at=now()
+    WHERE owner_id=$1 AND kind=$2 AND task_id=$3 AND state='held'`, [owner, KIND, taskId]);
   const { rows } = await client.query<{ id: string }>(`
     INSERT INTO jobs(owner_id, kind, state, task_id, source_version, context_version, max_attempts, trace_id)
     VALUES ($1,$2,'queued',$3,$4,$5,$6,$7) RETURNING id`, [owner, KIND, taskId, sourceVersion, contextVersion, limits.maxAttempts, currentTraceId()]);
@@ -81,16 +83,73 @@ export async function enqueueClassification(
   return { outcome: 'queued', id: rows[0]!.id };
 }
 
-async function cancelRows(client: Client, owner: string, id: string) {
-  return client.query<{ task_id: string | null }>(`
-    UPDATE jobs SET state='cancelled', lease_token=NULL, lease_expires_at=NULL, version=version+1, updated_at=now()
-    WHERE owner_id=$1 AND id=$2 AND state IN ('queued','running') RETURNING task_id`, [owner, id]);
+/**
+ * Room for one more active job. Held jobs count against the owner too, so they cannot
+ * pile up past the limit. The task's own held job is left out: it is being replaced or retried.
+ */
+async function hasRoom(client: Client, owner: string, limits: QueueLimits, taskId: string) {
+  const counts = (await client.query<{ own: number; total: number }>(`
+    SELECT (SELECT count(*)::int FROM jobs WHERE owner_id=$1 AND state IN ('queued','running','held')
+      AND NOT (state='held' AND task_id=$3)) AS own,
+      (SELECT count(*)::int FROM (SELECT 1 FROM jobs WHERE kind=$2 AND state='queued' LIMIT $4) q) AS total`,
+  [owner, KIND, taskId, limits.total])).rows[0]!;
+  return counts.own < limits.perOwner && counts.total < limits.total;
 }
 
-/** Cancel if still active; a finished job is returned unchanged by the caller. */
+async function cancelRows(client: Client, owner: string, id: string) {
+  return client.query<{ task_id: string | null }>(`
+    UPDATE jobs SET state='cancelled', error=NULL, lease_token=NULL, lease_expires_at=NULL, version=version+1, updated_at=now()
+    WHERE owner_id=$1 AND id=$2 AND state IN ('queued','running','held') RETURNING task_id`, [owner, id]);
+}
+
+/** Cancel if still active or held for review (dismissing it); a finished job is returned unchanged by the caller. */
 export async function cancelJob(client: Client, owner: string, id: string) {
   const taskId = (await cancelRows(client, owner, id)).rows[0]?.task_id;
-  if (taskId) await settlePending(client, owner, taskId, 'manual_required');
+  if (!taskId) return;
+  // Another job for the same task may still be working on it; the task is not settled then.
+  const live = (await client.query(`
+    SELECT 1 FROM jobs WHERE owner_id=$1 AND kind=$2 AND task_id=$3 AND state IN ('queued','running')`, [owner, KIND, taskId])).rows[0];
+  if (!live) await settlePending(client, owner, taskId, 'manual_required');
+}
+
+/** DC-048: the owner's usage quota is used up. The job waits in the review queue; it is not retried by itself. */
+export async function holdJob(client: Client, lease: Lease, message: string) {
+  const error = { error: { code: 'QUOTA_EXHAUSTED', message, requestId: lease.id } };
+  const done = await client.query(`
+    UPDATE jobs SET state='held', error=$3::jsonb, lease_token=NULL, lease_expires_at=NULL, version=version+1, updated_at=now()
+    WHERE id=$1 AND lease_token=$2 AND state='running'`, [lease.id, lease.token, JSON.stringify(error)]);
+  if (done.rowCount) await settlePending(client, lease.owner_id, lease.task_id, 'manual_required');
+  return Boolean(done.rowCount);
+}
+
+export const REVIEW_LIMIT = 50;
+
+/** Held jobs for one owner, newest first, with the task title so each row can be recognised. */
+export async function listHeldJobs(client: Client, owner: string) {
+  const rows = (await client.query<{ value: unknown }>(`
+    SELECT to_jsonb(item) AS value FROM (SELECT ${JOB_COLUMNS},
+      (SELECT t.title FROM tasks t WHERE t.owner_id=jobs.owner_id AND t.id=jobs.task_id) AS task_title
+    FROM jobs WHERE owner_id=$1 AND state='held' ORDER BY updated_at DESC, id LIMIT ${REVIEW_LIMIT + 1}) item`, [owner])).rows.map(row => row.value);
+  return { items: rows.slice(0, REVIEW_LIMIT), truncated: rows.length > REVIEW_LIMIT };
+}
+
+export type RetryOutcome = 'queued' | 'not_held' | 'active' | 'full';
+
+/** Return a held job to the queue. The owner's profile lock is taken by the caller. */
+export async function retryHeldJob(client: Client, owner: string, id: string, limits: QueueLimits = DEFAULT_QUEUE_LIMITS): Promise<RetryOutcome> {
+  const job = (await client.query<{ task_id: string | null }>(`
+    SELECT task_id FROM jobs WHERE owner_id=$1 AND id=$2 AND state='held' FOR UPDATE`, [owner, id])).rows[0];
+  if (!job?.task_id) return 'not_held';
+  const busy = (await client.query(`
+    SELECT 1 FROM jobs WHERE owner_id=$1 AND kind=$2 AND task_id=$3 AND state IN ('queued','running')`, [owner, KIND, job.task_id])).rows[0];
+  if (busy) return 'active';
+  if (!await hasRoom(client, owner, limits, job.task_id)) return 'full';
+  await client.query(`
+    UPDATE jobs SET state='queued', attempt=0, error=NULL, available_at=now(), lease_token=NULL, lease_expires_at=NULL,
+      version=version+1, updated_at=now()
+    WHERE id=$1`, [id]);
+  await markPending(client, owner, job.task_id);
+  return 'queued';
 }
 
 export type Lease = { id: string; owner_id: string; task_id: string; attempt: number; max_attempts: number; token: string; trace_id?: string | null };

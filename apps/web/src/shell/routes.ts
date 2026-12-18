@@ -40,6 +40,8 @@ export const APP_ROUTES: readonly RouteDef[] = [
     empty: { title: 'No plan to review', text: 'Build a schedule first. You review it before anything changes.', actions: ['Build schedule'] } },
   { id: 'ai', path: '/ai', title: 'Classify with AI', specGroup: 8,
     empty: { title: 'AI classification is a paid feature', text: 'You can set priorities yourself for free, or upgrade to classify automatically.', actions: ['See plans', 'Set priorities manually'] } },
+  { id: 'review', path: '/review', title: 'AI review queue', specGroup: 8, nav: { group: 'more', label: 'AI review queue', icon: 'spark' },
+    empty: { title: 'Nothing waiting for review', text: 'Tasks wait here when your daily AI classification quota runs out. Retry them when you want.', actions: [] } },
   { id: 'voice', path: '/voice', title: 'Voice capture', specGroup: 8,
     empty: { title: 'Voice capture is a paid feature', text: 'Type tasks for free, or upgrade to speak them.', actions: ['See plans', 'Add task by typing'] } },
   { id: 'plans', path: '/plans', title: 'Plans', specGroup: 9,

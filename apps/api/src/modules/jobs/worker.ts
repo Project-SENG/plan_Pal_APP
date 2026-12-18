@@ -19,7 +19,7 @@ import type { UsageGovernor } from '../usage/governor.js';
 import { refusalFor } from './admission.js';
 import type { ClassificationJobsConfig } from './config.js';
 import {
-  cancelJob, claimJob, failJob, lockExisting, purgeFinished, reapExpired, requeueJob, retryDelayMs, settleOrphans, type Lease,
+  cancelJob, claimJob, failJob, holdJob, lockExisting, purgeFinished, reapExpired, requeueJob, retryDelayMs, settleOrphans, type Lease,
 } from './queue.js';
 
 export type WorkerDeps = {
@@ -32,7 +32,7 @@ export type WorkerDeps = {
   random?: () => number;
   /**
    * DC-048: shared quotas, metering and provider protection. Checked right before every provider call.
-   * Over the owner's quota the job is cancelled (the task keeps manual priority); while the system is
+   * Over the owner's quota the job is held for review (retried only on request); while the system is
    * over capacity or protection is on, the job is queued again with the normal bounded back-off.
    */
   usage?: UsageGovernor;
@@ -43,10 +43,11 @@ export type WorkerDeps = {
 /** Upper-bound token estimates for one classification call (assumption: the provider's usage is not exposed by the adapter). */
 export const CLASSIFICATION_TOKEN_ESTIMATE = { input: 3_000, output: 1_500 } as const;
 
-export type JobOutcome = 'succeeded' | 'failed' | 'retry' | 'cancelled' | 'superseded';
+export type JobOutcome = 'succeeded' | 'failed' | 'retry' | 'cancelled' | 'superseded' | 'held';
 
 class Retry extends Error {}
 class NotAllowed extends Error {}
+class QuotaHeld extends Error {}
 class LeaseLost extends Error {}
 
 function transactor(database: DatabaseDependency) {
@@ -120,7 +121,7 @@ async function execute(deps: WorkerDeps, lease: Lease): Promise<JobOutcome> {
           owner: lease.owner_id, feature: 'classification', model: deps.model ?? 'unknown',
           inputTokens: CLASSIFICATION_TOKEN_ESTIMATE.input, outputTokens: CLASSIFICATION_TOKEN_ESTIMATE.output,
         }) : null;
-        if (reserved && !reserved.ok) throw reserved.refusal.scope === 'owner' ? new NotAllowed() : new Retry();
+        if (reserved && !reserved.ok) throw reserved.refusal.scope === 'owner' ? new QuotaHeld() : new Retry();
         // Every reserved call is settled exactly once, whether the provider answers or throws (the estimate stays visible).
         let result: AdapterResult;
         try { result = await deps.extractEvidence(input); }
@@ -182,6 +183,13 @@ async function execute(deps: WorkerDeps, lease: Lease): Promise<JobOutcome> {
       if (error instanceof NotAllowed) {
         await tx(async (client) => { await holdLease(client, lease); await cancelJob(client, lease.owner_id, lease.id); });
         return 'cancelled';
+      }
+      if (error instanceof QuotaHeld) {
+        await tx(async (client) => {
+          await holdLease(client, lease);
+          await holdJob(client, lease, 'Your automatic classification quota for today is used up. Retry it from the review queue or set the priority yourself.');
+        });
+        return 'held';
       }
       if (!(error instanceof Retry)) logError('job_error', error, { job_id: lease.id });
       return await retry();
