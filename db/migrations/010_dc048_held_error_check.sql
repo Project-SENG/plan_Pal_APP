@@ -1,3 +1,5 @@
+-- contract-approved: SCRUM-82
+-- This drops and recreates a CHECK constraint to WIDEN it. The new rule is looser than the old one: it also lets a held job carry an error. Every row and write that passed the old rule still passes.
 -- DC-048: held jobs carry the same error envelope as failed jobs, so the error/state pairing must allow 'held'.
 -- The original rule was created without a name in migration 002, so PostgreSQL chose it (jobs_check2 on 16). A
 -- different PostgreSQL version may number unnamed checks differently, so the old rule is found by what it says.
