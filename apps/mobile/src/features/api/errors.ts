@@ -26,6 +26,8 @@ export function describeError(error: unknown): string {
       case 'RATE_LIMITED':
       case 'QUOTA_EXHAUSTED':
         return 'Too many requests. Try again in a moment.';
+      case 'UPGRADE_REQUIRED':
+        return 'This version of Plan Pal is no longer supported. Update the app to continue.';
       case 'PROVIDER_UNAVAILABLE':
         return 'The assistant is unavailable right now. You can still work by hand.';
       default:

@@ -51,6 +51,10 @@ jobs:
         run: npm run contracts:check
       - name: Validate DC-002 request and response examples
         run: npm run test:contracts
+      - name: Check DC-051 expand/contract rule against the previous supported build
+        run: |
+          npm run compat:check
+          npm run test:compat
       - run: npm run db:migrate
       - run: npm run db:seed
       - run: npm run test:integration
@@ -84,6 +88,8 @@ jobs:
         run: npm run test:security:db
       - name: Verify DC-041 AI-sharing consent endpoints and server enforcement on isolated PostgreSQL
         run: npm run test:consent:db
+      - name: Verify DC-051 previous supported build against the current API and migrations on isolated PostgreSQL
+        run: npm run test:compat:db
       - name: Verify DC-046 query plans, retention and owner move rehearsal on scratch databases
         run: npm run test:scale:db
       - name: Verify DC-048 distributed quotas, metering, provider protection and the cost model on isolated PostgreSQL

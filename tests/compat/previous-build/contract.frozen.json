@@ -1,0 +1,3624 @@
+{
+ "label": "mobile 0.1.0, API contract 1 (main 55d017e)",
+ "frozen_from_commit": "55d017ed742b6315dcbc342e5faa6cf958605617",
+ "contract_version": 1,
+ "operations": [
+  {
+   "method": "get",
+   "path": "/me",
+   "operationId": "getMe",
+   "request": null,
+   "response": "UserProfile",
+   "status": 200
+  },
+  {
+   "method": "patch",
+   "path": "/me",
+   "operationId": "patchMe",
+   "request": "ProfilePatch",
+   "response": "UserProfile",
+   "status": 200
+  },
+  {
+   "method": "post",
+   "path": "/tasks",
+   "operationId": "createTask",
+   "request": "TaskCreate",
+   "response": "Task",
+   "status": 201
+  },
+  {
+   "method": "get",
+   "path": "/tasks",
+   "operationId": "listTasks",
+   "request": "TaskQuery",
+   "response": "TaskPage",
+   "status": 200
+  },
+  {
+   "method": "get",
+   "path": "/tasks/{id}",
+   "operationId": "getTask",
+   "request": null,
+   "response": "TaskDetail",
+   "status": 200
+  },
+  {
+   "method": "patch",
+   "path": "/tasks/{id}",
+   "operationId": "patchTask",
+   "request": "TaskPatch",
+   "response": "Task",
+   "status": 200
+  },
+  {
+   "method": "delete",
+   "path": "/tasks/{id}",
+   "operationId": "deleteTask",
+   "request": "DeleteQuery",
+   "response": null,
+   "status": 204
+  },
+  {
+   "method": "post",
+   "path": "/tasks/{id}/classify",
+   "operationId": "classifyTask",
+   "request": "ClassifyRequest",
+   "response": "Classification",
+   "status": 200
+  },
+  {
+   "method": "post",
+   "path": "/tasks/{id}/clarify",
+   "operationId": "clarifyTask",
+   "request": "ClarifyRequest",
+   "response": "ClarifyResult",
+   "status": 200
+  },
+  {
+   "method": "patch",
+   "path": "/tasks/{id}/priority",
+   "operationId": "patchPriority",
+   "request": "PriorityPatch",
+   "response": "Classification",
+   "status": 200
+  },
+  {
+   "method": "get",
+   "path": "/availability",
+   "operationId": "listAvailability",
+   "request": "DateRange",
+   "response": "AvailabilityPage",
+   "status": 200
+  },
+  {
+   "method": "post",
+   "path": "/availability",
+   "operationId": "createAvailability",
+   "request": "AvailabilityCreate",
+   "response": "Availability",
+   "status": 201
+  },
+  {
+   "method": "delete",
+   "path": "/availability/{id}",
+   "operationId": "deleteAvailability",
+   "request": "DeleteQuery",
+   "response": null,
+   "status": 204
+  },
+  {
+   "method": "get",
+   "path": "/schedule",
+   "operationId": "getSchedule",
+   "request": "DateRange",
+   "response": "SchedulePage",
+   "status": 200
+  },
+  {
+   "method": "post",
+   "path": "/schedule",
+   "operationId": "createBlock",
+   "request": "ScheduleCreate",
+   "response": "ScheduleBlock",
+   "status": 201
+  },
+  {
+   "method": "patch",
+   "path": "/schedule/{id}",
+   "operationId": "patchBlock",
+   "request": "SchedulePatch",
+   "response": "ScheduleBlock",
+   "status": 200
+  },
+  {
+   "method": "delete",
+   "path": "/schedule/{id}",
+   "operationId": "deleteBlock",
+   "request": "ScheduleDeleteQuery",
+   "response": null,
+   "status": 204
+  },
+  {
+   "method": "post",
+   "path": "/plans",
+   "operationId": "createPlan",
+   "request": "PlanCreate",
+   "response": "PlanProposal",
+   "status": 200
+  },
+  {
+   "method": "post",
+   "path": "/plans/{id}/apply",
+   "operationId": "applyPlan",
+   "request": "PlanApply",
+   "response": "AppliedPlan",
+   "status": 200
+  },
+  {
+   "method": "post",
+   "path": "/transcriptions",
+   "operationId": "transcribe",
+   "request": "TranscriptionUpload",
+   "response": "Transcription",
+   "status": 200
+  },
+  {
+   "method": "post",
+   "path": "/commands/interpret",
+   "operationId": "interpretCommand",
+   "request": "CommandInterpret",
+   "response": "CommandDraft",
+   "status": 200
+  },
+  {
+   "method": "patch",
+   "path": "/commands/{id}",
+   "operationId": "patchCommand",
+   "request": "CommandPatch",
+   "response": "CommandDraft",
+   "status": 200
+  },
+  {
+   "method": "post",
+   "path": "/commands/{id}/confirm",
+   "operationId": "confirmCommand",
+   "request": "CommandConfirm",
+   "response": "CommandResult",
+   "status": 200
+  },
+  {
+   "method": "get",
+   "path": "/lists",
+   "operationId": "listLists",
+   "request": null,
+   "response": "ListPage",
+   "status": 200
+  },
+  {
+   "method": "post",
+   "path": "/lists",
+   "operationId": "createList",
+   "request": "ListCreate",
+   "response": "List",
+   "status": 201
+  },
+  {
+   "method": "patch",
+   "path": "/lists/{id}",
+   "operationId": "patchList",
+   "request": "ListPatch",
+   "response": "List",
+   "status": 200
+  },
+  {
+   "method": "delete",
+   "path": "/lists/{id}",
+   "operationId": "deleteList",
+   "request": "ListDeleteQuery",
+   "response": null,
+   "status": 204
+  },
+  {
+   "method": "get",
+   "path": "/jobs/{id}",
+   "operationId": "getJob",
+   "request": null,
+   "response": "Job",
+   "status": 200
+  },
+  {
+   "method": "delete",
+   "path": "/jobs/{id}",
+   "operationId": "cancelJob",
+   "request": null,
+   "response": "Job",
+   "status": 200
+  },
+  {
+   "method": "get",
+   "path": "/consents",
+   "operationId": "getConsent",
+   "request": null,
+   "response": "Consent",
+   "status": 200
+  },
+  {
+   "method": "patch",
+   "path": "/consents",
+   "operationId": "patchConsent",
+   "request": "ConsentPatch",
+   "response": "Consent",
+   "status": 200
+  },
+  {
+   "method": "post",
+   "path": "/account/deletion",
+   "operationId": "requestAccountDeletion",
+   "request": "DeletionRequest",
+   "response": "DeletionReceipt",
+   "status": 202
+  },
+  {
+   "method": "post",
+   "path": "/account/deletion-requests",
+   "operationId": "requestPublicDeletion",
+   "request": "PublicDeletionRequest",
+   "response": "PublicDeletionAcknowledgment",
+   "status": 202
+  },
+  {
+   "method": "post",
+   "path": "/account/deletion-requests/verify",
+   "operationId": "verifyPublicDeletion",
+   "request": "PublicDeletionVerify",
+   "response": "DeletionReceipt",
+   "status": 202
+  },
+  {
+   "method": "get",
+   "path": "/account/deletion-requests/{receipt_id}",
+   "operationId": "getDeletionReceipt",
+   "request": null,
+   "response": "DeletionReceipt",
+   "status": 200
+  }
+ ],
+ "defs": {
+  "UUID": {
+   "type": "string",
+   "format": "uuid"
+  },
+  "UTCInstant": {
+   "type": "string",
+   "format": "date-time",
+   "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,6})?Z$"
+  },
+  "Version": {
+   "type": "integer",
+   "minimum": 1
+  },
+  "Quadrant": {
+   "enum": [
+    "Q1",
+    "Q2",
+    "Q3",
+    "Q4"
+   ]
+  },
+  "ClassificationState": {
+   "enum": [
+    "manual_required",
+    "pending",
+    "classified",
+    "needs_clarification",
+    "failed"
+   ]
+  },
+  "IdempotencyKey": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 200,
+   "pattern": "^[A-Za-z0-9._:-]+$"
+  },
+  "Timezone": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 100,
+   "description": "IANA timezone verified server-side against the runtime timezone database; UTC allowed."
+  },
+  "Goal": {
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "format": "uuid"
+    },
+    "title": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 120,
+     "pattern": "\\S"
+    },
+    "description": {
+     "anyOf": [
+      {
+       "type": "string",
+       "minLength": 0,
+       "maxLength": 2000
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "active": {
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "id",
+    "title",
+    "description",
+    "active"
+   ],
+   "additionalProperties": false
+  },
+  "Responsibility": {
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "format": "uuid"
+    },
+    "title": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 120,
+     "pattern": "\\S"
+    },
+    "description": {
+     "anyOf": [
+      {
+       "type": "string",
+       "minLength": 0,
+       "maxLength": 2000
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "active": {
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "id",
+    "title",
+    "description",
+    "active"
+   ],
+   "additionalProperties": false
+  },
+  "UserProfile": {
+   "type": "object",
+   "properties": {
+    "owner_id": {
+     "type": "string",
+     "format": "uuid"
+    },
+    "version": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "timezone": {
+     "$ref": "#/$defs/Timezone"
+    },
+    "goals": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/Goal"
+     }
+    },
+    "responsibilities": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/Responsibility"
+     }
+    },
+    "context_version": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "planning_gap_minutes": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 60
+    }
+   },
+   "required": [
+    "owner_id",
+    "version",
+    "timezone",
+    "goals",
+    "responsibilities",
+    "context_version",
+    "planning_gap_minutes"
+   ],
+   "additionalProperties": false
+  },
+  "ProfilePatch": {
+   "type": "object",
+   "properties": {
+    "expected_version": {
+     "$ref": "#/$defs/Version"
+    },
+    "timezone": {
+     "$ref": "#/$defs/Timezone"
+    },
+    "goals": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/Goal"
+     }
+    },
+    "responsibilities": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/Responsibility"
+     }
+    },
+    "planning_gap_minutes": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 60
+    }
+   },
+   "required": [
+    "expected_version"
+   ],
+   "additionalProperties": false,
+   "minProperties": 2
+  },
+  "List": {
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "format": "uuid"
+    },
+    "owner_id": {
+     "type": "string",
+     "format": "uuid"
+    },
+    "version": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "name": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 80,
+     "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+    },
+    "sort_order": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "archived_at": {
+     "anyOf": [
+      {
+       "type": "string",
+       "format": "date-time",
+       "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,6})?Z$"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "is_inbox": {
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "id",
+    "owner_id",
+    "version",
+    "name",
+    "sort_order",
+    "archived_at",
+    "is_inbox"
+   ],
+   "additionalProperties": false
+  },
+  "ListCreate": {
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 80,
+     "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+    },
+    "sort_order": {
+     "type": "integer",
+     "minimum": 0
+    }
+   },
+   "required": [
+    "name"
+   ],
+   "additionalProperties": false
+  },
+  "ListPatch": {
+   "type": "object",
+   "properties": {
+    "expected_version": {
+     "$ref": "#/$defs/Version"
+    },
+    "name": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 80,
+     "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+    },
+    "sort_order": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "archived_at": {
+     "anyOf": [
+      {
+       "type": "string",
+       "format": "date-time",
+       "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,6})?Z$"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    }
+   },
+   "required": [
+    "expected_version"
+   ],
+   "additionalProperties": false,
+   "minProperties": 2
+  },
+  "ListDeleteQuery": {
+   "type": "object",
+   "properties": {
+    "expected_version": {
+     "$ref": "#/$defs/Version"
+    },
+    "target_list_id": {
+     "type": "string",
+     "format": "uuid"
+    },
+    "expected_target_version": {
+     "type": "integer",
+     "minimum": 1
+    }
+   },
+   "required": [
+    "expected_version"
+   ],
+   "additionalProperties": false,
+   "dependentRequired": {
+    "target_list_id": [
+     "expected_target_version"
+    ],
+    "expected_target_version": [
+     "target_list_id"
+    ]
+   }
+  },
+  "Task": {
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "format": "uuid"
+    },
+    "owner_id": {
+     "type": "string",
+     "format": "uuid"
+    },
+    "version": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "title": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 120,
+     "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+    },
+    "notes": {
+     "type": "string",
+     "minLength": 0,
+     "maxLength": 2000
+    },
+    "duration_minutes": {
+     "anyOf": [
+      {
+       "type": "integer",
+       "minimum": 15,
+       "maximum": 480
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "due_at": {
+     "anyOf": [
+      {
+       "type": "string",
+       "format": "date-time",
+       "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,6})?Z$"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "goal_id": {
+     "anyOf": [
+      {
+       "type": "string",
+       "format": "uuid"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "consequence": {
+     "anyOf": [
+      {
+       "type": "string",
+       "minLength": 0,
+       "maxLength": 500
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "list_id": {
+     "type": "string",
+     "format": "uuid"
+    },
+    "status": {
+     "enum": [
+      "open",
+      "completed"
+     ]
+    },
+    "classification_status": {
+     "enum": [
+      "manual_required",
+      "pending",
+      "classified",
+      "needs_clarification",
+      "failed"
+     ]
+    },
+    "created_at": {
+     "type": "string",
+     "format": "date-time",
+     "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,6})?Z$"
+    },
+    "updated_at": {
+     "type": "string",
+     "format": "date-time",
+     "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,6})?Z$"
+    },
+    "completed_at": {
+     "anyOf": [
+      {
+       "type": "string",
+       "format": "date-time",
+       "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,6})?Z$"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    }
+   },
+   "required": [
+    "id",
+    "owner_id",
+    "version",
+    "title",
+    "notes",
+    "duration_minutes",
+    "due_at",
+    "goal_id",
+    "consequence",
+    "list_id",
+    "status",
+    "classification_status",
+    "created_at",
+    "updated_at",
+    "completed_at"
+   ],
+   "additionalProperties": false,
+   "allOf": [
+    {
+     "if": {
+      "properties": {
+       "status": {
+        "const": "completed"
+       }
+      }
+     },
+     "then": {
+      "properties": {
+       "completed_at": {
+        "type": "string",
+        "format": "date-time",
+        "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,6})?Z$"
+       }
+      }
+     },
+     "else": {
+      "properties": {
+       "completed_at": {
+        "type": "null"
+       }
+      }
+     }
+    }
+   ]
+  },
+  "TaskCreate": {
+   "type": "object",
+   "properties": {
+    "title": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 120,
+     "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+    },
+    "notes": {
+     "type": "string",
+     "minLength": 0,
+     "maxLength": 2000
+    },
+    "duration_minutes": {
+     "anyOf": [
+      {
+       "type": "integer",
+       "minimum": 15,
+       "maximum": 480
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "due_at": {
+     "anyOf": [
+      {
+       "type": "string",
+       "format": "date-time",
+       "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,6})?Z$"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "goal_id": {
+     "anyOf": [
+      {
+       "type": "string",
+       "format": "uuid"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "consequence": {
+     "anyOf": [
+      {
+       "type": "string",
+       "minLength": 0,
+       "maxLength": 500
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "list_id": {
+     "type": "string",
+     "format": "uuid"
+    }
+   },
+   "required": [
+    "title"
+   ],
+   "additionalProperties": false
+  },
+  "TaskEditFields": {
+   "type": "object",
+   "properties": {
+    "title": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 120,
+     "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+    },
+    "notes": {
+     "type": "string",
+     "minLength": 0,
+     "maxLength": 2000
+    },
+    "duration_minutes": {
+     "anyOf": [
+      {
+       "type": "integer",
+       "minimum": 15,
+       "maximum": 480
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "due_at": {
+     "anyOf": [
+      {
+       "type": "string",
+       "format": "date-time",
+       "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,6})?Z$"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "goal_id": {
+     "anyOf": [
+      {
+       "type": "string",
+       "format": "uuid"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "consequence": {
+     "anyOf": [
+      {
+       "type": "string",
+       "minLength": 0,
+       "maxLength": 500
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "list_id": {
+     "type": "string",
+     "format": "uuid"
+    },
+    "status": {
+     "enum": [
+      "open",
+      "completed"
+     ]
+    }
+   },
+   "required": [],
+   "additionalProperties": false,
+   "minProperties": 1
+  },
+  "TaskPatch": {
+   "type": "object",
+   "properties": {
+    "expected_version": {
+     "$ref": "#/$defs/Version"
+    },
+    "title": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 120,
+     "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+    },
+    "notes": {
+     "type": "string",
+     "minLength": 0,
+     "maxLength": 2000
+    },
+    "duration_minutes": {
+     "anyOf": [
+      {
+       "type": "integer",
+       "minimum": 15,
+       "maximum": 480
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "due_at": {
+     "anyOf": [
+      {
+       "type": "string",
+       "format": "date-time",
+       "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,6})?Z$"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "goal_id": {
+     "anyOf": [
+      {
+       "type": "string",
+       "format": "uuid"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "consequence": {
+     "anyOf": [
+      {
+       "type": "string",
+       "minLength": 0,
+       "maxLength": 500
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "list_id": {
+     "type": "string",
+     "format": "uuid"
+    },
+    "status": {
+     "enum": [
+      "open",
+      "completed"
+     ]
+    }
+   },
+   "required": [
+    "expected_version"
+   ],
+   "additionalProperties": false,
+   "minProperties": 2
+  },
+  "TaskQuery": {
+   "type": "object",
+   "properties": {
+    "status": {
+     "enum": [
+      "open",
+      "completed"
+     ]
+    },
+    "q": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 200
+    },
+    "quadrant": {
+     "enum": [
+      "Q1",
+      "Q2",
+      "Q3",
+      "Q4"
+     ]
+    },
+    "list_id": {
+     "type": "string",
+     "format": "uuid"
+    },
+    "limit": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 50
+    },
+    "cursor": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 2048
+    }
+   },
+   "required": [],
+   "additionalProperties": false
+  },
+  "TaskPage": {
+   "type": "object",
+   "properties": {
+    "items": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/Task"
+     },
+     "maxItems": 50
+    },
+    "nextCursor": {
+     "anyOf": [
+      {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 2048
+      },
+      {
+       "type": "null"
+      }
+     ]
+    }
+   },
+   "required": [
+    "items",
+    "nextCursor"
+   ],
+   "additionalProperties": false
+  },
+  "PriorityPatch": {
+   "type": "object",
+   "properties": {
+    "expected_version": {
+     "$ref": "#/$defs/Version"
+    },
+    "important": {
+     "type": "boolean"
+    },
+    "urgent": {
+     "type": "boolean"
+    },
+    "important_lock": {
+     "type": "boolean"
+    },
+    "urgent_lock": {
+     "type": "boolean"
+    },
+    "quadrant": {
+     "enum": [
+      "Q1",
+      "Q2",
+      "Q3",
+      "Q4"
+     ]
+    }
+   },
+   "required": [
+    "expected_version"
+   ],
+   "additionalProperties": false,
+   "anyOf": [
+    {
+     "required": [
+      "important"
+     ]
+    },
+    {
+     "required": [
+      "urgent"
+     ]
+    },
+    {
+     "required": [
+      "quadrant"
+     ]
+    },
+    {
+     "required": [
+      "important_lock"
+     ]
+    },
+    {
+     "required": [
+      "urgent_lock"
+     ]
+    }
+   ],
+   "allOf": [
+    {
+     "if": {
+      "properties": {
+       "quadrant": {
+        "const": "Q1"
+       }
+      },
+      "required": [
+       "quadrant"
+      ]
+     },
+     "then": {
+      "properties": {
+       "important": {
+        "const": true
+       },
+       "urgent": {
+        "const": true
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "quadrant": {
+        "const": "Q2"
+       }
+      },
+      "required": [
+       "quadrant"
+      ]
+     },
+     "then": {
+      "properties": {
+       "important": {
+        "const": true
+       },
+       "urgent": {
+        "const": false
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "quadrant": {
+        "const": "Q3"
+       }
+      },
+      "required": [
+       "quadrant"
+      ]
+     },
+     "then": {
+      "properties": {
+       "important": {
+        "const": false
+       },
+       "urgent": {
+        "const": true
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "quadrant": {
+        "const": "Q4"
+       }
+      },
+      "required": [
+       "quadrant"
+      ]
+     },
+     "then": {
+      "properties": {
+       "important": {
+        "const": false
+       },
+       "urgent": {
+        "const": false
+       }
+      }
+     }
+    }
+   ]
+  },
+  "GoalMatch": {
+   "type": "object",
+   "properties": {
+    "goal_id": {
+     "type": "string",
+     "format": "uuid"
+    },
+    "reason": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 500
+    }
+   },
+   "required": [
+    "goal_id",
+    "reason"
+   ],
+   "additionalProperties": false
+  },
+  "EvidenceFlag": {
+   "type": "object",
+   "properties": {
+    "value": {
+     "anyOf": [
+      {
+       "type": "boolean"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "evidence": {
+     "anyOf": [
+      {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 2000
+      },
+      {
+       "type": "null"
+      }
+     ]
+    }
+   },
+   "required": [
+    "value",
+    "evidence"
+   ],
+   "additionalProperties": false,
+   "if": {
+    "properties": {
+     "value": {
+      "const": true
+     }
+    },
+    "required": [
+     "value"
+    ]
+   },
+   "then": {
+    "properties": {
+     "evidence": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2000
+     }
+    }
+   }
+  },
+  "Evidence": {
+   "type": "object",
+   "properties": {
+    "goal_matches": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/GoalMatch"
+     },
+     "maxItems": 5
+    },
+    "critical_obligation": {
+     "$ref": "#/$defs/EvidenceFlag"
+    },
+    "explicit_low_impact": {
+     "$ref": "#/$defs/EvidenceFlag"
+    },
+    "deadline_candidate": {
+     "anyOf": [
+      {
+       "type": "string",
+       "format": "date-time",
+       "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,6})?Z$"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "time_sensitive_consequence": {
+     "$ref": "#/$defs/EvidenceFlag"
+    },
+    "duration_candidate_minutes": {
+     "anyOf": [
+      {
+       "type": "integer",
+       "minimum": 15,
+       "maximum": 480
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "ambiguities": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 500
+     }
+    }
+   },
+   "required": [
+    "goal_matches",
+    "critical_obligation",
+    "explicit_low_impact",
+    "deadline_candidate",
+    "time_sensitive_consequence",
+    "duration_candidate_minutes",
+    "ambiguities"
+   ],
+   "additionalProperties": false
+  },
+  "Classification": {
+   "type": "object",
+   "properties": {
+    "task_id": {
+     "type": "string",
+     "format": "uuid"
+    },
+    "important": {
+     "anyOf": [
+      {
+       "type": "boolean"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "urgent": {
+     "anyOf": [
+      {
+       "type": "boolean"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "quadrant": {
+     "anyOf": [
+      {
+       "enum": [
+        "Q1",
+        "Q2",
+        "Q3",
+        "Q4"
+       ]
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "state": {
+     "enum": [
+      "manual_required",
+      "pending",
+      "classified",
+      "needs_clarification",
+      "failed"
+     ]
+    },
+    "source": {
+     "anyOf": [
+      {
+       "enum": [
+        "manual",
+        "evidence_policy"
+       ]
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "explanation": {
+     "type": "string",
+     "minLength": 0,
+     "maxLength": 2000
+    },
+    "reason_codes": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100
+     },
+     "uniqueItems": true
+    },
+    "evidence_refs": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2000
+     }
+    },
+    "policy_version": {
+     "anyOf": [
+      {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 100
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "context_version": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "model_id": {
+     "anyOf": [
+      {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 200
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "classified_at": {
+     "anyOf": [
+      {
+       "type": "string",
+       "format": "date-time",
+       "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,6})?Z$"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "important_lock": {
+     "type": "boolean"
+    },
+    "urgent_lock": {
+     "type": "boolean"
+    },
+    "stale": {
+     "type": "boolean"
+    },
+    "evidence": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/Evidence"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    }
+   },
+   "required": [
+    "task_id",
+    "important",
+    "urgent",
+    "quadrant",
+    "state",
+    "source",
+    "explanation",
+    "reason_codes",
+    "evidence_refs",
+    "policy_version",
+    "context_version",
+    "model_id",
+    "classified_at",
+    "important_lock",
+    "urgent_lock",
+    "stale",
+    "evidence"
+   ],
+   "additionalProperties": false,
+   "allOf": [
+    {
+     "if": {
+      "properties": {
+       "quadrant": {
+        "const": "Q1"
+       }
+      },
+      "required": [
+       "quadrant"
+      ]
+     },
+     "then": {
+      "properties": {
+       "important": {
+        "const": true
+       },
+       "urgent": {
+        "const": true
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "quadrant": {
+        "const": "Q2"
+       }
+      },
+      "required": [
+       "quadrant"
+      ]
+     },
+     "then": {
+      "properties": {
+       "important": {
+        "const": true
+       },
+       "urgent": {
+        "const": false
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "quadrant": {
+        "const": "Q3"
+       }
+      },
+      "required": [
+       "quadrant"
+      ]
+     },
+     "then": {
+      "properties": {
+       "important": {
+        "const": false
+       },
+       "urgent": {
+        "const": true
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "quadrant": {
+        "const": "Q4"
+       }
+      },
+      "required": [
+       "quadrant"
+      ]
+     },
+     "then": {
+      "properties": {
+       "important": {
+        "const": false
+       },
+       "urgent": {
+        "const": false
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "quadrant": {
+        "type": "null"
+       }
+      },
+      "required": [
+       "quadrant"
+      ]
+     },
+     "then": {
+      "anyOf": [
+       {
+        "properties": {
+         "important": {
+          "type": "null"
+         }
+        }
+       },
+       {
+        "properties": {
+         "urgent": {
+          "type": "null"
+         }
+        }
+       }
+      ]
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "state": {
+        "const": "classified"
+       }
+      },
+      "required": [
+       "state"
+      ]
+     },
+     "then": {
+      "properties": {
+       "quadrant": {
+        "enum": [
+         "Q1",
+         "Q2",
+         "Q3",
+         "Q4"
+        ]
+       },
+       "source": {
+        "enum": [
+         "manual",
+         "evidence_policy"
+        ]
+       },
+       "classified_at": {
+        "type": "string",
+        "format": "date-time",
+        "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,6})?Z$"
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "state": {
+        "const": "manual_required"
+       }
+      },
+      "required": [
+       "state"
+      ]
+     },
+     "then": {
+      "properties": {
+       "quadrant": {
+        "type": "null"
+       },
+       "source": {
+        "type": "null"
+       }
+      }
+     }
+    }
+   ]
+  },
+  "ClassifyRequest": {
+   "type": "object",
+   "properties": {
+    "expected_version": {
+     "$ref": "#/$defs/Version"
+    }
+   },
+   "required": [
+    "expected_version"
+   ],
+   "additionalProperties": false
+  },
+  "ClarificationAnswer": {
+   "type": "object",
+   "properties": {
+    "question_id": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 100
+    },
+    "answer": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 2000
+    }
+   },
+   "required": [
+    "question_id",
+    "answer"
+   ],
+   "additionalProperties": false
+  },
+  "ClarifyRequest": {
+   "type": "object",
+   "properties": {
+    "expected_version": {
+     "$ref": "#/$defs/Version"
+    },
+    "answers": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/ClarificationAnswer"
+     },
+     "minItems": 1
+    }
+   },
+   "required": [
+    "expected_version",
+    "answers"
+   ],
+   "additionalProperties": false
+  },
+  "TaskDetail": {
+   "type": "object",
+   "properties": {
+    "task": {
+     "$ref": "#/$defs/Task"
+    },
+    "classification": {
+     "$ref": "#/$defs/Classification"
+    },
+    "block": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/ScheduleBlock"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    }
+   },
+   "required": [
+    "task",
+    "classification",
+    "block"
+   ],
+   "additionalProperties": false
+  },
+  "ClarifyResult": {
+   "type": "object",
+   "properties": {
+    "task": {
+     "$ref": "#/$defs/Task"
+    },
+    "classification": {
+     "$ref": "#/$defs/Classification"
+    }
+   },
+   "required": [
+    "task",
+    "classification"
+   ],
+   "additionalProperties": false
+  },
+  "Availability": {
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "format": "uuid"
+    },
+    "owner_id": {
+     "type": "string",
+     "format": "uuid"
+    },
+    "version": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "start_at": {
+     "type": "string",
+     "format": "date-time",
+     "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,6})?Z$"
+    },
+    "end_at": {
+     "type": "string",
+     "format": "date-time",
+     "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,6})?Z$"
+    }
+   },
+   "required": [
+    "id",
+    "owner_id",
+    "version",
+    "start_at",
+    "end_at"
+   ],
+   "additionalProperties": false
+  },
+  "AvailabilityCreate": {
+   "type": "object",
+   "properties": {
+    "start_at": {
+     "type": "string",
+     "format": "date-time",
+     "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,6})?Z$"
+    },
+    "end_at": {
+     "type": "string",
+     "format": "date-time",
+     "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,6})?Z$"
+    }
+   },
+   "required": [
+    "start_at",
+    "end_at"
+   ],
+   "additionalProperties": false
+  },
+  "AvailabilityPage": {
+   "type": "object",
+   "properties": {
+    "items": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/Availability"
+     }
+    }
+   },
+   "required": [
+    "items"
+   ],
+   "additionalProperties": false
+  },
+  "DateRange": {
+   "type": "object",
+   "properties": {
+    "from": {
+     "type": "string",
+     "format": "date-time",
+     "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,6})?Z$"
+    },
+    "to": {
+     "type": "string",
+     "format": "date-time",
+     "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,6})?Z$"
+    }
+   },
+   "required": [
+    "from",
+    "to"
+   ],
+   "additionalProperties": false
+  },
+  "DeleteQuery": {
+   "type": "object",
+   "properties": {
+    "expected_version": {
+     "$ref": "#/$defs/Version"
+    }
+   },
+   "required": [
+    "expected_version"
+   ],
+   "additionalProperties": false
+  },
+  "ScheduleBlock": {
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "format": "uuid"
+    },
+    "owner_id": {
+     "type": "string",
+     "format": "uuid"
+    },
+    "version": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "task_id": {
+     "type": "string",
+     "format": "uuid"
+    },
+    "start_at": {
+     "type": "string",
+     "format": "date-time",
+     "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,6})?Z$"
+    },
+    "end_at": {
+     "type": "string",
+     "format": "date-time",
+     "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,6})?Z$"
+    },
+    "source": {
+     "enum": [
+      "manual",
+      "auto"
+     ]
+    },
+    "locked": {
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "id",
+    "owner_id",
+    "version",
+    "task_id",
+    "start_at",
+    "end_at",
+    "source",
+    "locked"
+   ],
+   "additionalProperties": false
+  },
+  "ScheduleCreate": {
+   "type": "object",
+   "properties": {
+    "task_id": {
+     "type": "string",
+     "format": "uuid"
+    },
+    "start_at": {
+     "type": "string",
+     "format": "date-time",
+     "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,6})?Z$"
+    },
+    "end_at": {
+     "type": "string",
+     "format": "date-time",
+     "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,6})?Z$"
+    },
+    "expected_task_version": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "expected_schedule_version": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "late_acknowledged": {
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "task_id",
+    "start_at",
+    "end_at",
+    "expected_task_version",
+    "expected_schedule_version"
+   ],
+   "additionalProperties": false
+  },
+  "SchedulePatch": {
+   "type": "object",
+   "properties": {
+    "expected_version": {
+     "$ref": "#/$defs/Version"
+    },
+    "start_at": {
+     "type": "string",
+     "format": "date-time",
+     "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,6})?Z$"
+    },
+    "end_at": {
+     "type": "string",
+     "format": "date-time",
+     "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,6})?Z$"
+    },
+    "expected_task_version": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "expected_schedule_version": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "locked": {
+     "type": "boolean"
+    },
+    "late_acknowledged": {
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "expected_version",
+    "expected_task_version",
+    "expected_schedule_version"
+   ],
+   "additionalProperties": false,
+   "anyOf": [
+    {
+     "required": [
+      "start_at",
+      "end_at"
+     ]
+    },
+    {
+     "required": [
+      "locked"
+     ]
+    }
+   ],
+   "dependentRequired": {
+    "start_at": [
+     "end_at"
+    ],
+    "end_at": [
+     "start_at"
+    ]
+   }
+  },
+  "ScheduleDeleteQuery": {
+   "type": "object",
+   "properties": {
+    "expected_version": {
+     "$ref": "#/$defs/Version"
+    },
+    "expected_schedule_version": {
+     "type": "integer",
+     "minimum": 1
+    }
+   },
+   "required": [
+    "expected_version",
+    "expected_schedule_version"
+   ],
+   "additionalProperties": false
+  },
+  "SchedulePage": {
+   "type": "object",
+   "properties": {
+    "items": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/ScheduleBlock"
+     }
+    },
+    "schedule_version": {
+     "type": "integer",
+     "minimum": 1
+    }
+   },
+   "required": [
+    "items",
+    "schedule_version"
+   ],
+   "additionalProperties": false
+  },
+  "EntityVersion": {
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "format": "uuid"
+    },
+    "version": {
+     "type": "integer",
+     "minimum": 1
+    }
+   },
+   "required": [
+    "id",
+    "version"
+   ],
+   "additionalProperties": false
+  },
+  "InputVersions": {
+   "type": "object",
+   "properties": {
+    "profile": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "context": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "schedule": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "tasks": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/EntityVersion"
+     }
+    },
+    "availability": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/EntityVersion"
+     }
+    }
+   },
+   "required": [
+    "profile",
+    "context",
+    "schedule",
+    "tasks",
+    "availability"
+   ],
+   "additionalProperties": false
+  },
+  "Placement": {
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "format": "uuid"
+    },
+    "task_id": {
+     "type": "string",
+     "format": "uuid"
+    },
+    "start_at": {
+     "type": "string",
+     "format": "date-time",
+     "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,6})?Z$"
+    },
+    "end_at": {
+     "type": "string",
+     "format": "date-time",
+     "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,6})?Z$"
+    },
+    "explanation": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 2000
+    }
+   },
+   "required": [
+    "id",
+    "task_id",
+    "start_at",
+    "end_at",
+    "explanation"
+   ],
+   "additionalProperties": false
+  },
+  "Unplaced": {
+   "type": "object",
+   "properties": {
+    "task_id": {
+     "type": "string",
+     "format": "uuid"
+    },
+    "reason": {
+     "enum": [
+      "no_availability",
+      "insufficient_contiguous_time",
+      "deadline_infeasible",
+      "missing_duration",
+      "needs_clarification",
+      "excluded_quadrant"
+     ]
+    },
+    "explanation": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 2000
+    }
+   },
+   "required": [
+    "task_id",
+    "reason",
+    "explanation"
+   ],
+   "additionalProperties": false
+  },
+  "PlanCreate": {
+   "type": "object",
+   "properties": {
+    "from": {
+     "type": "string",
+     "format": "date-time",
+     "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,6})?Z$"
+    },
+    "to": {
+     "type": "string",
+     "format": "date-time",
+     "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,6})?Z$"
+    },
+    "include_Q3": {
+     "type": "boolean"
+    },
+    "include_Q4": {
+     "type": "boolean"
+    },
+    "replan_task_ids": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "format": "uuid"
+     },
+     "uniqueItems": true
+    }
+   },
+   "required": [],
+   "additionalProperties": false,
+   "dependentRequired": {
+    "from": [
+     "to"
+    ],
+    "to": [
+     "from"
+    ]
+   }
+  },
+  "PlanProposal": {
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "format": "uuid"
+    },
+    "owner_id": {
+     "type": "string",
+     "format": "uuid"
+    },
+    "version": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "input_versions": {
+     "$ref": "#/$defs/InputVersions"
+    },
+    "placements": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/Placement"
+     }
+    },
+    "unchanged_blocks": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/ScheduleBlock"
+     }
+    },
+    "unplaced": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/Unplaced"
+     }
+    },
+    "warnings": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2000
+     }
+    },
+    "expires_at": {
+     "type": "string",
+     "format": "date-time",
+     "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,6})?Z$"
+    }
+   },
+   "required": [
+    "id",
+    "owner_id",
+    "version",
+    "input_versions",
+    "placements",
+    "unchanged_blocks",
+    "unplaced",
+    "warnings",
+    "expires_at"
+   ],
+   "additionalProperties": false
+  },
+  "PlanApply": {
+   "type": "object",
+   "properties": {
+    "expected_version": {
+     "$ref": "#/$defs/Version"
+    },
+    "selected_placement_ids": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "format": "uuid"
+     },
+     "uniqueItems": true
+    },
+    "idempotency_key": {
+     "$ref": "#/$defs/IdempotencyKey"
+    }
+   },
+   "required": [
+    "expected_version",
+    "selected_placement_ids",
+    "idempotency_key"
+   ],
+   "additionalProperties": false
+  },
+  "AppliedPlan": {
+   "type": "object",
+   "properties": {
+    "proposal_id": {
+     "type": "string",
+     "format": "uuid"
+    },
+    "blocks": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/ScheduleBlock"
+     }
+    },
+    "schedule_version": {
+     "type": "integer",
+     "minimum": 1
+    }
+   },
+   "required": [
+    "proposal_id",
+    "blocks",
+    "schedule_version"
+   ],
+   "additionalProperties": false
+  },
+  "TranscriptionUpload": {
+   "type": "object",
+   "properties": {
+    "audio": {
+     "type": "string",
+     "format": "binary",
+     "description": "Multipart file bytes, not JSON/base64. Decode and enforce actual duration <=30 seconds and configured byte limits on server."
+    }
+   },
+   "required": [
+    "audio"
+   ],
+   "additionalProperties": false
+  },
+  "Transcription": {
+   "type": "object",
+   "properties": {
+    "text": {
+     "type": "string",
+     "minLength": 0,
+     "maxLength": 2000
+    }
+   },
+   "required": [
+    "text"
+   ],
+   "additionalProperties": false
+  },
+  "CommandInterpret": {
+   "type": "object",
+   "properties": {
+    "text": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 2000
+    },
+    "timezone_hint": {
+     "$ref": "#/$defs/Timezone"
+    }
+   },
+   "required": [
+    "text"
+   ],
+   "additionalProperties": false
+  },
+  "TargetTask": {
+   "type": "object",
+   "properties": {
+    "task_id": {
+     "type": "string",
+     "format": "uuid"
+    },
+    "expected_task_version": {
+     "type": "integer",
+     "minimum": 1
+    }
+   },
+   "required": [
+    "task_id",
+    "expected_task_version"
+   ],
+   "additionalProperties": false
+  },
+  "EditTaskAction": {
+   "type": "object",
+   "properties": {
+    "task_id": {
+     "type": "string",
+     "format": "uuid"
+    },
+    "expected_task_version": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "changes": {
+     "$ref": "#/$defs/TaskEditFields"
+    }
+   },
+   "required": [
+    "task_id",
+    "expected_task_version",
+    "changes"
+   ],
+   "additionalProperties": false
+  },
+  "UnscheduleAction": {
+   "type": "object",
+   "properties": {
+    "block_id": {
+     "type": "string",
+     "format": "uuid"
+    },
+    "expected_block_version": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "expected_schedule_version": {
+     "type": "integer",
+     "minimum": 1
+    }
+   },
+   "required": [
+    "block_id",
+    "expected_block_version",
+    "expected_schedule_version"
+   ],
+   "additionalProperties": false
+  },
+  "RescheduleAction": {
+   "type": "object",
+   "properties": {
+    "block_id": {
+     "type": "string",
+     "format": "uuid"
+    },
+    "start_at": {
+     "type": "string",
+     "format": "date-time",
+     "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,6})?Z$"
+    },
+    "end_at": {
+     "type": "string",
+     "format": "date-time",
+     "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,6})?Z$"
+    },
+    "expected_block_version": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "expected_task_version": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "expected_schedule_version": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "late_acknowledged": {
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "block_id",
+    "start_at",
+    "end_at",
+    "expected_block_version",
+    "expected_task_version",
+    "expected_schedule_version"
+   ],
+   "additionalProperties": false
+  },
+  "CommandCandidate": {
+   "type": "object",
+   "properties": {
+    "task_id": {
+     "type": "string",
+     "format": "uuid"
+    },
+    "title": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 120,
+     "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+    },
+    "version": {
+     "type": "integer",
+     "minimum": 1
+    }
+   },
+   "required": [
+    "task_id",
+    "title",
+    "version"
+   ],
+   "additionalProperties": false
+  },
+  "CommandQuestion": {
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 100
+    },
+    "question": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 500
+    }
+   },
+   "required": [
+    "id",
+    "question"
+   ],
+   "additionalProperties": false
+  },
+  "CommandDraft": {
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "format": "uuid"
+    },
+    "owner_id": {
+     "type": "string",
+     "format": "uuid"
+    },
+    "version": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "intent": {
+     "anyOf": [
+      {
+       "enum": [
+        "create_task",
+        "edit_task",
+        "complete_task",
+        "reopen_task",
+        "schedule",
+        "reschedule",
+        "unschedule",
+        "generate_plan"
+       ]
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "payload": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/ActionPayload"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "candidates": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/CommandCandidate"
+     }
+    },
+    "clarification_questions": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/CommandQuestion"
+     }
+    },
+    "expires_at": {
+     "type": "string",
+     "format": "date-time",
+     "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,6})?Z$"
+    }
+   },
+   "required": [
+    "id",
+    "owner_id",
+    "version",
+    "intent",
+    "payload",
+    "candidates",
+    "clarification_questions",
+    "expires_at"
+   ],
+   "additionalProperties": false,
+   "allOf": [
+    {
+     "if": {
+      "properties": {
+       "intent": {
+        "const": "create_task"
+       }
+      }
+     },
+     "then": {
+      "properties": {
+       "payload": {
+        "anyOf": [
+         {
+          "$ref": "#/$defs/TaskCreate"
+         },
+         {
+          "type": "null"
+         }
+        ]
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "intent": {
+        "const": "edit_task"
+       }
+      }
+     },
+     "then": {
+      "properties": {
+       "payload": {
+        "anyOf": [
+         {
+          "$ref": "#/$defs/EditTaskAction"
+         },
+         {
+          "type": "null"
+         }
+        ]
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "intent": {
+        "const": "complete_task"
+       }
+      }
+     },
+     "then": {
+      "properties": {
+       "payload": {
+        "anyOf": [
+         {
+          "$ref": "#/$defs/TargetTask"
+         },
+         {
+          "type": "null"
+         }
+        ]
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "intent": {
+        "const": "reopen_task"
+       }
+      }
+     },
+     "then": {
+      "properties": {
+       "payload": {
+        "anyOf": [
+         {
+          "$ref": "#/$defs/TargetTask"
+         },
+         {
+          "type": "null"
+         }
+        ]
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "intent": {
+        "const": "schedule"
+       }
+      }
+     },
+     "then": {
+      "properties": {
+       "payload": {
+        "anyOf": [
+         {
+          "$ref": "#/$defs/ScheduleCreate"
+         },
+         {
+          "type": "null"
+         }
+        ]
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "intent": {
+        "const": "reschedule"
+       }
+      }
+     },
+     "then": {
+      "properties": {
+       "payload": {
+        "anyOf": [
+         {
+          "$ref": "#/$defs/RescheduleAction"
+         },
+         {
+          "type": "null"
+         }
+        ]
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "intent": {
+        "const": "unschedule"
+       }
+      }
+     },
+     "then": {
+      "properties": {
+       "payload": {
+        "anyOf": [
+         {
+          "$ref": "#/$defs/UnscheduleAction"
+         },
+         {
+          "type": "null"
+         }
+        ]
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "intent": {
+        "const": "generate_plan"
+       }
+      }
+     },
+     "then": {
+      "properties": {
+       "payload": {
+        "anyOf": [
+         {
+          "$ref": "#/$defs/PlanCreate"
+         },
+         {
+          "type": "null"
+         }
+        ]
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "payload": {
+        "type": "null"
+       }
+      }
+     },
+     "then": {
+      "properties": {
+       "clarification_questions": {
+        "minItems": 1
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "intent": {
+        "type": "null"
+       }
+      }
+     },
+     "then": {
+      "properties": {
+       "payload": {
+        "type": "null"
+       }
+      }
+     }
+    }
+   ]
+  },
+  "CommandPatch": {
+   "type": "object",
+   "properties": {
+    "expected_version": {
+     "$ref": "#/$defs/Version"
+    },
+    "edited_payload": {
+     "$ref": "#/$defs/ActionPayload"
+    },
+    "selected_task_id": {
+     "type": "string",
+     "format": "uuid"
+    }
+   },
+   "required": [
+    "expected_version"
+   ],
+   "additionalProperties": false,
+   "minProperties": 2
+  },
+  "CommandConfirm": {
+   "type": "object",
+   "properties": {
+    "expected_version": {
+     "$ref": "#/$defs/Version"
+    },
+    "idempotency_key": {
+     "$ref": "#/$defs/IdempotencyKey"
+    }
+   },
+   "required": [
+    "expected_version",
+    "idempotency_key"
+   ],
+   "additionalProperties": false
+  },
+  "CommandResult": {
+   "oneOf": [
+    {
+     "type": "object",
+     "properties": {
+      "kind": {
+       "const": "task"
+      },
+      "value": {
+       "$ref": "#/$defs/Task"
+      }
+     },
+     "required": [
+      "kind",
+      "value"
+     ],
+     "additionalProperties": false
+    },
+    {
+     "type": "object",
+     "properties": {
+      "kind": {
+       "const": "block"
+      },
+      "value": {
+       "$ref": "#/$defs/ScheduleBlock"
+      }
+     },
+     "required": [
+      "kind",
+      "value"
+     ],
+     "additionalProperties": false
+    },
+    {
+     "type": "object",
+     "properties": {
+      "kind": {
+       "const": "plan"
+      },
+      "value": {
+       "$ref": "#/$defs/PlanProposal"
+      }
+     },
+     "required": [
+      "kind",
+      "value"
+     ],
+     "additionalProperties": false
+    },
+    {
+     "type": "object",
+     "properties": {
+      "kind": {
+       "const": "unscheduled"
+      },
+      "task_id": {
+       "type": "string",
+       "format": "uuid"
+      }
+     },
+     "required": [
+      "kind",
+      "task_id"
+     ],
+     "additionalProperties": false
+    }
+   ]
+  },
+  "ExecutionRecord": {
+   "type": "object",
+   "properties": {
+    "owner_id": {
+     "type": "string",
+     "format": "uuid"
+    },
+    "idempotency_key": {
+     "$ref": "#/$defs/IdempotencyKey"
+    },
+    "payload_hash": {
+     "type": "string",
+     "pattern": "^[a-f0-9]{64}$"
+    },
+    "result": {
+     "oneOf": [
+      {
+       "$ref": "#/$defs/AppliedPlan"
+      },
+      {
+       "$ref": "#/$defs/CommandResult"
+      },
+      {
+       "$ref": "#/$defs/DeletionReceipt"
+      }
+     ]
+    },
+    "created_at": {
+     "type": "string",
+     "format": "date-time",
+     "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,6})?Z$"
+    }
+   },
+   "required": [
+    "owner_id",
+    "idempotency_key",
+    "payload_hash",
+    "result",
+    "created_at"
+   ],
+   "additionalProperties": false
+  },
+  "FieldError": {
+   "type": "object",
+   "properties": {
+    "field": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 300
+    },
+    "message": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 500
+    }
+   },
+   "required": [
+    "field",
+    "message"
+   ],
+   "additionalProperties": false
+  },
+  "ErrorEnvelope": {
+   "type": "object",
+   "properties": {
+    "error": {
+     "type": "object",
+     "properties": {
+      "code": {
+       "enum": [
+        "UNAUTHENTICATED",
+        "NOT_FOUND",
+        "VERSION_CONFLICT",
+        "TIME_CONFLICT",
+        "STALE_PROPOSAL",
+        "EXPIRED_PROPOSAL",
+        "IDEMPOTENCY_KEY_REUSED",
+        "VALIDATION_ERROR",
+        "RATE_LIMITED",
+        "QUOTA_EXHAUSTED",
+        "CONSENT_REQUIRED",
+        "PROVIDER_UNAVAILABLE",
+        "INTERNAL_ERROR"
+       ]
+      },
+      "message": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 1000
+      },
+      "fieldErrors": {
+       "type": "array",
+       "items": {
+        "$ref": "#/$defs/FieldError"
+       }
+      },
+      "requestId": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 200
+      },
+      "reset_at": {
+       "type": "string",
+       "format": "date-time",
+       "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,6})?Z$"
+      }
+     },
+     "required": [
+      "code",
+      "message",
+      "requestId"
+     ],
+     "additionalProperties": false
+    }
+   },
+   "required": [
+    "error"
+   ],
+   "additionalProperties": false
+  },
+  "Consent": {
+   "type": "object",
+   "properties": {
+    "owner_id": {
+     "type": "string",
+     "format": "uuid"
+    },
+    "version": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "ai_sharing": {
+     "type": "boolean"
+    },
+    "document_version": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 100
+    },
+    "granted_at": {
+     "anyOf": [
+      {
+       "type": "string",
+       "format": "date-time",
+       "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,6})?Z$"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "revoked_at": {
+     "anyOf": [
+      {
+       "type": "string",
+       "format": "date-time",
+       "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,6})?Z$"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    }
+   },
+   "required": [
+    "owner_id",
+    "version",
+    "ai_sharing",
+    "document_version",
+    "granted_at",
+    "revoked_at"
+   ],
+   "additionalProperties": false,
+   "allOf": [
+    {
+     "if": {
+      "properties": {
+       "ai_sharing": {
+        "const": true
+       }
+      }
+     },
+     "then": {
+      "properties": {
+       "granted_at": {
+        "type": "string",
+        "format": "date-time",
+        "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,6})?Z$"
+       },
+       "revoked_at": {
+        "type": "null"
+       }
+      }
+     }
+    }
+   ]
+  },
+  "ConsentPatch": {
+   "type": "object",
+   "properties": {
+    "expected_version": {
+     "$ref": "#/$defs/Version"
+    },
+    "ai_sharing": {
+     "type": "boolean"
+    },
+    "document_version": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 100
+    }
+   },
+   "required": [
+    "expected_version",
+    "ai_sharing",
+    "document_version"
+   ],
+   "additionalProperties": false
+  },
+  "JobReference": {
+   "type": "object",
+   "properties": {
+    "job_id": {
+     "type": "string",
+     "format": "uuid"
+    },
+    "status_url": {
+     "type": "string",
+     "pattern": "^/api/v1/jobs/[0-9a-fA-F-]{36}$"
+    }
+   },
+   "required": [
+    "job_id",
+    "status_url"
+   ],
+   "additionalProperties": false
+  },
+  "Job": {
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "format": "uuid"
+    },
+    "owner_id": {
+     "type": "string",
+     "format": "uuid"
+    },
+    "version": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "kind": {
+     "enum": [
+      "classification",
+      "transcription",
+      "planning"
+     ]
+    },
+    "state": {
+     "enum": [
+      "queued",
+      "running",
+      "succeeded",
+      "failed",
+      "cancelled"
+     ]
+    },
+    "source_version": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "context_version": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "attempt": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "max_attempts": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "result": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/JobResult"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "error": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/ErrorEnvelope"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "created_at": {
+     "type": "string",
+     "format": "date-time",
+     "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,6})?Z$"
+    },
+    "updated_at": {
+     "type": "string",
+     "format": "date-time",
+     "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,6})?Z$"
+    }
+   },
+   "required": [
+    "id",
+    "owner_id",
+    "version",
+    "kind",
+    "state",
+    "source_version",
+    "context_version",
+    "attempt",
+    "max_attempts",
+    "result",
+    "error",
+    "created_at",
+    "updated_at"
+   ],
+   "additionalProperties": false,
+   "allOf": [
+    {
+     "if": {
+      "properties": {
+       "state": {
+        "const": "succeeded"
+       }
+      }
+     },
+     "then": {
+      "properties": {
+       "result": {
+        "$ref": "#/$defs/JobResult"
+       },
+       "error": {
+        "type": "null"
+       }
+      }
+     },
+     "else": {
+      "properties": {
+       "result": {
+        "type": "null"
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "state": {
+        "const": "failed"
+       }
+      }
+     },
+     "then": {
+      "properties": {
+       "error": {
+        "$ref": "#/$defs/ErrorEnvelope"
+       }
+      }
+     },
+     "else": {
+      "properties": {
+       "error": {
+        "type": "null"
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "kind": {
+        "const": "classification"
+       },
+       "state": {
+        "const": "succeeded"
+       }
+      }
+     },
+     "then": {
+      "properties": {
+       "result": {
+        "properties": {
+         "kind": {
+          "const": "classification"
+         }
+        }
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "kind": {
+        "const": "transcription"
+       },
+       "state": {
+        "const": "succeeded"
+       }
+      }
+     },
+     "then": {
+      "properties": {
+       "result": {
+        "properties": {
+         "kind": {
+          "const": "transcription"
+         }
+        }
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "kind": {
+        "const": "planning"
+       },
+       "state": {
+        "const": "succeeded"
+       }
+      }
+     },
+     "then": {
+      "properties": {
+       "result": {
+        "properties": {
+         "kind": {
+          "const": "planning"
+         }
+        }
+       }
+      }
+     }
+    }
+   ]
+  },
+  "JobResult": {
+   "oneOf": [
+    {
+     "type": "object",
+     "properties": {
+      "kind": {
+       "const": "classification"
+      },
+      "value": {
+       "$ref": "#/$defs/Classification"
+      }
+     },
+     "required": [
+      "kind",
+      "value"
+     ],
+     "additionalProperties": false
+    },
+    {
+     "type": "object",
+     "properties": {
+      "kind": {
+       "const": "transcription"
+      },
+      "value": {
+       "$ref": "#/$defs/Transcription"
+      }
+     },
+     "required": [
+      "kind",
+      "value"
+     ],
+     "additionalProperties": false
+    },
+    {
+     "type": "object",
+     "properties": {
+      "kind": {
+       "const": "planning"
+      },
+      "value": {
+       "$ref": "#/$defs/PlanProposal"
+      }
+     },
+     "required": [
+      "kind",
+      "value"
+     ],
+     "additionalProperties": false
+    }
+   ]
+  },
+  "DeletionRequest": {
+   "type": "object",
+   "properties": {
+    "reauthentication_token": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 4096
+    },
+    "idempotency_key": {
+     "$ref": "#/$defs/IdempotencyKey"
+    }
+   },
+   "required": [
+    "reauthentication_token",
+    "idempotency_key"
+   ],
+   "additionalProperties": false
+  },
+  "PublicDeletionRequest": {
+   "type": "object",
+   "properties": {
+    "email": {
+     "type": "string",
+     "format": "email",
+     "maxLength": 254
+    }
+   },
+   "required": [
+    "email"
+   ],
+   "additionalProperties": false
+  },
+  "PublicDeletionVerify": {
+   "type": "object",
+   "properties": {
+    "verification_token": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 4096
+    },
+    "idempotency_key": {
+     "$ref": "#/$defs/IdempotencyKey"
+    }
+   },
+   "required": [
+    "verification_token",
+    "idempotency_key"
+   ],
+   "additionalProperties": false
+  },
+  "PublicDeletionAcknowledgment": {
+   "type": "object",
+   "properties": {
+    "message": {
+     "const": "If the request is eligible, verification instructions will be sent."
+    }
+   },
+   "required": [
+    "message"
+   ],
+   "additionalProperties": false
+  },
+  "DeletionReceipt": {
+   "type": "object",
+   "properties": {
+    "receipt_id": {
+     "type": "string",
+     "format": "uuid"
+    },
+    "state": {
+     "enum": [
+      "requested",
+      "processing",
+      "completed"
+     ]
+    },
+    "requested_at": {
+     "type": "string",
+     "format": "date-time",
+     "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,6})?Z$"
+    },
+    "completed_at": {
+     "anyOf": [
+      {
+       "type": "string",
+       "format": "date-time",
+       "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,6})?Z$"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    }
+   },
+   "required": [
+    "receipt_id",
+    "state",
+    "requested_at",
+    "completed_at"
+   ],
+   "additionalProperties": false,
+   "allOf": [
+    {
+     "if": {
+      "properties": {
+       "state": {
+        "const": "completed"
+       }
+      }
+     },
+     "then": {
+      "properties": {
+       "completed_at": {
+        "type": "string",
+        "format": "date-time",
+        "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,6})?Z$"
+       }
+      }
+     },
+     "else": {
+      "properties": {
+       "completed_at": {
+        "type": "null"
+       }
+      }
+     }
+    }
+   ]
+  },
+  "ActionPayload": {
+   "anyOf": [
+    {
+     "$ref": "#/$defs/TaskCreate"
+    },
+    {
+     "$ref": "#/$defs/EditTaskAction"
+    },
+    {
+     "$ref": "#/$defs/TargetTask"
+    },
+    {
+     "$ref": "#/$defs/ScheduleCreate"
+    },
+    {
+     "$ref": "#/$defs/RescheduleAction"
+    },
+    {
+     "$ref": "#/$defs/UnscheduleAction"
+    },
+    {
+     "$ref": "#/$defs/PlanCreate"
+    }
+   ]
+  },
+  "ListPage": {
+   "type": "object",
+   "properties": {
+    "items": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/List"
+     }
+    }
+   },
+   "required": [
+    "items"
+   ],
+   "additionalProperties": false
+  }
+ }
+}

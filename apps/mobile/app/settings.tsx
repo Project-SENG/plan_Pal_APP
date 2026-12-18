@@ -5,6 +5,7 @@ import { Platform } from 'react-native';
 
 import { BodyText, Button, MetaText, Notice, Page, SectionTitle, Surface, TextField } from '../src/components/ui';
 import { AiConsentSection } from '../src/features/consent/AiConsentSection';
+import { API_CONTRACT } from '../src/features/compat/version';
 import { useIdentity } from '../src/features/identity/IdentityProvider';
 import type { NativeIdentity } from '../src/features/identity/identity';
 import { useTheme } from '../src/theme/useTheme';
@@ -40,6 +41,7 @@ export default function SettingsScreen() {
         <BodyText>{`Plan Pal ${config?.version ?? 'unknown'}`}</BodyText>
         <MetaText>{`Platform: ${Platform.OS} ${String(Platform.Version)}`}</MetaText>
         <MetaText>{`Expo SDK: ${config?.sdkVersion ?? 'unknown'}`}</MetaText>
+        <MetaText>{`Build ${Constants.nativeBuildVersion ?? 'unknown'}, API contract ${API_CONTRACT}`}</MetaText>
       </Surface>
       <Surface>
         <SectionTitle>Appearance</SectionTitle>

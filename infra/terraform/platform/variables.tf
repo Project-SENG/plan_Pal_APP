@@ -107,3 +107,37 @@ variable "alert_webhook_url" {
   type    = string
   default = ""
 }
+
+# DC-051: minimum-version policy and feature switches. Empty means the API default (docs/architecture/client-compatibility.md).
+variable "client_min_version_ios" {
+  type    = string
+  default = ""
+}
+variable "client_min_version_android" {
+  type    = string
+  default = ""
+}
+variable "client_latest_version_ios" {
+  type    = string
+  default = ""
+}
+variable "client_latest_version_android" {
+  type    = string
+  default = ""
+}
+variable "client_store_url_ios" {
+  type    = string
+  default = ""
+}
+variable "client_store_url_android" {
+  type    = string
+  default = ""
+}
+variable "client_blocked_builds" {
+  type    = string
+  default = ""
+}
+variable "feature_flags" {
+  type    = string
+  default = ""
+}

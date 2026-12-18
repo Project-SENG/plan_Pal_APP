@@ -26,6 +26,8 @@ export type AccountDependencies = Omit<AccountErasureDependencies, 'database'> &
 import { LIMITS } from './security/limits.js';
 import { noteError, registerAccessLog, type AccessLogSink } from './security/access-log.js';
 import { databaseConsentGate, registerConsents, type ConsentGate } from './modules/consent/consent.js';
+import { DEFAULT_POLICY, type ClientPolicy } from './modules/compat/policy.js';
+import { registerClientCompatibility } from './modules/compat/route.js';
 
 /** A request-time content-type parser error with a 4xx status (Fastify `FST_ERR_CTP_*`). */
 function isClientBodyError(error: unknown, code: unknown) {
@@ -33,7 +35,7 @@ function isClientBodyError(error: unknown, code: unknown) {
   return String(code).startsWith('FST_ERR_CTP_') && status >= 400 && status < 500;
 }
 
-export function createApp(dependencies: { database?: DatabaseDependency; identity?: IdentityVerifier; allowedOrigins?: readonly string[]; transcription?: TranscriptionOptions; commands?: CommandOptions; classification?: ClassificationJobsOptions; usageDashboard?: UsageDashboardOptions; accessLog?: AccessLogSink; consent?: ConsentGate; account?: AccountDependencies; trustedProxies?: string[] } = {}) {
+export function createApp(dependencies: { database?: DatabaseDependency; identity?: IdentityVerifier; allowedOrigins?: readonly string[]; transcription?: TranscriptionOptions; commands?: CommandOptions; classification?: ClassificationJobsOptions; usageDashboard?: UsageDashboardOptions; accessLog?: AccessLogSink; consent?: ConsentGate; account?: AccountDependencies; trustedProxies?: string[]; clientPolicy?: ClientPolicy } = {}) {
   const database = dependencies.database ?? unavailableDatabase;
   // DC-041: AI-sharing consent read from the database before every provider transmission.
   const consent = dependencies.consent ?? databaseConsentGate(database);
@@ -49,6 +51,8 @@ export function createApp(dependencies: { database?: DatabaseDependency; identit
   app.addContentTypeParser('application/json', { parseAs: 'string', bodyLimit: LIMITS.jsonBodyBytes }, json);
   app.addContentTypeParser('text/plain', { parseAs: 'string', bodyLimit: LIMITS.jsonBodyBytes }, (_request, body, done) => { done(null, body); });
   registerAccessLog(app, dependencies.accessLog);
+  // DC-051: minimum-version check and server-side feature switches run before sign-in is checked.
+  registerClientCompatibility(app, dependencies.clientPolicy ?? DEFAULT_POLICY);
   registerIdentity(app, dependencies.identity, dependencies.allowedOrigins ?? [], database);
   registerProfiles(app, database);
   registerAvailability(app, database);

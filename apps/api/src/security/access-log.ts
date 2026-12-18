@@ -17,6 +17,8 @@ export type AccessLogEntry = Readonly<{
   ms: number;
   error_code?: string;
   error_type?: string;
+  /** DC-051: `platform/version[/build]` from a strictly validated header; absent for web and unknown clients. */
+  client?: string;
 }>;
 export type AccessLogSink = (entry: AccessLogEntry) => void;
 
@@ -48,6 +50,7 @@ export function registerAccessLog(app: FastifyInstance, sink: AccessLogSink | un
       ms: Math.round(reply.elapsedTime),
       ...(request.logError?.code ? { error_code: request.logError.code } : {}),
       ...(request.logError?.type ? { error_type: request.logError.type } : {}),
+      ...(request.clientInfo ? { client: [request.clientInfo.platform, request.clientInfo.version, request.clientInfo.build].filter(Boolean).join('/') } : {}),
     };
     try { sink(entry); } catch { /* a broken log sink must never fail a request */ }
   });

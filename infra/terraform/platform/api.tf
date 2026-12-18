@@ -54,6 +54,15 @@ locals {
     CLASSIFICATION_ENABLED        = tostring(var.classification_enabled)
     CLASSIFICATION_ALLOWED_OWNERS = var.classification_allowed_owners
     PLANPAL_ENV                   = var.environment
+    # DC-051: client version policy and server feature switches (docs/architecture/client-compatibility.md).
+    CLIENT_MIN_VERSION_IOS        = var.client_min_version_ios
+    CLIENT_MIN_VERSION_ANDROID    = var.client_min_version_android
+    CLIENT_LATEST_VERSION_IOS     = var.client_latest_version_ios
+    CLIENT_LATEST_VERSION_ANDROID = var.client_latest_version_android
+    CLIENT_STORE_URL_IOS          = var.client_store_url_ios
+    CLIENT_STORE_URL_ANDROID      = var.client_store_url_android
+    CLIENT_BLOCKED_BUILDS         = var.client_blocked_builds
+    FEATURE_FLAGS                 = var.feature_flags
   }
   database_secret = [{ name = "DATABASE_URL", valueFrom = aws_secretsmanager_secret.database_url.arn }]
 

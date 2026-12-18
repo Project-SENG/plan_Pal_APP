@@ -61,7 +61,7 @@ Web pages: `/delete-account`, `/delete-account/confirm#token=…`, `/delete-acco
 2. After a restore, run `npm run db:erasure:replay -- <file>`. It loads every tombstone and calls `dc040_replay_erasures()`. That deletes each restored account the log names and closes its receipts. It can run more than once.
 3. The trigger then stops any request still in flight from recreating an erased owner.
 
-`tests/deletion-db` rehearses this. It copies the database before any erasure (`CREATE DATABASE … TEMPLATE`, standing in for a backup) and erases three accounts. It exports the log, replays it into the copy, and checks that zero owned rows remain. A second replay must change nothing, and an unrelated owner must be untouched. A real provider backup and restore drill belongs to DC-030 and DC-050.
+`tests/deletion-db` rehearses this. It copies the database before any erasure (`CREATE DATABASE … TEMPLATE`, standing in for a backup) and erases three accounts. It exports the log, replays it into the copy, and checks that zero owned rows remain. A second replay must change nothing, and an unrelated owner must be untouched. The DC-050 drills (`npm run dr:drill:logical`, `dr:drill:pitr`) repeat this with a real backup, a lost server and a point-in-time restore on a local PostgreSQL, and `npm run dr:verify` checks a restored database. A restore on the real provider (AWS) is still to do; see `docs/runbooks/disaster-recovery.md`.
 
 ## Configuration (server only, owner-supplied)
 

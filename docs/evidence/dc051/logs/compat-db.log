@@ -1,0 +1,16 @@
+
+ RUN  v5.1.0 C:/Users/ardab/Documents/ChatGPT/plan_Pal_APP-dc051
+
+ ✓ tests/compat-db/previous-build.test.mjs > the previous supported build against the current API and migrations > 01 replays every call the build makes after all repository migrations 1196ms
+ ✓ tests/compat-db/previous-build.test.mjs > the previous supported build against the current API and migrations > 02 a build that predates the version header (or the web) works the same 468ms
+ ✓ tests/compat-db/previous-build.test.mjs > the previous supported build against the current API and migrations > 03 still works after an EXPAND migration (new nullable column, new table) 503ms
+ ✓ tests/compat-db/previous-build.test.mjs > the previous supported build against the current API and migrations > 04 a minimum-version raise answers 426 before any data is touched, then the policy endpoint explains it 466ms
+ ✓ tests/compat-db/previous-build.test.mjs > the previous supported build against the current API and migrations > 05 a blocked build is refused while every other build keeps working; a feature switch disables one feature only 818ms
+ ✓ tests/compat-db/previous-build.test.mjs > the previous supported build against the current API and migrations > 06 KNOWN HAZARD: a new column on a table the API serializes whole breaks reads, so the lint refuses it without a serializer change 489ms
+ ✓ tests/compat-db/previous-build.test.mjs > the previous supported build against the current API and migrations > 07 FAILS after a CONTRACT migration, so a green replay is evidence 86ms
+
+ Test Files  1 passed (1)
+      Tests  7 passed (7)
+   Start at  12:46:01
+   Duration  6.87s (tests 73%, import 22%, transform 5%)
+

@@ -1,0 +1,227 @@
+{
+ "label": "mobile 0.1.0, API contract 1 (apps/mobile at main 55d017e)",
+ "note": "Response fields the previous supported build reads, taken from apps/mobile/src/features/api (client.ts, types.ts, AiConsentSection.tsx). Kinds: string, number, boolean, array, object, null; \"a|b\" allows either; a trailing \"?\" means the build tolerates a missing field. getMe is listed because the web companion and later native screens read it; mobile 0.1.0 does not call it yet.",
+ "operations": {
+  "getMe": {
+   "status": 200,
+   "reads": {
+    "owner_id": "string",
+    "version": "number",
+    "timezone": "string",
+    "goals": "array",
+    "responsibilities": "array",
+    "context_version": "number",
+    "planning_gap_minutes": "number"
+   }
+  },
+  "createTask": {
+   "status": 201,
+   "reads": {
+    "id": "string",
+    "owner_id": "string",
+    "version": "number",
+    "title": "string",
+    "notes": "string",
+    "duration_minutes": "number|null",
+    "due_at": "string|null",
+    "goal_id": "string|null",
+    "consequence": "string|null",
+    "list_id": "string",
+    "status": "string",
+    "classification_status": "string",
+    "created_at": "string",
+    "updated_at": "string"
+   }
+  },
+  "listTasks": {
+   "status": 200,
+   "reads": {
+    "items": "array",
+    "nextCursor": "string|null?",
+    "items[].id": "string",
+    "items[].owner_id": "string",
+    "items[].version": "number",
+    "items[].title": "string",
+    "items[].notes": "string",
+    "items[].duration_minutes": "number|null",
+    "items[].due_at": "string|null",
+    "items[].goal_id": "string|null",
+    "items[].consequence": "string|null",
+    "items[].list_id": "string",
+    "items[].status": "string",
+    "items[].classification_status": "string",
+    "items[].created_at": "string",
+    "items[].updated_at": "string"
+   }
+  },
+  "getTask": {
+   "status": 200,
+   "reads": {
+    "task.id": "string",
+    "task.owner_id": "string",
+    "task.version": "number",
+    "task.title": "string",
+    "task.notes": "string",
+    "task.duration_minutes": "number|null",
+    "task.due_at": "string|null",
+    "task.goal_id": "string|null",
+    "task.consequence": "string|null",
+    "task.list_id": "string",
+    "task.status": "string",
+    "task.classification_status": "string",
+    "task.created_at": "string",
+    "task.updated_at": "string",
+    "classification.task_id": "string",
+    "classification.important": "boolean|null",
+    "classification.urgent": "boolean|null",
+    "classification.quadrant": "string|null",
+    "classification.state": "string",
+    "classification.explanation": "string",
+    "classification.stale": "boolean",
+    "classification.important_lock": "boolean",
+    "classification.urgent_lock": "boolean",
+    "block": "object|null?"
+   }
+  },
+  "patchTask": {
+   "status": 200,
+   "reads": {
+    "id": "string",
+    "owner_id": "string",
+    "version": "number",
+    "title": "string",
+    "notes": "string",
+    "duration_minutes": "number|null",
+    "due_at": "string|null",
+    "goal_id": "string|null",
+    "consequence": "string|null",
+    "list_id": "string",
+    "status": "string",
+    "classification_status": "string",
+    "created_at": "string",
+    "updated_at": "string"
+   }
+  },
+  "patchPriority": {
+   "status": 200,
+   "reads": {
+    "task_id": "string",
+    "important": "boolean|null",
+    "urgent": "boolean|null",
+    "quadrant": "string|null",
+    "state": "string",
+    "explanation": "string",
+    "stale": "boolean",
+    "important_lock": "boolean",
+    "urgent_lock": "boolean"
+   }
+  },
+  "deleteTask": {
+   "status": 204,
+   "reads": {}
+  },
+  "getSchedule": {
+   "status": 200,
+   "reads": {
+    "items": "array",
+    "schedule_version": "number?",
+    "items[].id": "string",
+    "items[].owner_id": "string",
+    "items[].version": "number",
+    "items[].task_id": "string",
+    "items[].start_at": "string",
+    "items[].end_at": "string",
+    "items[].source": "string",
+    "items[].locked": "boolean"
+   }
+  },
+  "createBlock": {
+   "status": 201,
+   "reads": {
+    "id": "string",
+    "owner_id": "string",
+    "version": "number",
+    "task_id": "string",
+    "start_at": "string",
+    "end_at": "string",
+    "source": "string",
+    "locked": "boolean"
+   }
+  },
+  "createPlan": {
+   "status": 200,
+   "reads": {
+    "id": "string",
+    "version": "number?",
+    "placements": "array",
+    "unplaced": "array?",
+    "warnings": "array?",
+    "expires_at": "string?",
+    "placements[].id": "string",
+    "placements[].task_id": "string",
+    "placements[].start_at": "string",
+    "placements[].end_at": "string",
+    "placements[].explanation": "string",
+    "unplaced[].task_id": "string",
+    "unplaced[].reason": "string",
+    "unplaced[].explanation": "string"
+   }
+  },
+  "applyPlan": {
+   "status": 200,
+   "reads": {}
+  },
+  "interpretCommand": {
+   "status": 200,
+   "reads": {
+    "id": "string",
+    "version": "number",
+    "intent": "string|null",
+    "payload": "object|null",
+    "candidates": "array",
+    "clarification_questions": "array",
+    "expires_at": "string"
+   }
+  },
+  "patchCommand": {
+   "status": 200,
+   "reads": {
+    "id": "string",
+    "version": "number",
+    "intent": "string|null",
+    "payload": "object|null",
+    "candidates": "array",
+    "clarification_questions": "array",
+    "expires_at": "string"
+   }
+  },
+  "confirmCommand": {
+   "status": 200,
+   "reads": {
+    "kind": "string"
+   }
+  },
+  "getConsent": {
+   "status": 200,
+   "reads": {
+    "owner_id": "string",
+    "version": "number",
+    "ai_sharing": "boolean",
+    "document_version": "string",
+    "granted_at": "string|null",
+    "revoked_at": "string|null"
+   }
+  },
+  "patchConsent": {
+   "status": 200,
+   "reads": {
+    "owner_id": "string",
+    "version": "number",
+    "ai_sharing": "boolean",
+    "document_version": "string",
+    "granted_at": "string|null",
+    "revoked_at": "string|null"
+   }
+  }
+ }
+}

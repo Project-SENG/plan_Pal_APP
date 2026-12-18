@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 
-import appConfig from '../../app.config';
+import appConfig, { STORE_URL_PLACEHOLDER } from '../../app.config';
 
 const root = path.resolve(__dirname, '../..');
 const manifest = JSON.parse(readFileSync(path.join(root, 'package.json'), 'utf8')) as {
@@ -77,7 +77,8 @@ describe('native app configuration', () => {
     const dev = resolve();
     expect(dev.ios?.bundleIdentifier).toBe('app.planpal.dev');
     expect(dev.android?.package).toBe('app.planpal.dev');
-    expect(dev.extra).toEqual({});
+    // DC-051: the store links default to a marked placeholder until the owner sets them.
+    expect(dev.extra).toEqual({ compat: { storeUrlIos: STORE_URL_PLACEHOLDER, storeUrlAndroid: STORE_URL_PLACEHOLDER } });
 
     process.env.PLAN_PAL_IOS_BUNDLE_ID = 'com.example.owner';
     process.env.PLAN_PAL_ANDROID_PACKAGE = 'com.example.owner';
@@ -85,6 +86,6 @@ describe('native app configuration', () => {
     const owner = resolve();
     expect(owner.ios?.bundleIdentifier).toBe('com.example.owner');
     expect(owner.android?.package).toBe('com.example.owner');
-    expect(owner.extra).toEqual({ eas: { projectId: 'owner-project' } });
+    expect(owner.extra).toEqual({ eas: { projectId: 'owner-project' }, compat: { storeUrlIos: STORE_URL_PLACEHOLDER, storeUrlAndroid: STORE_URL_PLACEHOLDER } });
   });
 });

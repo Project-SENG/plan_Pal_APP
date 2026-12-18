@@ -1,0 +1,4 @@
+Changed files: 50; JavaScript only: 15; native or build: 3; policy-relevant: 4; outside the app: 28.
+This change may NOT go over the air:
+- native or build configuration changed (needs a store build): apps/mobile/app.config.ts, apps/mobile/scripts/__tests__/ota-guard.test.mjs, apps/mobile/scripts/ota-guard.mjs
+- policy-relevant code changed (needs store review): apps/mobile/app/settings.tsx, apps/mobile/src/features/identity/__tests__/config.test.ts, apps/mobile/src/features/identity/identity.ts, apps/mobile/src/features/identity/session.ts
