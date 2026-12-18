@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import pg from 'pg';
 import { PostgresDatabase } from '../../apps/api/src/database.ts';
+import { DEFAULT_POOL_CONFIG } from '../../apps/api/src/data/pool-config.ts';
 import { DEFAULT_USAGE_LIMITS, UsageGovernor } from '../../apps/api/src/modules/usage/governor.ts';
 import { createScratchDatabase, dropScratchDatabase, migrate } from '../../scripts/db/dc046-lib.mjs';
 
@@ -24,7 +25,7 @@ export function limits(patch = {}) {
 export async function createReplicas() {
   const scratch = await createScratchDatabase('planpal_dc046');
   migrate(scratch.url);
-  const replicas = [new PostgresDatabase(scratch.url.href), new PostgresDatabase(scratch.url.href)];
+  const replicas = [new PostgresDatabase(scratch.url.href, { ...DEFAULT_POOL_CONFIG, connectionTimeoutMs: 10000 }), new PostgresDatabase(scratch.url.href, { ...DEFAULT_POOL_CONFIG, connectionTimeoutMs: 10000 })];
   const admin = new pg.Pool({ connectionString: scratch.url.href, max: 2 });
   return {
     replicas, url: scratch.url, admin,
