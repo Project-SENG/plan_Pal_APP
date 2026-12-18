@@ -1,19 +1,24 @@
 import { useFocusEffect, useRouter } from 'expo-router';
-import { useCallback, useRef } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { Pressable } from 'react-native';
 
 import { DraftNotice, OfflineBanner, SavedNote } from '../../src/components/Offline';
 import { BodyText, Button, EmptyState, MetaText, Notice, Page, Surface } from '../../src/components/ui';
 import { useApi } from '../../src/features/api/useApi';
+import { listTaskPages } from '../../src/features/api/pages';
 import { useLoad } from '../../src/features/api/useLoad';
-import { savedTasks, taskRows, type TaskRow } from '../../src/features/offline/saved';
+import { useConnection } from '../../src/features/offline/connection';
+import { savedTasks, type TaskRow } from '../../src/features/offline/saved';
 import { useTheme } from '../../src/theme/useTheme';
 
 export default function TasksScreen() {
   const router = useRouter();
   const theme = useTheme();
   const api = useApi();
-  const { state, reload } = useLoad(api ? async () => taskRows(await api.listTasks({ status: 'open', limit: 50 })) : null, 'open-tasks', { saved: savedTasks });
+  const { online } = useConnection();
+  // DC-053: one page at first; "Show more tasks" reads the next page too, so every open task can be reached.
+  const [pages, setPages] = useState(1);
+  const { state, reload } = useLoad(api ? () => listTaskPages(api, { status: 'open' }, pages) : null, `open-tasks:${pages}`, { saved: savedTasks });
 
   // Coming back from the add or detail screen shows the change without a pull-to-refresh.
   const firstFocus = useRef(true);
@@ -60,7 +65,10 @@ export default function TasksScreen() {
             </Pressable>
           ))
         : null}
-      {state.status === 'ready' && state.data.more ? <MetaText>More open tasks are not listed here.</MetaText> : null}
+      {state.status === 'ready' && state.data.more && online ? (
+        <Button label="Show more tasks" kind="secondary" onPress={() => setPages((count) => count + 1)} accessibilityHint="Loads the next open tasks" />
+      ) : null}
+      {state.status === 'ready' && state.data.more && !online ? <MetaText>More open tasks are not listed here. Connect to see them.</MetaText> : null}
     </Page>
   );
 }

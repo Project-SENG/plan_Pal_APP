@@ -5,7 +5,7 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 
-import { fireEvent, renderRouter, screen, waitFor } from 'expo-router/testing-library';
+import { act, fireEvent, renderRouter, screen, waitFor } from 'expo-router/testing-library';
 import * as SecureStore from 'expo-secure-store';
 import { Platform } from 'react-native';
 import type { ReactTestRendererJSON } from 'react-test-renderer';
@@ -20,10 +20,13 @@ import RecoveryScreen from '../../app/auth/recovery';
 import CommandScreen from '../../app/command';
 import SettingsScreen from '../../app/settings';
 import SignInScreen from '../../app/sign-in';
+import TaskDetailScreen from '../../app/task/[id]';
 import NewTaskScreen from '../../app/task/new';
 import type { NativeIdentity } from '../features/identity/identity';
 import { createTestIdentity, OWNER_A, session } from '../features/identity/__tests__/fakes';
 import { AUTH_STORAGE_KEY, createSecureAuthStorage } from '../features/identity/storage';
+import { listTaskPages } from '../features/api/pages';
+import { connection } from '../features/offline/connection';
 
 let mockIdentity: NativeIdentity | null = null;
 jest.mock('../features/identity/runtime', () => ({ getIdentity: () => mockIdentity }));
@@ -36,6 +39,7 @@ const routes = {
   '(tabs)/matrix': MatrixScreen,
   '(tabs)/plan': PlanScreen,
   'task/new': NewTaskScreen,
+  'task/[id]': TaskDetailScreen,
   command: CommandScreen,
   settings: SettingsScreen,
   'sign-in': SignInScreen,
@@ -58,24 +62,33 @@ function task(index: number, quadrant: string | null = null) {
   };
 }
 
-/** An account with more open tasks than one list page holds. */
-function setup(options: { stored?: boolean } = {}) {
+/**
+ * An account with more open tasks than one list page holds. The fake API pages like the real one:
+ * 50 per page, `nextCursor` is the next offset.
+ */
+function setup(options: { stored?: boolean; open?: ReturnType<typeof task>[] } = {}) {
   const test = createTestIdentity({ stored: options.stored === false ? null : session(OWNER_A) });
   mockIdentity = test.identity;
-  const open = Array.from({ length: 50 }, (_, index) => task(index + 1, ['Q1', 'Q2', 'Q3', 'Q4', null][index % 5]!));
+  const open = options.open ?? Array.from({ length: 120 }, (_, index) => task(index + 1, ['Q1', 'Q2', 'Q3', 'Q4', null][index % 5]!));
+  const server = { network: 'up' as 'up' | 'down', pages: [] as string[] };
   test.api.fetchImpl.mockImplementation(async (url: string) => {
+    if (server.network === 'down') throw new TypeError('Network request failed');
     const answer = (body: unknown) => new Response(JSON.stringify(body), { status: 200 });
     const query = new URL(url).searchParams;
     if (url.includes('/consents')) return answer({ owner_id: OWNER_A, version: 1, ai_sharing: false, document_version: '2026-12-01', granted_at: null, revoked_at: null });
     if (url.includes('/schedule')) return answer({ items: [], schedule_version: 1 });
     if (url.includes('/tasks')) {
       const quadrant = query.get('quadrant');
-      const items = quadrant ? open.filter((row) => row.quadrant === quadrant) : open;
-      return answer({ items, nextCursor: 'more' });
+      const rows = quadrant ? open.filter((row) => row.quadrant === quadrant) : open;
+      const limit = Number(query.get('limit') ?? 50);
+      const offset = Number(query.get('cursor') ?? 0);
+      server.pages.push(`${quadrant ?? 'all'}@${offset}`);
+      const end = offset + limit;
+      return answer({ items: rows.slice(offset, end), nextCursor: end < rows.length ? String(end) : null });
     }
     return answer({ ok: true });
   });
-  return test;
+  return { ...test, server };
 }
 
 type Node = ReactTestRendererJSON;
@@ -134,16 +147,54 @@ describe(`release-candidate checks (${Platform.OS})`, () => {
     expect(screen.queryByTestId('screen-sign-in')).toBeNull();
   });
 
-  it('a full task list: every row is a named button, long titles are shown whole, and the cap is stated', async () => {
-    setup();
+  it('Tasks: every open task can be reached, a page at a time; rows are named buttons with the whole title', async () => {
+    const test = setup();
     await renderRouter(routes, { initialUrl: '/' });
     await screen.findByTestId('screen-today');
     await open('Tasks');
     expect(await screen.findByText(longTitle(50))).toBeTruthy();
-    const rows = screen.getAllByRole('button').filter((button) => String(button.props.accessibilityLabel ?? '').startsWith('Task '));
-    expect(rows).toHaveLength(50);
-    expect(rows[0]!.props.accessibilityLabel).toContain(longTitle(1));
-    expect(screen.getByText('More open tasks are not listed here.')).toBeTruthy();
+    expect(screen.queryByText(longTitle(51))).toBeNull();
+    const rows = () => screen.getAllByRole('button').filter((button) => String(button.props.accessibilityLabel ?? '').startsWith('Task '));
+    expect(rows()).toHaveLength(50);
+    expect(rows()[0]!.props.accessibilityLabel).toContain(longTitle(1));
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Show more tasks' }));
+    expect(await screen.findByText(longTitle(100))).toBeTruthy();
+    // The list stays on screen while the next page loads, so the place in it is not lost.
+    expect(screen.getByText(longTitle(1))).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'Show more tasks' }));
+    expect(await screen.findByText(longTitle(120))).toBeTruthy();
+    expect(rows()).toHaveLength(120);
+    expect(screen.queryByRole('button', { name: 'Show more tasks' })).toBeNull();
+    expect(test.server.pages.filter((page) => page.startsWith('all@'))).toContain('all@100');
+
+    // Task 120 opens like the first one.
+    await fireEvent.press(rows()[119]!);
+    expect(await screen.findByTestId('screen-task-detail')).toBeTruthy();
+  });
+
+  it('Tasks offline: the list says that more tasks exist instead of offering to load them', async () => {
+    const test = setup();
+    await renderRouter(routes, { initialUrl: '/' });
+    await screen.findByTestId('screen-today');
+    await open('Tasks');
+    expect(await screen.findByText(longTitle(50))).toBeTruthy();
+    test.server.network = 'down';
+    await act(async () => { connection.failed(); connection.failed(); await connection.check(); });
+    expect(await screen.findByText('More open tasks are not listed here. Connect to see them.')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Show more tasks' })).toBeNull();
+  });
+
+  it('Matrix: a quadrant with more than 50 tasks is shown whole, and "Needs a priority" holds only unprioritised tasks', async () => {
+    const list = [...Array.from({ length: 60 }, (_, index) => task(index + 1, 'Q1')), ...Array.from({ length: 20 }, (_, index) => task(index + 61))];
+    setup({ open: list });
+    await renderRouter(routes, { initialUrl: '/' });
+    await screen.findByTestId('screen-today');
+    await open('Matrix');
+    expect(await screen.findByText(longTitle(60))).toBeTruthy();
+    expect(screen.getByText('Needs a priority')).toBeTruthy();
+    for (const index of [1, 55, 60, 61, 80]) expect(screen.getAllByText(longTitle(index))).toHaveLength(1);
+    expect(screen.queryByText(/more than 1,000 open tasks/)).toBeNull();
   });
 
   it.each(['Today', 'Tasks', 'Matrix', 'Plan'])('%s: every control has a role and a name, and text follows the system size', async (tab) => {
@@ -185,6 +236,31 @@ function sources(dir: string): string[] {
     return /\.tsx?$/.test(name) ? [file] : [];
   });
 }
+
+describe('reading every page of a task list', () => {
+  const pagedApi = (total: number) => {
+    const listTasks = jest.fn(async (query: { cursor?: string; limit?: number }) => {
+      const offset = Number(query.cursor ?? 0);
+      const end = offset + (query.limit ?? 50);
+      return { items: Array.from({ length: Math.max(0, Math.min(end, total) - offset) }, (_, index) => task(offset + index + 1)) as never[], nextCursor: end < total ? String(end) : null };
+    });
+    return { listTasks };
+  };
+
+  it('follows the cursor to the end and says when the list is complete', async () => {
+    const api = pagedApi(120);
+    const result = await listTaskPages(api, { status: 'open' }, 20);
+    expect(result.items).toHaveLength(120);
+    expect(result.more).toBe(false);
+    expect(api.listTasks.mock.calls.map(([query]) => query.cursor ?? null)).toEqual([null, '50', '100']);
+  });
+
+  it('stops at the page limit and says that the list goes on', async () => {
+    const result = await listTaskPages(pagedApi(1_200), { status: 'open' }, 20);
+    expect(result.items).toHaveLength(1_000);
+    expect(result.more).toBe(true);
+  });
+});
 
 describe('largest text size (F12), in the source', () => {
   const root = path.join(__dirname, '..', '..');

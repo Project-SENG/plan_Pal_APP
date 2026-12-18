@@ -5,24 +5,33 @@
   "base": "main c70be50",
   "outcome": "NOT REACHED: no signed release candidate and no device run; preparation and automated checks only",
   "files": {
-    "apps/mobile/src/__tests__/release-candidate.test.tsx": "1328e9cdc2fbf5405ad94dc6216258f26485ea9f",
-    "docs/evidence/dc053/test-flows.md": "29b431849697e778a830915cefe2c3ae6565f30c",
+    "apps/mobile/src/__tests__/release-candidate.test.tsx": "c3da171583e819dddf3f85f2d9fc11cbc37c8019",
+    "apps/mobile/src/features/api/pages.ts": "ca64351b1f9d7cfb99e07f65a449faa6aca77466",
+    "apps/mobile/app/(tabs)/tasks.tsx": "17659b5f70f35195bcee70833269bf243c26faf7",
+    "apps/mobile/app/(tabs)/matrix.tsx": "4943bdb443ffb945e6676dd9d10bab48d05f3801",
+    "apps/mobile/src/features/offline/saved.ts": "7ea1e219b62f88c7667178a5cc33420c5fbf29a2",
+    "docs/evidence/dc053/test-flows.md": "8d77aaa159e04765d976a6155b997fe35b824165",
     "docs/evidence/dc053/device-matrix.md": "ff1a5236cd348ce68ddf296c653ca1b115621cc3",
-    "docs/evidence/dc053/handoff.md": "6b1f89ec403d845d00bd0167c34732e1c9b21eb6"
+    "docs/evidence/dc053/handoff.md": "cde82c246c71b5b530843b0bf1e70d43c9f30149"
   },
   "commands": {
     "npm run typecheck:mobile": "pass",
-    "npm run test:mobile": "449 passed, 3 skipped, 56 suites (logs/mobile-jest.log)",
-    "npx jest src/__tests__/release-candidate.test.tsx": "28 passed (14 per preset)",
-    "npx eslint apps/mobile/src/__tests__/release-candidate.test.tsx": "clean",
-    "npm run build && npm run test:e2e": "108 passed, 2 skipped (logs/web-e2e.log)"
+    "npm run test:mobile": "457 passed, 3 skipped, 56 suites (logs/mobile-jest.log)",
+    "npm run build && npm run test:e2e": "108 passed, 2 skipped (logs/web-e2e.log); run before the mobile-only list fix",
+    "npx jest src/__tests__/release-candidate.test.tsx": "36 passed (18 per preset)",
+    "npx eslint (changed files)": "clean",
+    "npm run security:scan": "0 findings"
   },
   "mutations": [
     "KILLED  Button without accessibilityRole (8 failed)",
     "KILLED  TextField without accessibilityLabel (3 failed)",
     "KILLED  BodyText with allowFontScaling={false} (8 failed)",
     "KILLED  AUTH_STORAGE_KEY renamed (1 failed)",
-    "KILLED  task row without accessibilityLabel (1 failed)"
+    "KILLED  task row without accessibilityLabel (1 failed)",
+    "KILLED  Tasks reads one page only (1 failed)",
+    "KILLED  Matrix reads one page only (1 failed)",
+    "KILLED  cursor not followed (4 failed)",
+    "KILLED  'Show more tasks' offered offline (1 failed)"
   ],
   "device_run": {
     "state": "NOT RUN",
@@ -38,5 +47,13 @@
     "crash reporting",
     "store-review account",
     "signed upgrade from 0.1.0 on a device"
+  ],
+  "defects_fixed": [
+    {
+      "id": "DC053-1",
+      "what": "Tasks and Matrix read one page of 50; task 51+ unreachable on mobile, Matrix quadrant cut",
+      "fix": "listTaskPages follows nextCursor; Tasks 'Show more tasks'; Matrix reads up to 20 pages per list",
+      "approved_by": "Group C (reviewer), 2026-12-18"
+    }
   ]
 }

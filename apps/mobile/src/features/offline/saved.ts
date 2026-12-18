@@ -1,4 +1,4 @@
-import type { ScheduleBlock, Task, TaskPage } from '../api/types';
+import type { ScheduleBlock, Task } from '../api/types';
 
 /** The least a list needs to be readable offline. Notes, goals and priorities are never saved. */
 const MAX_ITEMS = 30;
@@ -13,8 +13,6 @@ export type TodayData = { blocks: TodayBlock[]; titles: Record<string, string> }
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null;
 
 const row = ({ id, title, duration_minutes, due_at, classification_status }: TaskRow): TaskRow => ({ id, title, duration_minutes, due_at, classification_status });
-
-export const taskRows = (page: TaskPage): TaskRows => ({ items: page.items, more: page.nextCursor !== null });
 
 export const savedTasks: SavedFormat<TaskRows> = {
   name: 'tasks',

@@ -5,6 +5,7 @@ import { Pressable } from 'react-native';
 import { OfflineBanner, SavedNote } from '../../src/components/Offline';
 import { BodyText, Button, MetaText, Notice, Page, SectionTitle, Surface } from '../../src/components/ui';
 import type { Api } from '../../src/features/api/client';
+import { listTaskPages } from '../../src/features/api/pages';
 import type { Task } from '../../src/features/api/types';
 import { useApi } from '../../src/features/api/useApi';
 import { useLoad } from '../../src/features/api/useLoad';
@@ -13,23 +14,30 @@ import { useTheme } from '../../src/theme/useTheme';
 
 const ORDER: readonly QuadrantId[] = ['Q1', 'Q2', 'Q3', 'Q4'];
 
+/** Pages read per list: 1,000 open tasks. A longer list says that some tasks are not shown. */
+export const MATRIX_MAX_PAGES = 20;
+
 interface MatrixData {
   byQuadrant: Record<QuadrantId, Task[]>;
   unsorted: Task[];
+  /** A list was longer than MATRIX_MAX_PAGES pages. */
+  more: boolean;
 }
 
-/** Open tasks per quadrant, plus the open tasks that have no priority yet. */
+/**
+ * Open tasks per quadrant, plus the open tasks that have no priority yet. Every page is read (DC-053):
+ * "Needs a priority" is all open tasks minus the placed ones, so a cut list would show prioritised
+ * tasks there by mistake.
+ */
 async function loadMatrix(api: Api): Promise<MatrixData> {
   const [all, q1, q2, q3, q4] = await Promise.all([
-    api.listTasks({ status: 'open', limit: 50 }),
-    api.listTasks({ status: 'open', quadrant: 'Q1', limit: 50 }),
-    api.listTasks({ status: 'open', quadrant: 'Q2', limit: 50 }),
-    api.listTasks({ status: 'open', quadrant: 'Q3', limit: 50 }),
-    api.listTasks({ status: 'open', quadrant: 'Q4', limit: 50 }),
+    listTaskPages(api, { status: 'open' }, MATRIX_MAX_PAGES),
+    ...ORDER.map((quadrant) => listTaskPages(api, { status: 'open', quadrant }, MATRIX_MAX_PAGES)),
   ]);
-  const byQuadrant = { Q1: q1.items, Q2: q2.items, Q3: q3.items, Q4: q4.items };
+  const byQuadrant = { Q1: q1!.items, Q2: q2!.items, Q3: q3!.items, Q4: q4!.items };
   const placed = new Set(ORDER.flatMap((id) => byQuadrant[id].map((task) => task.id)));
-  return { byQuadrant, unsorted: all.items.filter((task) => !placed.has(task.id)) };
+  const more = [all, q1, q2, q3, q4].some((list) => list!.more);
+  return { byQuadrant, unsorted: more ? [] : all!.items.filter((task) => !placed.has(task.id)), more };
 }
 
 /** Quadrants stack vertically on phones; labels are always written in text. */
@@ -64,6 +72,7 @@ export default function MatrixScreen() {
         </>
       ) : null}
       {state.status === 'ready' ? <SavedNote savedAt={state.savedAt} /> : null}
+      {state.status === 'ready' && state.data.more ? <Notice tone="info">You have more than 1,000 open tasks. Some are not shown here. Open Tasks to see all of them.</Notice> : null}
       {ORDER.map((id) => {
         const tasks = state.status === 'ready' ? state.data.byQuadrant[id] : [];
         return (
