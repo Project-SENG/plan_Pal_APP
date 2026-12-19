@@ -13,6 +13,7 @@ import { PlannerPage } from './planner/PlannerPage';
 import { TaskDetailPage } from './tasks/TaskDetailPage';
 import { VoicePage } from './voice/VoicePage';
 import { HelpPage } from './help/HelpPage';
+import { AdsPrivacyPanel } from './ads/AdsPrivacyPanel';
 
 const THEME_CHOICES: readonly { value: ThemePreference; label: string }[] = [
   { value: 'light', label: 'Light' },
@@ -94,7 +95,7 @@ export function RoutePage({ route }: { route: RouteDef }) {
       {state === 'offline' && <Banner kind="warn">You are offline. Saving needs a connection. Nothing is sent later by itself.</Banner>}
       {state === 'loading' ? <LoadingRows /> : (
         <>
-          {route.id === 'settings' && <><AppearanceCard /><Link className='pp-btn' to='/account'>Planning profile</Link><Link className='pp-btn' to='/sign-in'>Account and sign out</Link></>}
+          {route.id === 'settings' && <><AppearanceCard />{session && <AdsPrivacyPanel />}<Link className='pp-btn' to='/account'>Planning profile</Link><Link className='pp-btn' to='/sign-in'>Account and sign out</Link></>}
           {(route.id !== 'settings') && (
             <EmptyState title={empty.title} text={empty.text}>
               {empty.actions.filter((label) => !(showSchedule && label === 'Build schedule')).map((label, i) => {

@@ -627,8 +627,8 @@
   },
   "DC-062": {
    "jira": null,
-   "repository": "not in Jira",
-   "branch": null,
+   "repository": "partial: ad decision, consent, request guard, web sponsored adapter and native AdMob adapter built and tested; AdMob SDK not installed, no ad in a shipped screen yet (Templates gallery does not exist), no real ad unit or store declaration",
+   "branch": "c-dc-062",
    "tip": null,
    "prs": []
   },

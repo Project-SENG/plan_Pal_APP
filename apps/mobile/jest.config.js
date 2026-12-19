@@ -4,6 +4,8 @@
  */
 const shared = {
   roots: ['<rootDir>/src'],
+  // Shared pure TypeScript from apps/web (DC-062) is transformed here, so its helpers must resolve from this app's modules.
+  modulePaths: ['<rootDir>/node_modules'],
   testMatch: ['**/__tests__/**/*.test.ts?(x)'],
   setupFilesAfterEnv: ['<rootDir>/jest.setup.ts'],
 };

@@ -1,0 +1,57 @@
+{
+  "note": "Ad requests counted by AdSlotSession per scenario. The web adapter is local (no network); the native SDK is not installed in this build.",
+  "scenarios": {
+    "paid_ad_free": {
+      "requests": 0,
+      "status": "idle"
+    },
+    "free_consented": {
+      "requests": 1,
+      "status": "filled"
+    },
+    "plan_loading": {
+      "requests": 0,
+      "status": "idle"
+    },
+    "plan_unreadable": {
+      "requests": 0,
+      "status": "idle"
+    },
+    "consent_declined": {
+      "requests": 0,
+      "status": "idle"
+    },
+    "consent_unset": {
+      "requests": 0,
+      "status": "idle"
+    },
+    "audience_unknown": {
+      "requests": 0,
+      "status": "idle"
+    },
+    "child_directed": {
+      "requests": 0,
+      "status": "idle"
+    },
+    "offline": {
+      "requests": 0,
+      "status": "idle"
+    },
+    "provider_off": {
+      "requests": 0,
+      "status": "idle"
+    },
+    "no_fill": {
+      "requests": 1,
+      "status": "no_fill"
+    },
+    "network_error": {
+      "requests": 1,
+      "status": "error"
+    },
+    "upgrade_removal": {
+      "requests": 1,
+      "status": "closed"
+    }
+  }
+}

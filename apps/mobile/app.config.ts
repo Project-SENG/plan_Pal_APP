@@ -141,9 +141,30 @@ export function releaseSettings(): { variant: ReleaseVariant; commit: string | n
   return { variant: variant as ReleaseVariant, commit };
 }
 
+/**
+ * DC-062: advertising build settings, written to `extra.ads` only when set. Mode `off` (the default) requests no ads. Mode `test` uses
+ * Google's sample ad units only and is refused for the production build profile. Mode `production` needs both real banner unit ids.
+ * The SDK itself is not a dependency of this build; see docs/runbooks/advertising.md for the owner's activation steps.
+ */
+function adsSettings() {
+  const mode = optionalEnv('PLAN_PAL_ADS_MODE');
+  if (!mode || mode === 'off') return null;
+  if (mode !== 'test' && mode !== 'production') throw new Error('PLAN_PAL_ADS_MODE must be off, test or production.');
+  if (mode === 'test' && process.env.EAS_BUILD_PROFILE === 'production') throw new Error('PLAN_PAL_ADS_MODE=test is not allowed for the production build profile.');
+  const audience = optionalEnv('PLAN_PAL_ADS_AUDIENCE') ?? 'unknown';
+  const android = optionalEnv('PLAN_PAL_ADS_ANDROID_BANNER_UNIT');
+  const ios = optionalEnv('PLAN_PAL_ADS_IOS_BANNER_UNIT');
+  if (mode === 'production') {
+    const real = (value: string | undefined) => Boolean(value && /^ca-app-pub-\d{16}\/\d{10}$/.test(value) && !value.startsWith('ca-app-pub-3940256099942544/'));
+    if (!real(android) || !real(ios)) throw new Error('PLAN_PAL_ADS_MODE=production needs real PLAN_PAL_ADS_ANDROID_BANNER_UNIT and PLAN_PAL_ADS_IOS_BANNER_UNIT (Google test ids are refused).');
+  }
+  return { mode, audience, ...(android ? { androidBannerUnitId: android } : {}), ...(ios ? { iosBannerUnitId: ios } : {}) };
+}
+
 export default ({ config }: ConfigContext): ExpoConfig => {
   const release = releaseSettings();
   const easProjectId = optionalEnv('PLAN_PAL_EAS_PROJECT_ID');
+  const adsExtra = adsSettings();
   const domain = linkDomain();
   const identity = identityExtra(domain);
   return {
@@ -210,6 +231,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       ...(identity ? { identity } : {}),
       ...(optionalEnv('PLAN_PAL_STORE_PRODUCTS') ? { store: { products: optionalEnv('PLAN_PAL_STORE_PRODUCTS') } } : {}),
       compat: { storeUrlIos: storeUrl('PLAN_PAL_STORE_URL_IOS'), storeUrlAndroid: storeUrl('PLAN_PAL_STORE_URL_ANDROID') },
+      ...(adsExtra ? { ads: adsExtra } : {}),
       ...(release ? { release } : {}),
     },
   };
