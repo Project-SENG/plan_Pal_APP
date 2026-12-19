@@ -28,8 +28,9 @@ When a subscription ends or is refunded, the account reads as Free. Nothing is d
 
 ## What the owner must do before this works for real
 
-1. Choose and add a store purchase library (for example expo-iap or react-native-iap). It needs an EAS development build. Write a `PurchaseProvider` (`apps/mobile/src/features/subscription/purchases.ts`) and register it at app start with `registerPurchaseProvider`. Review the library for the privacy manifest and SDK inventory (`docs/architecture/sdk-privacy-inventory.md`) first.
+1. Choose and add a store purchase library (for example expo-iap or react-native-iap). It needs an EAS development build. Write a `PurchaseProvider` (`apps/mobile/src/features/subscription/purchases.ts`) and register it at app start with `registerPurchaseProvider`. It must implement `onPurchaseUpdate` (purchases the store completes later, such as a pending purchase a parent approves) and must not finish a transaction itself: the app calls `finish` only after the server granted access, so a purchase the server could not accept stays refundable (Google refunds unacknowledged purchases after 3 days). Review the library for the privacy manifest and SDK inventory (`docs/architecture/sdk-privacy-inventory.md`) first.
 2. Create the subscription products in App Store Connect and Google Play (DC-055 lists the proposed ones). Set the ids in the EAS environment: `PLAN_PAL_STORE_PRODUCTS=pro_monthly=<id>,pro_annual=<id>,pro_plus_monthly=<id>,pro_plus_annual=<id>`. On the server set `STORE_PRODUCTS` and `ENTITLEMENTS_ENABLED=true`.
+   Pro and Pro Plus unlock the same features and differ only in their limits (DC-056). **Pro Plus is offered only when** `PLAN_PAL_PRO_PLUS_LIMITS` is set to one plain sentence that says what the higher price buys, for example `500 AI requests and 120 voice minutes a month` (3 to 160 characters). The numbers must match the server's real quota configuration (DC-048). Without it, only Pro is shown.
 3. Build the real Apple and Google verification adapters for DC-056 (they need store credentials).
 4. Create sandbox testers and run the checks below on a real iPhone and Android phone.
 
@@ -47,5 +48,8 @@ When a subscription ends or is refunded, the account reads as Free. Nothing is d
 | 8 | Cancel the purchase sheet | Nothing changes, no error |
 | 9 | Server down during verify | Message tells the person to restore later; no "active" state |
 | 10 | Prices in two store regions | Each shows its own localized price |
+| 11 | Leave a purchase pending (Ask to Buy / Play pending payment), then approve it | Plan turns on without Restore; the transaction is finished only after that |
+| 12 | Server answers Free to a purchase (e.g. bound to another account) | "Could not verify" message; the transaction is not finished |
+| 13 | Android Back on the plan choice at first launch | Goes to Today; the choice is not shown again |
 
 Record device, OS, build number, region and result for each. Do not put keys, tokens or receipts in the record.

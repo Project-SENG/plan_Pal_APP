@@ -29,6 +29,7 @@ export function PlanCards({ plans, platform, busy, onBuy }: { plans: readonly Pl
       {plans.map((plan) => (
         <Surface key={plan.tier}>
           <SectionTitle>{plan.name}</SectionTitle>
+          {plan.difference ? <BodyText>{plan.difference}</BodyText> : null}
           <BodyText>{BENEFITS.ai}</BodyText>
           <BodyText>{BENEFITS.voice}</BodyText>
           <BodyText>{BENEFITS.ad_free}</BodyText>

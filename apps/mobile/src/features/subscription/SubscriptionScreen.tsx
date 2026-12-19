@@ -3,9 +3,9 @@ import { Platform as NativePlatform } from 'react-native';
 import { BodyText, Button, MetaText, Notice, Page } from '../../components/ui';
 import { useIdentity } from '../identity/IdentityProvider';
 import { useMemo } from 'react';
-import Constants from 'expo-constants';
 import { createSubscriptionApi } from './api';
-import { canBuy, deviceStore, parseProductIds } from './model';
+import { readStoreConfig } from './config';
+import { canBuy, deviceStore } from './model';
 import { PlanCards, StandingCard } from './PlanView';
 import { getPurchaseProvider } from './purchases';
 import { useSubscription } from './useSubscription';
@@ -14,9 +14,9 @@ import { useSubscription } from './useSubscription';
 export function SubscriptionScreen() {
   const { identity } = useIdentity();
   const api = useMemo(() => (identity ? createSubscriptionApi((path, init) => identity.request(path, init)) : null), [identity]);
-  const productIds = useMemo(() => parseProductIds((Constants.expoConfig?.extra as { store?: { products?: string | null } } | undefined)?.store?.products), []);
+  const { productIds, proPlusLimits } = useMemo(() => readStoreConfig(), []);
   const device = deviceStore(NativePlatform.OS);
-  const sub = useSubscription({ api, provider: getPurchaseProvider(), productIds, device });
+  const sub = useSubscription({ api, provider: getPurchaseProvider(), productIds, proPlusLimits, device });
   const entitlement = sub.entitlement;
 
   return (

@@ -1,5 +1,5 @@
 import {
-  buildPlans, canBuy, deviceStore, otherStoreNotice, parseEntitlement, parseProductIds, renewalTerms, screenKind, yearlySaving,
+  buildPlans, canBuy, deviceStore, offeredKey, otherStoreNotice, parseEntitlement, parseProductIds, parseTierNote, renewalTerms, screenKind, yearlySaving,
   type Entitlement, type StoreProduct,
 } from '../model';
 
@@ -74,5 +74,24 @@ describe('subscription rules (DC-057)', () => {
     expect(parseEntitlement({ ...base, entitlements: ['root'] })).toBeNull();
     expect(parseEntitlement({ ...base, state: 'weird' })).toBeNull();
     expect(parseEntitlement(null)).toBeNull();
+  });
+
+  it('offers Pro Plus only with a stated difference, and only offered products can be bought', () => {
+    const all = [product('pro_monthly', '€13,99', 13_990_000), product('pro_plus_monthly', '€27,99', 27_990_000)];
+    const proOnly = buildPlans(all, null);
+    expect(proOnly.map((plan) => plan.tier)).toEqual(['pro']);
+    expect(offeredKey(proOnly, 'pro_plus_monthly')).toBe(false);
+    expect(offeredKey(proOnly, 'pro_monthly')).toBe(true);
+    const both = buildPlans(all, '500 AI requests a month');
+    expect(both.map((plan) => [plan.tier, plan.difference])).toEqual([['pro', null], ['pro_plus', 'Everything in Pro, with higher limits: 500 AI requests a month']]);
+    expect(offeredKey(both, 'pro_plus_monthly')).toBe(true);
+    expect(offeredKey(both, 'pro_plus_annual')).toBe(false); // the store did not return it
+  });
+
+  it('accepts one short limits sentence and nothing else', () => {
+    expect(parseTierNote('  500 AI requests\n and 120 voice minutes a month ')).toBe('500 AI requests and 120 voice minutes a month');
+    expect(parseTierNote('')).toBeNull();
+    expect(parseTierNote(undefined)).toBeNull();
+    expect(parseTierNote('x'.repeat(161))).toBeNull();
   });
 });

@@ -1,5 +1,5 @@
 import { fireEvent, renderRouter, screen, waitFor } from 'expo-router/testing-library';
-import { Linking, Platform } from 'react-native';
+import { BackHandler, Linking, Platform } from 'react-native';
 
 import RootLayout from '../../app/_layout';
 import TabsLayout from '../../app/(tabs)/_layout';
@@ -18,11 +18,13 @@ import { setChoiceStore } from '../features/subscription/planChoice';
 import { registerPurchaseProvider, type PurchaseProvider, type PurchaseProof } from '../features/subscription/purchases';
 
 let mockIdentity: NativeIdentity | null = null;
+const PRO_PLUS_LIMITS = '500 AI requests and 120 voice minutes a month';
+const mockStore: { products: string; proPlusLimits: string | null } = { products: 'pro_monthly=pro.m,pro_annual=pro.y,pro_plus_monthly=plus.m,pro_plus_annual=plus.y', proPlusLimits: PRO_PLUS_LIMITS };
 jest.mock('../features/identity/runtime', () => ({ getIdentity: () => mockIdentity }));
 jest.mock('expo-constants', () => ({
   __esModule: true,
   default: {
-    expoConfig: { version: '1.0.0', sdkVersion: '58', extra: { store: { products: 'pro_monthly=pro.m,pro_annual=pro.y,pro_plus_monthly=plus.m,pro_plus_annual=plus.y' } } },
+    expoConfig: { version: '1.0.0', sdkVersion: '58', extra: { get store() { return mockStore; } } },
     nativeBuildVersion: '1',
   },
 }));
@@ -49,7 +51,7 @@ const PRODUCTS = [
 function setup(initial: Record<string, unknown> = {}) {
   const test = createTestIdentity({ stored: session(OWNER_A) });
   mockIdentity = test.identity;
-  const server = { ent: entitlement(initial), calls: [] as string[], bodies: [] as unknown[], verifyStatus: 200 };
+  const server = { ent: entitlement(initial), calls: [] as string[], bodies: [] as unknown[], verifyStatus: 200, verifyGrants: true };
   test.api.fetchImpl.mockImplementation(async (url: string, init?: RequestInit) => {
     const path = new URL(url, 'https://x.invalid').pathname;
     if (path.startsWith('/api/v1/entitlements')) {
@@ -57,7 +59,7 @@ function setup(initial: Record<string, unknown> = {}) {
       if (init?.body) server.bodies.push(JSON.parse(String(init.body)));
       if (path.endsWith('/verify') || path.endsWith('/restore')) {
         if (server.verifyStatus !== 200) return new Response(JSON.stringify({ error: { code: 'PROVIDER_UNAVAILABLE', message: 'x' } }), { status: server.verifyStatus });
-        server.ent = entitlement({ tier: 'pro', entitlements: ['ai', 'voice', 'ad_free'], state: 'active', access_until: '2027-01-18T00:00:00Z', store: Platform.OS === 'ios' ? 'apple' : 'google', auto_renew: true });
+        if (server.verifyGrants) server.ent = entitlement({ tier: 'pro', entitlements: ['ai', 'voice', 'ad_free'], state: 'active', access_until: '2027-01-18T00:00:00Z', store: Platform.OS === 'ios' ? 'apple' : 'google', auto_renew: true });
       }
       return new Response(JSON.stringify(server.ent), { status: 200 });
     }
@@ -94,7 +96,7 @@ async function open(path: '/subscription' | '/settings') {
   if (path === '/subscription') await fireEvent.press(screen.getByRole('button', { name: 'Plan and subscription' }));
 }
 
-afterEach(() => { registerPurchaseProvider(null); setChoiceStore({ get: async () => 'seen', set: async () => undefined }); jest.restoreAllMocks(); });
+afterEach(() => { mockStore.proPlusLimits = PRO_PLUS_LIMITS; registerPurchaseProvider(null); setChoiceStore({ get: async () => 'seen', set: async () => undefined }); jest.restoreAllMocks(); });
 
 describe(`subscription screens (${Platform.OS})`, () => {
   it('shows store-localized prices, benefits and renewal terms, and buys with the account binding token', async () => {
@@ -196,7 +198,7 @@ describe(`subscription screens (${Platform.OS})`, () => {
     await renderRouter(routes, { initialUrl: '/' });
     expect(await screen.findByTestId('screen-welcome')).toBeTruthy();
     expect(screen.getAllByRole('button')[0]).toHaveTextContent?.('Continue with Free');
-    expect(await screen.findByText(/Pro and Pro Plus/)).toBeTruthy();
+    expect(await screen.findByText(/Paid plans/)).toBeTruthy();
     expect(await screen.findByText(/€13,99 monthly/)).toBeTruthy();
     await fireEvent.press(screen.getByRole('button', { name: 'Continue with Free' }));
     expect(await screen.findByTestId('screen-today')).toBeTruthy();
@@ -206,6 +208,64 @@ describe(`subscription screens (${Platform.OS})`, () => {
     await renderRouter(routes, { initialUrl: '/' });
     expect(await screen.findByTestId('screen-today')).toBeTruthy();
     expect(screen.queryByTestId('screen-welcome')).toBeNull();
+  });
+
+  it('says what Pro Plus adds, and does not offer Pro Plus when its limits are not configured', async () => {
+    setup();
+    provider();
+    await open('/subscription');
+    expect(await screen.findByText(`Everything in Pro, with higher limits: ${PRO_PLUS_LIMITS}`)).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Choose Pro Plus monthly' })).toBeTruthy();
+
+    mockStore.proPlusLimits = null;
+    setup();
+    provider();
+    await open('/subscription');
+    expect(await screen.findByRole('button', { name: 'Choose Pro monthly' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /^Choose Pro Plus/ })).toBeNull();
+    expect(screen.queryByText(/Pro Plus/)).toBeNull();
+  });
+
+  it('does not finish a purchase the server did not grant, so the store can still refund it', async () => {
+    const s = setup();
+    s.server.verifyGrants = false;
+    const p = provider();
+    await open('/subscription');
+    await fireEvent.press(await screen.findByRole('button', { name: 'Choose Pro monthly' }));
+    await screen.findByText(/We could not verify this purchase/);
+    expect(p.calls.finish).toBe(0);
+    expect(screen.queryByText(/Thank you/)).toBeNull();
+  });
+
+  it('verifies and finishes a purchase the store completes later (a pending purchase approved)', async () => {
+    const s = setup();
+    let deliver: ((proof: PurchaseProof) => void) | null = null;
+    const p = provider({ purchase: async () => 'pending', onPurchaseUpdate: (listener) => { deliver = listener; return () => { deliver = null; }; } });
+    await open('/subscription');
+    await fireEvent.press(await screen.findByRole('button', { name: 'Choose Pro monthly' }));
+    await screen.findByText(/waiting for approval from the store/);
+    expect(p.calls.finish).toBe(0);
+    await waitFor(() => expect(deliver).not.toBeNull());
+    deliver!({ platform: p.value.platform, token: 'approved-later' });
+    await screen.findByText('Thank you. Your plan is active on all your devices.');
+    expect(s.server.bodies).toContainEqual({ platform: p.value.platform, token: 'approved-later' });
+    expect(p.calls.finish).toBe(1);
+  });
+
+  it('Back on the plan choice means Continue with Free, and the choice is not shown again', async () => {
+    const saved = new Map<string, string>();
+    setChoiceStore({ get: async (key) => saved.get(key) ?? null, set: async (key, value) => void saved.set(key, value) });
+    let back: (() => boolean | null | undefined) | null = null;
+    // The handler takes no arguments here; the cast only satisfies the event-typed signature.
+    jest.spyOn(BackHandler, 'addEventListener').mockImplementation((_event, handler) => { back = handler as unknown as () => boolean; return { remove: () => { back = null; } }; });
+    setup();
+    provider();
+    await renderRouter(routes, { initialUrl: '/' });
+    await screen.findByTestId('screen-welcome');
+    await waitFor(() => expect(back).not.toBeNull());
+    expect(back!()).toBe(true);
+    expect(await screen.findByTestId('screen-today')).toBeTruthy();
+    expect([...saved.values()]).toEqual(['seen']);
   });
 
   it('settings has an entry to the plan screen', async () => {

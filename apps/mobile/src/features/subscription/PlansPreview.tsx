@@ -1,11 +1,11 @@
-import Constants from 'expo-constants';
 import { useMemo } from 'react';
 import { Platform as NativePlatform } from 'react-native';
 
 import { BodyText, Button, MetaText, SectionTitle, Surface } from '../../components/ui';
 import { useIdentity } from '../identity/IdentityProvider';
 import { createSubscriptionApi } from './api';
-import { BENEFITS, deviceStore, parseProductIds } from './model';
+import { readStoreConfig } from './config';
+import { BENEFITS, deviceStore } from './model';
 import { getPurchaseProvider } from './purchases';
 import { useSubscription } from './useSubscription';
 
@@ -13,17 +13,18 @@ import { useSubscription } from './useSubscription';
 export function PlansPreview({ onChoose }: { onChoose: () => void }) {
   const { identity } = useIdentity();
   const api = useMemo(() => (identity ? createSubscriptionApi((path, init) => identity.request(path, init)) : null), [identity]);
-  const productIds = useMemo(() => parseProductIds((Constants.expoConfig?.extra as { store?: { products?: string | null } } | undefined)?.store?.products), []);
-  const sub = useSubscription({ api, provider: getPurchaseProvider(), productIds, device: deviceStore(NativePlatform.OS) });
+  const { productIds, proPlusLimits } = useMemo(() => readStoreConfig(), []);
+  const sub = useSubscription({ api, provider: getPurchaseProvider(), productIds, proPlusLimits, device: deviceStore(NativePlatform.OS) });
   return (
     <Surface>
-      <SectionTitle>Pro and Pro Plus</SectionTitle>
+      <SectionTitle>Paid plans</SectionTitle>
       <BodyText>{BENEFITS.ai}</BodyText>
       <BodyText>{BENEFITS.voice}</BodyText>
       {sub.plans.length > 0 ? (
         sub.plans.map((plan) => (
           <MetaText key={plan.tier}>
             {[`${plan.name}:`, plan.month ? `${plan.month.priceText} monthly` : null, plan.year ? `${plan.year.priceText} yearly` : null].filter(Boolean).join(' ')}
+            {plan.difference ? `. ${plan.difference}` : ''}
           </MetaText>
         ))
       ) : (
