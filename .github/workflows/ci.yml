@@ -102,6 +102,8 @@ jobs:
         run: npm run test:redemption:db
       - name: Check the DC-060 verified store offers file
         run: npm run billing:dc060:check
+      - name: Verify DC-063 revenue reconciliation and reporting on isolated PostgreSQL
+        run: npm run test:revenue:db
       - name: Run the DC-046 data retention job once
         run: npm run jobs:retention
       - name: Verify DC-002 migrations and invariants on an isolated database

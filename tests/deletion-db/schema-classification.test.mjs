@@ -60,6 +60,22 @@ const MAP = {
     kind: 'retain', userColumns: [], why: 'Receipt id, step and row counts only. No owner id, email or content.',
     columns: ['detail', 'event', 'id', 'receipt_id', 'recorded_at'],
   },
+  revenue_store_transactions: {
+    kind: 'retain', userColumns: ['imported_by'], why: 'DC-063 financial record of store transactions. No owner id: store transaction and subscription ids are kept only as SHA-256, with amounts from the store report. imported_by names the staff operator, not an app user.',
+    columns: ['currency', 'customer_price_minor', 'imported_at', 'imported_by', 'kind', 'occurred_at', 'offer', 'platform', 'proceeds_minor', 'product_key', 'refunds_sha256', 'report_ref', 'store_fee_minor', 'subscription_sha256', 'tax_minor', 'territory', 'transaction_sha256'],
+  },
+  revenue_ad_days: {
+    kind: 'retain', userColumns: ['imported_by'], why: 'DC-063 daily ad network totals (impressions, clicks, earnings). No person data; imported_by is the staff operator.',
+    columns: ['clicks', 'currency', 'day', 'estimated_minor', 'finalized_minor', 'impressions', 'imported_at', 'imported_by', 'network', 'report_ref'],
+  },
+  revenue_costs: {
+    kind: 'retain', userColumns: ['imported_by'], why: 'DC-063 monthly bill lines. No person data; imported_by is the staff operator.',
+    columns: ['amount_minor', 'category', 'currency', 'imported_at', 'imported_by', 'month', 'note', 'source_ref'],
+  },
+  revenue_audit: {
+    kind: 'retain', userColumns: [], why: 'DC-063 log of which staff operator imported or read financial data. Counts and periods only; no app user, owner id or amount.',
+    columns: ['action', 'at', 'detail', 'id', 'operator'],
+  },
   deletion_verification_tokens: { kind: 'exempt', userColumns: [], why: 'SHA-256 of single-use links, bound to a receipt; no person column. Expired links are deleted by the job.' },
   referral_offer_mappings: { kind: 'exempt', userColumns: [], why: 'DC-060: verified store offers (prices, offer ids, sandbox evidence id). No person, key or credential.' },
   usage_quota_global: { kind: 'exempt', userColumns: [], why: 'DC-048: system-wide counters keyed by unit and time window; no owner column.' },
