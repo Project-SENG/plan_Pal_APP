@@ -44,6 +44,9 @@ const MAP = {
   usage_quota_owner: { kind: 'erase', userColumns: ['owner_id'] }, // DC-048: the owner's quota counters
   store_account_bindings: { kind: 'erase', userColumns: ['owner_id'] }, // DC-056: opaque purchase binding token
   store_subscriptions: { kind: 'erase', userColumns: ['owner_id'] }, // DC-056: store subscription ids and lifecycle state, no receipts
+  plan_usage: { kind: 'erase', userColumns: ['owner_id'] }, // DC-058: the owner's plan counters for a period
+  usage_wallets: { kind: 'erase', userColumns: ['owner_id'] }, // DC-058: bought units; a SHA-256 of the purchase, no receipt
+  plan_usage_ledger: { kind: 'erase', userColumns: ['owner_id'] }, // DC-058: one row per reservation, numbers and labels only
   store_events: {
     kind: 'retain', userColumns: [], why: 'DC-056 ledger that deduplicates and orders store notifications, so a late or replayed message cannot revive an erased account. Store ids, labels, times and a SHA-256 only: no owner id, receipt, token or payload. DC-060 adds the referral reservation id (a random uuid whose reservation row is erased with the account) and the store offer reference, so a notice that arrived before the purchase was bound can still confirm the redemption.',
     columns: ['auto_renew', 'event_id', 'event_time', 'event_type', 'grace_end', 'mapped_state', 'outcome', 'payload_sha256', 'period_end', 'platform', 'product_id', 'received_at', 'redemption_id', 'redemption_offer', 'subscription_ref'],

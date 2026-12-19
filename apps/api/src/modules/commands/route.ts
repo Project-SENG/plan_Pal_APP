@@ -78,7 +78,7 @@ export function registerCommands(app: FastifyInstance, database: DatabaseDepende
   app.post('/api/v1/commands/interpret', async (request, reply) => {
     const owner = requireIdentity(request).ownerId.toLowerCase();
     if (!options) throw unavailable('Commands are not available right now. You can still add and plan tasks yourself.');
-    if (!await mayUsePaidFeature(options.allowedOwners, options.entitlements, owner, 'ai')) throw new DomainError(429, 'QUOTA_EXHAUSTED', 'Typed and spoken commands are part of paid plans. You can add and plan tasks yourself for free.');
+    if (!await mayUsePaidFeature(options.allowedOwners, options.entitlements, owner, 'ai', options.usage?.plan)) throw new DomainError(429, 'QUOTA_EXHAUSTED', 'Typed and spoken commands are part of paid plans. You can add and plan tasks yourself for free.');
     await requireAiConsent(consent, owner, COMMAND_CONSENT_MESSAGE);
     if (!validator.request('interpretCommand', { body: request.body }).valid) throw new DomainError(422, 'VALIDATION_ERROR', 'Send the command as text of 1 to 2000 characters.');
     const text = (request.body as { text: string }).text.trim();
@@ -104,11 +104,12 @@ export function registerCommands(app: FastifyInstance, database: DatabaseDepende
         await requireAiConsent(consent, owner, attempts === 1 ? REVOKED_BEFORE_SEND : REVOKED_BEFORE_RETRY);
         // DC-048: one shared reservation per provider attempt, made right before the call. Over a limit: no call.
         const ticket = await admit(options.usage, reply, {
-          owner, feature: 'command', model: options.model,
+          owner, feature: 'command', model: options.model, funded: options.allowedOwners.has(owner),
           inputTokens: Math.ceil((instructions.length + text.length) / 3), outputTokens: MAX_OUTPUT_TOKENS, // upper bound, from lengths only
         }, 'commands');
         // Settled exactly once: the provider's own counts on an answer, the reserved estimate when the call throws.
         let actual: Parameters<UsageGovernor['settle']>[1] = null;
+        let delivered = false; // DC-058: units are released (customer credit) unless the provider produced output
         try {
           const result = await options.provider.interpret({
             model: options.model,
@@ -118,9 +119,10 @@ export function registerCommands(app: FastifyInstance, database: DatabaseDepende
             timeoutMs,
           });
           actual = 'usage' in result ? result.usage : null;
+          delivered = result.kind === 'output';
           return result;
         } finally {
-          if (ticket) await options.usage?.settle(ticket, actual);
+          if (ticket) await options.usage?.settle(ticket, actual, delivered);
         }
       }, { timeoutMs: options.timeoutMs ?? INTERPRET_TIMEOUT_MS });
       if (outcome.kind === 'timeout') throw unavailable('Interpreting the command took too long. Nothing was changed. Try again.');

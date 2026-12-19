@@ -90,7 +90,10 @@ export function createApp(dependencies: { database?: DatabaseDependency; identit
       : code === 'PE410' ? new DomainError(401, 'UNAUTHENTICATED', 'Your session is invalid or expired.') : undefined;
     if (domain) {
       noteError(request, domain.code, error);
-      return reply.code(domain.status).send({ error: { code: domain.code, message: domain.message, requestId: request.id } });
+      return reply.code(domain.status).send({ error: {
+        code: domain.code, message: domain.message, requestId: request.id,
+        ...(domain.resetAt ? { reset_at: domain.resetAt.toISOString() } : {}),
+      } });
     }
     const validation = typeof error === 'object' && error !== null && 'validation' in error && Array.isArray(error.validation);
     noteError(request, validation ? 'VALIDATION_ERROR' : 'INTERNAL_ERROR', error);

@@ -598,11 +598,18 @@
    "prs": []
   },
   "DC-058": {
-   "jira": null,
-   "repository": "not in Jira",
-   "branch": null,
+   "jira": {
+    "key": "SCRUM-93",
+    "status": "To Do",
+    "statusCategory": "To Do",
+    "owner": "C (handed over by B)",
+    "reviewer": "A",
+    "estimateHours": 14
+   },
+   "repository": "open (PR #83) — plan-aware metering built and tested on PostgreSQL (plan periods, wallets, release on failure, route-level release and wallet-gate tests); migration 013 after DC-060's 012; paid allowances are ASSUMED starting values",
+   "branch": "c-dc-058",
    "tip": null,
-   "prs": []
+   "prs": [83]
   },
   "DC-059": {
    "jira": null,

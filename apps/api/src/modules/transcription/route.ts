@@ -70,7 +70,7 @@ export function registerTranscription(app: FastifyInstance, options: Transcripti
     const eligibleOwner = async (ownerId: string) => {
       const owner = ownerId.toLowerCase();
       if (!options) throw unavailable('Voice transcription is not available right now. You can add tasks by typing.');
-      if (!await mayUsePaidFeature(options.allowedOwners, options.entitlements, owner, 'voice')) throw new DomainError(429, 'QUOTA_EXHAUSTED', 'Voice capture is part of paid plans. You can add tasks by typing for free.');
+      if (!await mayUsePaidFeature(options.allowedOwners, options.entitlements, owner, 'voice', options.usage?.plan)) throw new DomainError(429, 'QUOTA_EXHAUSTED', 'Voice capture is part of paid plans. You can add tasks by typing for free.');
       return owner;
     };
 
@@ -103,14 +103,16 @@ export function registerTranscription(app: FastifyInstance, options: Transcripti
         try {
           const audio = form.audio;
           // DC-048: shared reservation (audio seconds measured from the bytes), made right before the only provider request.
-          const ticket = await admit(options.usage, reply, { owner, feature: 'voice', model: options.model, audioSeconds: check.seconds }, 'voice capture');
+          const ticket = await admit(options.usage, reply, { owner, feature: 'voice', model: options.model, audioSeconds: check.seconds, funded: options.allowedOwners.has(owner) }, 'voice capture');
           // One attempt only (LIMITS.transcriptionMaxAttempts = 1), so the check above is the one just before the only provider request.
-          let outcome: Awaited<ReturnType<typeof options.provider.transcribe>>;
+          let outcome: Awaited<ReturnType<typeof options.provider.transcribe>> | undefined;
           try {
             outcome = await withBoundedRetry((timeoutMs) => options.provider.transcribe({ audio: audio.bytes(), model: options.model, timeoutMs }),
               { timeoutMs: options.timeoutMs ?? PROVIDER_TIMEOUT_MS, maxAttempts: LIMITS.transcriptionMaxAttempts });
           } finally {
-            if (ticket) await options.usage?.settle(ticket, null); // settled once, also when the provider call throws
+            // Settled once, also when the provider call throws. DC-058: a failed call gives the voice seconds back.
+            const delivered = outcome !== undefined && outcome.kind !== 'timeout' && outcome.kind !== 'error';
+            if (ticket) await options.usage?.settle(ticket, null, delivered);
           }
           if (outcome.kind === 'timeout') throw unavailable('Transcription took too long. Nothing was saved. Try again or type the task.');
           if (outcome.kind === 'error') throw unavailable('Transcription is unavailable right now. Nothing was saved. Try again or type the task.');

@@ -9,7 +9,8 @@ import { requireIdentity } from '../identity/boundary.js';
 
 export type Client = pg.PoolClient;
 export class DomainError extends Error {
-  constructor(readonly status: number, readonly code: string, message: string) { super(message); }
+  /** `resetAt` (DC-058): when a quota renews; sent as the error envelope's optional `reset_at`. */
+  constructor(readonly status: number, readonly code: string, message: string, readonly resetAt?: Date) { super(message); }
 }
 export const missing = () => new DomainError(404, 'NOT_FOUND', 'Resource not found.');
 export const stale = () => new DomainError(409, 'VERSION_CONFLICT', 'Resource version has changed.');

@@ -18,6 +18,7 @@ import { readOwnerLimits } from './security/limits.js';
 import { stdoutAccessLog } from './security/access-log.js';
 import { readClientPolicy } from './modules/compat/policy.js';
 import { readUsageLimits, UsageGovernor } from './modules/usage/governor.js';
+import { PlanMeter, readPlanPolicy } from './modules/usage/plan.js';
 import { assertTestAdapterAllowed, entitlementsEnabled, readProductMap } from './modules/entitlements/config.js';
 import { EntitlementService } from './modules/entitlements/service.js';
 import { confirmRedemptionFromStoreEvent } from './modules/referral/redemption.js';
@@ -39,7 +40,8 @@ async function main() {
   const accessLog = (process.env.API_ACCESS_LOG ?? '').trim().toLowerCase();
   if (!['', 'on', 'off'].includes(accessLog)) throw new ConfigurationError(['API_ACCESS_LOG']);
   const database = new PostgresDatabase(config.databaseUrl, readDatabasePoolConfig(process.env));
-  const usage = new UsageGovernor(database, readUsageLimits(process.env)); // DC-048: quotas shared through PostgreSQL by every replica
+  // DC-048: quotas shared through PostgreSQL by every replica. DC-058: plus the account's plan allowance or bought units.
+  const usage = new UsageGovernor(database, readUsageLimits(process.env), { plan: new PlanMeter(database, readPlanPolicy(process.env)) });
   // DC-056: verified subscriptions. Off unless ENTITLEMENTS_ENABLED=true. No real Apple or Google adapter ships yet
   // (needs owner store credentials), so only the signed TEST adapter can be switched on, and only in local or test environments.
   const adapters: StoreAdapter[] = [];
