@@ -39,6 +39,8 @@ paths:
                 planning_gap_minutes: 10
         '401':
           $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
         '404':
           $ref: '#/components/responses/Error404'
         '409':
@@ -95,6 +97,8 @@ paths:
                 planning_gap_minutes: 10
         '401':
           $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
         '404':
           $ref: '#/components/responses/Error404'
         '409':
@@ -156,6 +160,8 @@ paths:
                 completed_at: null
         '401':
           $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
         '404':
           $ref: '#/components/responses/Error404'
         '409':
@@ -255,6 +261,8 @@ paths:
                 nextCursor: null
         '401':
           $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
         '404':
           $ref: '#/components/responses/Error404'
         '409':
@@ -334,6 +342,8 @@ paths:
                 block: null
         '401':
           $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
         '404':
           $ref: '#/components/responses/Error404'
         '409':
@@ -401,6 +411,8 @@ paths:
                 completed_at: null
         '401':
           $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
         '404':
           $ref: '#/components/responses/Error404'
         '409':
@@ -445,6 +457,8 @@ paths:
           description: Deleted atomically; no response body.
         '401':
           $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
         '404':
           $ref: '#/components/responses/Error404'
         '409':
@@ -520,6 +534,8 @@ paths:
                 $ref: '#/components/schemas/JobReference'
         '401':
           $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
         '404':
           $ref: '#/components/responses/Error404'
         '409':
@@ -609,6 +625,8 @@ paths:
                   evidence: null
         '401':
           $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
         '404':
           $ref: '#/components/responses/Error404'
         '409':
@@ -682,6 +700,8 @@ paths:
                 evidence: null
         '401':
           $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
         '404':
           $ref: '#/components/responses/Error404'
         '409':
@@ -742,6 +762,8 @@ paths:
                     end_at: '2026-11-03T09:30:00Z'
         '401':
           $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
         '404':
           $ref: '#/components/responses/Error404'
         '409':
@@ -792,6 +814,8 @@ paths:
                 end_at: '2026-11-03T09:30:00Z'
         '401':
           $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
         '404':
           $ref: '#/components/responses/Error404'
         '409':
@@ -837,6 +861,8 @@ paths:
           description: Deleted atomically; no response body.
         '401':
           $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
         '404':
           $ref: '#/components/responses/Error404'
         '409':
@@ -901,6 +927,8 @@ paths:
                 schedule_version: 1
         '401':
           $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
         '404':
           $ref: '#/components/responses/Error404'
         '409':
@@ -957,6 +985,8 @@ paths:
                 version: 1
         '401':
           $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
         '404':
           $ref: '#/components/responses/Error404'
         '409':
@@ -1021,6 +1051,8 @@ paths:
                 version: 1
         '401':
           $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
         '404':
           $ref: '#/components/responses/Error404'
         '409':
@@ -1072,6 +1104,8 @@ paths:
           description: Deleted atomically; no response body.
         '401':
           $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
         '404':
           $ref: '#/components/responses/Error404'
         '409':
@@ -1150,6 +1184,8 @@ paths:
                 $ref: '#/components/schemas/JobReference'
         '401':
           $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
         '404':
           $ref: '#/components/responses/Error404'
         '409':
@@ -1216,6 +1252,8 @@ paths:
                 schedule_version: 2
         '401':
           $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
         '404':
           $ref: '#/components/responses/Error404'
         '409':
@@ -1273,6 +1311,8 @@ paths:
                 $ref: '#/components/schemas/JobReference'
         '401':
           $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
         '404':
           $ref: '#/components/responses/Error404'
         '409':
@@ -1328,6 +1368,8 @@ paths:
                 expires_at: '2026-11-02T08:10:00Z'
         '401':
           $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
         '404':
           $ref: '#/components/responses/Error404'
         '409':
@@ -1391,6 +1433,8 @@ paths:
                 expires_at: '2026-11-02T08:10:00Z'
         '401':
           $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
         '404':
           $ref: '#/components/responses/Error404'
         '409':
@@ -1461,6 +1505,8 @@ paths:
                   completed_at: null
         '401':
           $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
         '404':
           $ref: '#/components/responses/Error404'
         '409':
@@ -1511,6 +1557,8 @@ paths:
                     version: 1
         '401':
           $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
         '404':
           $ref: '#/components/responses/Error404'
         '409':
@@ -1562,6 +1610,8 @@ paths:
                 version: 1
         '401':
           $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
         '404':
           $ref: '#/components/responses/Error404'
         '409':
@@ -1622,6 +1672,8 @@ paths:
                 version: 1
         '401':
           $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
         '404':
           $ref: '#/components/responses/Error404'
         '409':
@@ -1680,6 +1732,8 @@ paths:
           description: Deleted atomically; no response body.
         '401':
           $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
         '404':
           $ref: '#/components/responses/Error404'
         '409':
@@ -1737,6 +1791,8 @@ paths:
                 updated_at: '2026-11-02T08:00:00Z'
         '401':
           $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
         '404':
           $ref: '#/components/responses/Error404'
         '409':
@@ -1793,6 +1849,8 @@ paths:
                 updated_at: '2026-11-02T08:00:00Z'
         '401':
           $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
         '404':
           $ref: '#/components/responses/Error404'
         '409':
@@ -1836,6 +1894,8 @@ paths:
                 revoked_at: null
         '401':
           $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
         '404':
           $ref: '#/components/responses/Error404'
         '409':
@@ -1888,6 +1948,8 @@ paths:
                 revoked_at: null
         '401':
           $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
         '404':
           $ref: '#/components/responses/Error404'
         '409':
@@ -1902,6 +1964,648 @@ paths:
           $ref: '#/components/responses/Error503'
       x-plan-pal-contract:
         requestSchema: ConsentPatch
+        input: json
+        paidProviderBoundary: false
+        idempotent: false
+        requiresOwnedResources: true
+        domainRules: See dc002-decisions.md; schemas do not prove authorization or paid funding.
+  /organizations:
+    get:
+      operationId: listOrganizations
+      tags:
+        - organizations
+      summary: list Organizations
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Schema-valid successful result.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrganizationPage'
+              example:
+                items:
+                  - id: 12000000-0000-4000-8000-000000000001
+                    name: Study group
+                    role: owner
+                    seat_limit: 5
+                    seats_used: 1
+                    created_at: '2026-11-02T08:00:00Z'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+        '503':
+          $ref: '#/components/responses/Error503'
+      x-plan-pal-contract:
+        requestSchema: null
+        input: none
+        paidProviderBoundary: false
+        idempotent: false
+        requiresOwnedResources: true
+        domainRules: See dc002-decisions.md; schemas do not prove authorization or paid funding.
+    post:
+      operationId: createOrganization
+      tags:
+        - organizations
+      summary: create Organization
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OrganizationCreate'
+            example:
+              name: Study group
+      responses:
+        '201':
+          description: Schema-valid successful result.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Organization'
+              example:
+                id: 12000000-0000-4000-8000-000000000001
+                name: Study group
+                role: owner
+                seat_limit: 5
+                seats_used: 1
+                created_at: '2026-11-02T08:00:00Z'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+        '503':
+          $ref: '#/components/responses/Error503'
+      x-plan-pal-contract:
+        requestSchema: OrganizationCreate
+        input: json
+        paidProviderBoundary: false
+        idempotent: false
+        requiresOwnedResources: true
+        domainRules: See dc002-decisions.md; schemas do not prove authorization or paid funding.
+  /organizations/{id}:
+    get:
+      operationId: getOrganization
+      tags:
+        - organizations
+      summary: get Organization
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/UUID'
+          example: 20000000-0000-4000-8000-000000000001
+      responses:
+        '200':
+          description: Schema-valid successful result.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Organization'
+              example:
+                id: 12000000-0000-4000-8000-000000000001
+                name: Study group
+                role: owner
+                seat_limit: 5
+                seats_used: 1
+                created_at: '2026-11-02T08:00:00Z'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+        '503':
+          $ref: '#/components/responses/Error503'
+      x-plan-pal-contract:
+        requestSchema: null
+        input: none
+        paidProviderBoundary: false
+        idempotent: false
+        requiresOwnedResources: true
+        domainRules: See dc002-decisions.md; schemas do not prove authorization or paid funding.
+  /organizations/{id}/members:
+    get:
+      operationId: listOrganizationMembers
+      tags:
+        - organizations
+      summary: list Organization Members
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/UUID'
+          example: 20000000-0000-4000-8000-000000000001
+      responses:
+        '200':
+          description: Schema-valid successful result.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrganizationMemberPage'
+              example:
+                items:
+                  - user_id: 10000000-0000-4000-8000-000000000001
+                    role: owner
+                    joined_at: '2026-11-02T08:00:00Z'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+        '503':
+          $ref: '#/components/responses/Error503'
+      x-plan-pal-contract:
+        requestSchema: null
+        input: none
+        paidProviderBoundary: false
+        idempotent: false
+        requiresOwnedResources: true
+        domainRules: See dc002-decisions.md; schemas do not prove authorization or paid funding.
+  /organizations/{id}/members/{user_id}:
+    patch:
+      operationId: changeMemberRole
+      tags:
+        - organizations
+      summary: change Member Role
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/UUID'
+          example: 20000000-0000-4000-8000-000000000001
+        - name: user_id
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/UUID'
+          example: 20000000-0000-4000-8000-000000000001
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OrganizationMemberPatch'
+            example:
+              role: admin
+      responses:
+        '200':
+          description: Schema-valid successful result.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrganizationMember'
+              example:
+                user_id: 10000000-0000-4000-8000-000000000001
+                role: owner
+                joined_at: '2026-11-02T08:00:00Z'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+        '503':
+          $ref: '#/components/responses/Error503'
+      x-plan-pal-contract:
+        requestSchema: OrganizationMemberPatch
+        input: json
+        paidProviderBoundary: false
+        idempotent: false
+        requiresOwnedResources: true
+        domainRules: See dc002-decisions.md; schemas do not prove authorization or paid funding.
+    delete:
+      operationId: removeMember
+      tags:
+        - organizations
+      summary: remove Member
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/UUID'
+          example: 20000000-0000-4000-8000-000000000001
+        - name: user_id
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/UUID'
+          example: 20000000-0000-4000-8000-000000000001
+      responses:
+        '204':
+          description: Deleted atomically; no response body.
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+        '503':
+          $ref: '#/components/responses/Error503'
+      x-plan-pal-contract:
+        requestSchema: null
+        input: none
+        paidProviderBoundary: false
+        idempotent: false
+        requiresOwnedResources: true
+        domainRules: See dc002-decisions.md; schemas do not prove authorization or paid funding.
+  /organizations/{id}/invitations:
+    get:
+      operationId: listOrganizationInvitations
+      tags:
+        - organizations
+      summary: list Organization Invitations
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/UUID'
+          example: 20000000-0000-4000-8000-000000000001
+      responses:
+        '200':
+          description: Schema-valid successful result.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrganizationInvitationPage'
+              example:
+                items:
+                  - id: 13000000-0000-4000-8000-000000000001
+                    role: member
+                    label: Fixture invite
+                    created_at: '2026-11-02T08:00:00Z'
+                    expires_at: '2026-12-09T08:00:00Z'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+        '503':
+          $ref: '#/components/responses/Error503'
+      x-plan-pal-contract:
+        requestSchema: null
+        input: none
+        paidProviderBoundary: false
+        idempotent: false
+        requiresOwnedResources: true
+        domainRules: See dc002-decisions.md; schemas do not prove authorization or paid funding.
+    post:
+      operationId: createOrganizationInvitation
+      tags:
+        - organizations
+      summary: create Organization Invitation
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/UUID'
+          example: 20000000-0000-4000-8000-000000000001
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OrganizationInvitationCreate'
+            example:
+              role: member
+              label: Fixture invite
+      responses:
+        '201':
+          description: Schema-valid successful result.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrganizationInvitationCreated'
+              example:
+                invitation:
+                  id: 13000000-0000-4000-8000-000000000001
+                  role: member
+                  label: Fixture invite
+                  created_at: '2026-11-02T08:00:00Z'
+                  expires_at: '2026-12-09T08:00:00Z'
+                token: fixture-only-invitation-token-0000000000
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+        '503':
+          $ref: '#/components/responses/Error503'
+      x-plan-pal-contract:
+        requestSchema: OrganizationInvitationCreate
+        input: json
+        paidProviderBoundary: false
+        idempotent: false
+        requiresOwnedResources: true
+        domainRules: See dc002-decisions.md; schemas do not prove authorization or paid funding.
+  /organizations/{id}/invitations/{invitation_id}:
+    delete:
+      operationId: revokeOrganizationInvitation
+      tags:
+        - organizations
+      summary: revoke Organization Invitation
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/UUID'
+          example: 20000000-0000-4000-8000-000000000001
+        - name: invitation_id
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/UUID'
+          example: 20000000-0000-4000-8000-000000000001
+      responses:
+        '204':
+          description: Deleted atomically; no response body.
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+        '503':
+          $ref: '#/components/responses/Error503'
+      x-plan-pal-contract:
+        requestSchema: null
+        input: none
+        paidProviderBoundary: false
+        idempotent: false
+        requiresOwnedResources: true
+        domainRules: See dc002-decisions.md; schemas do not prove authorization or paid funding.
+  /organization-invitations/accept:
+    post:
+      operationId: acceptOrganizationInvitation
+      tags:
+        - organization-invitations
+      summary: accept Organization Invitation
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OrganizationInvitationAccept'
+            example:
+              token: fixture-only-invitation-token-0000000000
+      responses:
+        '200':
+          description: Schema-valid successful result.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Organization'
+              example:
+                id: 12000000-0000-4000-8000-000000000001
+                name: Study group
+                role: owner
+                seat_limit: 5
+                seats_used: 1
+                created_at: '2026-11-02T08:00:00Z'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+        '503':
+          $ref: '#/components/responses/Error503'
+      x-plan-pal-contract:
+        requestSchema: OrganizationInvitationAccept
+        input: json
+        paidProviderBoundary: false
+        idempotent: false
+        requiresOwnedResources: true
+        domainRules: See dc002-decisions.md; schemas do not prove authorization or paid funding.
+  /organizations/{id}/ownership-transfer:
+    post:
+      operationId: transferOrganizationOwnership
+      tags:
+        - organizations
+      summary: transfer Organization Ownership
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/UUID'
+          example: 20000000-0000-4000-8000-000000000001
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OrganizationOwnershipTransfer'
+            example:
+              new_owner_id: 10000000-0000-4000-8000-000000000002
+      responses:
+        '200':
+          description: Schema-valid successful result.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Organization'
+              example:
+                id: 12000000-0000-4000-8000-000000000001
+                name: Study group
+                role: owner
+                seat_limit: 5
+                seats_used: 1
+                created_at: '2026-11-02T08:00:00Z'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+        '503':
+          $ref: '#/components/responses/Error503'
+      x-plan-pal-contract:
+        requestSchema: OrganizationOwnershipTransfer
+        input: json
+        paidProviderBoundary: false
+        idempotent: false
+        requiresOwnedResources: true
+        domainRules: See dc002-decisions.md; schemas do not prove authorization or paid funding.
+  /organizations/{id}/seats:
+    patch:
+      operationId: updateOrganizationSeats
+      tags:
+        - organizations
+      summary: update Organization Seats
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/UUID'
+          example: 20000000-0000-4000-8000-000000000001
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OrganizationSeatsPatch'
+            example:
+              seat_limit: 8
+      responses:
+        '200':
+          description: Schema-valid successful result.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Organization'
+              example:
+                id: 12000000-0000-4000-8000-000000000001
+                name: Study group
+                role: owner
+                seat_limit: 5
+                seats_used: 1
+                created_at: '2026-11-02T08:00:00Z'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+        '503':
+          $ref: '#/components/responses/Error503'
+      x-plan-pal-contract:
+        requestSchema: OrganizationSeatsPatch
         input: json
         paidProviderBoundary: false
         idempotent: false
@@ -1939,6 +2643,8 @@ paths:
                 checked_at: '2026-11-02T08:00:00Z'
         '401':
           $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
         '404':
           $ref: '#/components/responses/Error404'
         '409':
@@ -1999,6 +2705,8 @@ paths:
                 checked_at: '2026-11-02T08:00:00Z'
         '401':
           $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
         '404':
           $ref: '#/components/responses/Error404'
         '409':
@@ -2060,6 +2768,8 @@ paths:
                 checked_at: '2026-11-02T08:00:00Z'
         '401':
           $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
         '404':
           $ref: '#/components/responses/Error404'
         '409':
@@ -2110,6 +2820,8 @@ paths:
                 completed_at: null
         '401':
           $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
         '404':
           $ref: '#/components/responses/Error404'
         '409':
@@ -2160,6 +2872,8 @@ paths:
                 message: If the request is eligible, verification instructions will be sent.
         '401':
           $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
         '404':
           $ref: '#/components/responses/Error404'
         '409':
@@ -2209,6 +2923,8 @@ paths:
                 completed_at: null
         '401':
           $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
         '404':
           $ref: '#/components/responses/Error404'
         '409':
@@ -2262,6 +2978,8 @@ paths:
                 completed_at: null
         '401':
           $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
         '404':
           $ref: '#/components/responses/Error404'
         '409':
@@ -4123,6 +4841,10 @@ components:
                 - CONSENT_REQUIRED
                 - PROVIDER_UNAVAILABLE
                 - INTERNAL_ERROR
+                - FORBIDDEN
+                - SEAT_LIMIT_REACHED
+                - LAST_OWNER_REQUIRED
+                - ALREADY_MEMBER
             message:
               type: string
               minLength: 1
@@ -4328,6 +5050,202 @@ components:
                   - active
                   - grace
                   - canceled
+    OrganizationName:
+      type: string
+      minLength: 1
+      maxLength: 80
+      pattern: ^\S(?:[\s\S]*\S)?$
+    OrganizationRole:
+      enum:
+        - owner
+        - admin
+        - billing
+        - member
+    OrganizationCreate:
+      type: object
+      properties:
+        name:
+          $ref: '#/components/schemas/OrganizationName'
+      required:
+        - name
+      additionalProperties: false
+    Organization:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          $ref: '#/components/schemas/OrganizationName'
+        role:
+          $ref: '#/components/schemas/OrganizationRole'
+        seat_limit:
+          type: integer
+          minimum: 1
+          maximum: 100
+        seats_used:
+          type: integer
+          minimum: 0
+          maximum: 100
+        created_at:
+          type: string
+          format: date-time
+          pattern: ^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?Z$
+      required:
+        - id
+        - name
+        - role
+        - seat_limit
+        - seats_used
+        - created_at
+      additionalProperties: false
+    OrganizationPage:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Organization'
+          maxItems: 100
+      required:
+        - items
+      additionalProperties: false
+    OrganizationMember:
+      type: object
+      properties:
+        user_id:
+          type: string
+          format: uuid
+        role:
+          $ref: '#/components/schemas/OrganizationRole'
+        joined_at:
+          type: string
+          format: date-time
+          pattern: ^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?Z$
+      required:
+        - user_id
+        - role
+        - joined_at
+      additionalProperties: false
+    OrganizationMemberPage:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/OrganizationMember'
+          maxItems: 100
+      required:
+        - items
+      additionalProperties: false
+    OrganizationMemberPatch:
+      type: object
+      properties:
+        role:
+          $ref: '#/components/schemas/OrganizationRole'
+      required:
+        - role
+      additionalProperties: false
+    OrganizationInvitationCreate:
+      type: object
+      properties:
+        role:
+          enum:
+            - admin
+            - billing
+            - member
+        label:
+          type: string
+          minLength: 1
+          maxLength: 80
+      required:
+        - role
+      additionalProperties: false
+    OrganizationInvitation:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        role:
+          enum:
+            - admin
+            - billing
+            - member
+        label:
+          anyOf:
+            - type: string
+              minLength: 1
+              maxLength: 80
+            - type: 'null'
+        created_at:
+          type: string
+          format: date-time
+          pattern: ^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?Z$
+        expires_at:
+          type: string
+          format: date-time
+          pattern: ^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?Z$
+      required:
+        - id
+        - role
+        - label
+        - created_at
+        - expires_at
+      additionalProperties: false
+    OrganizationInvitationCreated:
+      type: object
+      properties:
+        invitation:
+          $ref: '#/components/schemas/OrganizationInvitation'
+        token:
+          type: string
+          minLength: 20
+          maxLength: 200
+      required:
+        - invitation
+        - token
+      additionalProperties: false
+    OrganizationInvitationPage:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/OrganizationInvitation'
+          maxItems: 200
+      required:
+        - items
+      additionalProperties: false
+    OrganizationInvitationAccept:
+      type: object
+      properties:
+        token:
+          type: string
+          minLength: 20
+          maxLength: 200
+      required:
+        - token
+      additionalProperties: false
+    OrganizationOwnershipTransfer:
+      type: object
+      properties:
+        new_owner_id:
+          type: string
+          format: uuid
+      required:
+        - new_owner_id
+      additionalProperties: false
+    OrganizationSeatsPatch:
+      type: object
+      properties:
+        seat_limit:
+          type: integer
+          minimum: 1
+          maximum: 100
+      required:
+        - seat_limit
+      additionalProperties: false
     JobReference:
       type: object
       properties:
@@ -4622,6 +5540,21 @@ components:
                       code:
                         enum:
                           - UNAUTHENTICATED
+    Error403:
+      description: >-
+        Signed in and a member of the organization, but the role does not allow this action. Missing and foreign
+        organizations return 404, never 403.
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '#/components/schemas/ErrorEnvelope'
+              - properties:
+                  error:
+                    properties:
+                      code:
+                        enum:
+                          - FORBIDDEN
     Error404:
       description: Resource inaccessible or nonexistent; do not reveal ownership.
       content:
@@ -4652,6 +5585,9 @@ components:
                           - STALE_PROPOSAL
                           - EXPIRED_PROPOSAL
                           - IDEMPOTENCY_KEY_REUSED
+                          - SEAT_LIMIT_REACHED
+                          - LAST_OWNER_REQUIRED
+                          - ALREADY_MEMBER
     Error422:
       description: Invalid application input; normalize framework schema errors into the same envelope.
       content:

@@ -677,7 +677,7 @@
   "DC-069": {
    "jira": null,
    "repository": "not in Jira",
-   "branch": null,
+   "branch": "c-dc-069",
    "tip": null,
    "prs": []
   },

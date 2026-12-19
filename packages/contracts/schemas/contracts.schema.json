@@ -2823,7 +2823,11 @@
                 "QUOTA_EXHAUSTED",
                 "CONSENT_REQUIRED",
                 "PROVIDER_UNAVAILABLE",
-                "INTERNAL_ERROR"
+                "INTERNAL_ERROR",
+                "FORBIDDEN",
+                "SEAT_LIMIT_REACHED",
+                "LAST_OWNER_REQUIRED",
+                "ALREADY_MEMBER"
               ]
             },
             "message": {
@@ -3136,6 +3140,280 @@
           }
         }
       ]
+    },
+    "OrganizationName": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80,
+      "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+    },
+    "OrganizationRole": {
+      "enum": [
+        "owner",
+        "admin",
+        "billing",
+        "member"
+      ]
+    },
+    "OrganizationCreate": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "$ref": "#/$defs/OrganizationName"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "additionalProperties": false
+    },
+    "Organization": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "name": {
+          "$ref": "#/$defs/OrganizationName"
+        },
+        "role": {
+          "$ref": "#/$defs/OrganizationRole"
+        },
+        "seat_limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "seats_used": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,6})?Z$"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "role",
+        "seat_limit",
+        "seats_used",
+        "created_at"
+      ],
+      "additionalProperties": false
+    },
+    "OrganizationPage": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Organization"
+          },
+          "maxItems": 100
+        }
+      },
+      "required": [
+        "items"
+      ],
+      "additionalProperties": false
+    },
+    "OrganizationMember": {
+      "type": "object",
+      "properties": {
+        "user_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "role": {
+          "$ref": "#/$defs/OrganizationRole"
+        },
+        "joined_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,6})?Z$"
+        }
+      },
+      "required": [
+        "user_id",
+        "role",
+        "joined_at"
+      ],
+      "additionalProperties": false
+    },
+    "OrganizationMemberPage": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/OrganizationMember"
+          },
+          "maxItems": 100
+        }
+      },
+      "required": [
+        "items"
+      ],
+      "additionalProperties": false
+    },
+    "OrganizationMemberPatch": {
+      "type": "object",
+      "properties": {
+        "role": {
+          "$ref": "#/$defs/OrganizationRole"
+        }
+      },
+      "required": [
+        "role"
+      ],
+      "additionalProperties": false
+    },
+    "OrganizationInvitationCreate": {
+      "type": "object",
+      "properties": {
+        "role": {
+          "enum": [
+            "admin",
+            "billing",
+            "member"
+          ]
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        }
+      },
+      "required": [
+        "role"
+      ],
+      "additionalProperties": false
+    },
+    "OrganizationInvitation": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "role": {
+          "enum": [
+            "admin",
+            "billing",
+            "member"
+          ]
+        },
+        "label": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,6})?Z$"
+        },
+        "expires_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,6})?Z$"
+        }
+      },
+      "required": [
+        "id",
+        "role",
+        "label",
+        "created_at",
+        "expires_at"
+      ],
+      "additionalProperties": false
+    },
+    "OrganizationInvitationCreated": {
+      "type": "object",
+      "properties": {
+        "invitation": {
+          "$ref": "#/$defs/OrganizationInvitation"
+        },
+        "token": {
+          "type": "string",
+          "minLength": 20,
+          "maxLength": 200
+        }
+      },
+      "required": [
+        "invitation",
+        "token"
+      ],
+      "additionalProperties": false
+    },
+    "OrganizationInvitationPage": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/OrganizationInvitation"
+          },
+          "maxItems": 200
+        }
+      },
+      "required": [
+        "items"
+      ],
+      "additionalProperties": false
+    },
+    "OrganizationInvitationAccept": {
+      "type": "object",
+      "properties": {
+        "token": {
+          "type": "string",
+          "minLength": 20,
+          "maxLength": 200
+        }
+      },
+      "required": [
+        "token"
+      ],
+      "additionalProperties": false
+    },
+    "OrganizationOwnershipTransfer": {
+      "type": "object",
+      "properties": {
+        "new_owner_id": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      "required": [
+        "new_owner_id"
+      ],
+      "additionalProperties": false
+    },
+    "OrganizationSeatsPatch": {
+      "type": "object",
+      "properties": {
+        "seat_limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        }
+      },
+      "required": [
+        "seat_limit"
+      ],
+      "additionalProperties": false
     },
     "JobReference": {
       "type": "object",

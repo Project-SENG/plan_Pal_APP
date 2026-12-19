@@ -20,7 +20,7 @@ test('Section 8 route coverage plus explicit list/job/consent/deletion additions
     'get /availability','post /availability','delete /availability/{id}', 'get /schedule','post /schedule','patch /schedule/{id}','delete /schedule/{id}',
     'post /plans','post /plans/{id}/apply','post /transcriptions','post /commands/interpret','patch /commands/{id}','post /commands/{id}/confirm',
     'get /lists','post /lists','patch /lists/{id}','delete /lists/{id}', 'get /jobs/{id}','delete /jobs/{id}',
-    'get /consents','patch /consents','get /entitlements','post /entitlements/verify','post /entitlements/restore','post /account/deletion','post /account/deletion-requests','post /account/deletion-requests/verify','get /account/deletion-requests/{receipt_id}',
+    'get /consents','patch /consents','get /organizations','post /organizations','get /organizations/{id}','get /organizations/{id}/members','patch /organizations/{id}/members/{user_id}','delete /organizations/{id}/members/{user_id}','get /organizations/{id}/invitations','post /organizations/{id}/invitations','delete /organizations/{id}/invitations/{invitation_id}','post /organization-invitations/accept','post /organizations/{id}/ownership-transfer','patch /organizations/{id}/seats','get /entitlements','post /entitlements/verify','post /entitlements/restore','post /account/deletion','post /account/deletion-requests','post /account/deletion-requests/verify','get /account/deletion-requests/{receipt_id}',
   ];
   assert.deepEqual(operations.map(op => `${op.method} ${op.path}`).sort(), required.sort());
   assert.equal(new Set(operations.map(op => op.operationId)).size, required.length);
@@ -29,7 +29,7 @@ test('Section 8 route coverage plus explicit list/job/consent/deletion additions
 for (const op of operations) {
   test(`${op.method.toUpperCase()} ${op.path}: good/bad request and response`, () => {
     const name = op.path.match(/\{([^}]+)\}/)?.[1];
-    const request = { params: name ? { [name]: ids.task } : {}, query: {}, ...(op.request && op.input !== 'query' ? { body: clone(requestExamples[op.request]) } : {}) };
+    const request = { params: Object.fromEntries([...op.path.matchAll(/\{([^}]+)\}/g)].map(match => [match[1], ids.task])), query: {}, ...(op.request && op.input !== 'query' ? { body: clone(requestExamples[op.request]) } : {}) };
     if (op.input === 'query') request.query = clone(requestExamples[op.request]);
     assert.equal(v.request(op.operationId, request).valid, true, JSON.stringify(v.request(op.operationId, request).errors));
     const bad = clone(request);

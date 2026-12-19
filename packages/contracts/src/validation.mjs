@@ -17,12 +17,12 @@ export function createValidator(Ajv2020, addFormats) {
     return { valid: !errors.length, errors };
   };
   const empty = ajv.compile(object({}));
-  const idParams = name => ajv.compile(object({ [name]: schemas.UUID }));
+  const idParams = names => ajv.compile(object(Object.fromEntries(names.map(name => [name, schemas.UUID]))));
   function request(operationId, { params = {}, query = {}, body } = {}, context) {
     const op = operations.find(op => op.operationId === operationId);
     if (!op) throw new Error('Unknown operation');
-    const name = op.path.match(/\{([^}]+)\}/)?.[1];
-    const fn = name ? idParams(name) : empty;
+    const names = [...op.path.matchAll(/\{([^}]+)\}/g)].map(match => match[1]);
+    const fn = names.length ? idParams(names) : empty;
     if (!fn(params)) return { valid: false, errors: structuredClone(fn.errors) };
     if (op.input === 'query') {
       if (body !== undefined) return { valid: false, errors: [{ message: 'No body is allowed.' }] };

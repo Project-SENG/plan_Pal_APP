@@ -58,7 +58,7 @@ try {
       assert.equal(result.status, 0, 'DC-001 migration runner must succeed on first run and replay.');
     }
     const applied = await client.query('SELECT version FROM schema_migrations ORDER BY version');
-    assert.deepEqual(applied.rows.map(row => row.version), ['001_dc001_baseline.sql', '002_dc002_contract_baseline.sql', '003_dc011_classification_lifecycle.sql', '004_dc040_account_erasure.sql', '005_dc045_job_queue.sql', '006_dc047_job_trace.sql', '007_dc046_large_data_access.sql', '008_dc048_usage_quotas.sql', '009_dc059_referral_ledger.sql', '010_dc056_entitlements.sql', '011_dc056_entitlement_on_hold.sql']);
+    assert.deepEqual(applied.rows.map(row => row.version), ['001_dc001_baseline.sql', '002_dc002_contract_baseline.sql', '003_dc011_classification_lifecycle.sql', '004_dc040_account_erasure.sql', '005_dc045_job_queue.sql', '006_dc047_job_trace.sql', '007_dc046_large_data_access.sql', '008_dc048_usage_quotas.sql', '009_dc059_referral_ledger.sql', '010_dc056_entitlements.sql', '011_dc056_entitlement_on_hold.sql', '013_dc069_organizations.sql']);
     report.dc001IntegrationVerified = true;
   });
   await check('fixtures load two synthetic owners, four quadrants and unresolved/stale data', async () => {
