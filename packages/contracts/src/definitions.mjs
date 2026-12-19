@@ -105,6 +105,39 @@ export const schemas = {
     access_until: nullable(utc), auto_renew: bool, store: nullable(values('apple', 'google')),
     account_binding_token: uuid, deletion_notice: nullable(str(500, 1)), checked_at: utc,
   }),
+  // DC-061: referral experience. Counts, reward state and offer terms come from the server's ledgers (DC-059, DC-060); the client sends no counts or prices.
+  ReferralStatusQuery: object({ platform: values('apple', 'google'), territory: { type: 'string', pattern: '^[A-Z]{2,3}$' } }, []),
+  ReferralStatus: object({
+    code: { type: 'string', pattern: '^[A-HJKMNP-Z2-9]{10}$' },
+    share_url: nullable({ ...str(500, 1), format: 'uri', pattern: '^https://' }),
+    friends: object({ joined: integer(0), waiting: integer(0), qualified: integer(0), under_review: integer(0) }),
+    rewards_redeemed: integer(0),
+    discount_percent: integer(0, 30),
+    next_discount_percent: nullable(integer(1, 30)),
+    qualification_days: integer(1, 365),
+    reward: values('none', 'available', 'in_progress', 'redeemed'),
+    campaign: values('open', 'blocked', 'unknown'),
+    redemption: nullable(ref('ReferralRedemption')),
+    used_code: bool,
+  }),
+  ReferralCodeEntry: object({ code: str(40, 1) }),
+  ReferralCodeAccepted: object({ accepted: { const: true } }),
+  ReferralRedeemRequest: object({
+    platform: values('apple', 'google'), product_key: values('pro_monthly', 'pro_plus_monthly'),
+    territory: { type: 'string', pattern: '^[A-Z]{2,3}$' }, idempotency_key: { ...str(100, 8), pattern: '^[A-Za-z0-9._:-]+$' },
+  }),
+  ReferralRedemption: object({
+    id: uuid, state: values('reserved', 'consumed', 'failed', 'released'),
+    platform: values('apple', 'google'), product_key: values('pro_monthly', 'pro_plus_monthly'),
+    earned_percent: integer(1, 30), effective_percent: integer(1, 100),
+    regular_price_minor: integer(1), offer_price_minor: integer(0), currency: { type: 'string', pattern: '^[A-Z]{3}$' },
+    duration: values('P1M'), expires_at: utc, store_product_id: str(150, 1), offer_ref: str(200, 1),
+  }),
+  ReferralOffer: object({
+    outcome: values('reserved', 'replayed', 'in_progress', 'already_redeemed'),
+    redemption: ref('ReferralRedemption'),
+    authorization: nullable(object({ key_id: str(200, 1), signature: str(4096, 1), issued_at: utc })),
+  }),
   JobReference: object({ job_id: uuid, status_url: { type: 'string', pattern: '^/api/v1/jobs/[0-9a-fA-F-]{36}$' } }),
   Job: object({ ...ownedVersioned, kind: values('classification', 'transcription', 'planning'), state: values('queued', 'running', 'succeeded', 'failed', 'cancelled'), source_version: version, context_version: version, attempt: integer(0), max_attempts: integer(1), result: nullable(ref('JobResult')), error: nullable(ref('ErrorEnvelope')), ...timestamps }),
   JobResult: { oneOf: [result('classification', ref('Classification')), result('transcription', ref('Transcription')), result('planning', ref('PlanProposal'))] },
@@ -206,6 +239,9 @@ op('patch', '/consents', 'patchConsent', 'ConsentPatch', 'Consent');
 op('get', '/entitlements', 'getEntitlements', null, 'Entitlements');
 op('post', '/entitlements/verify', 'verifyPurchase', 'PurchaseProof', 'Entitlements');
 op('post', '/entitlements/restore', 'restorePurchases', 'RestoreRequest', 'Entitlements');
+op('get', '/referrals', 'getReferralStatus', 'ReferralStatusQuery', 'ReferralStatus', 200, { input: 'query' });
+op('post', '/referrals/code', 'enterReferralCode', 'ReferralCodeEntry', 'ReferralCodeAccepted');
+op('post', '/referrals/redemptions', 'redeemReferralReward', 'ReferralRedeemRequest', 'ReferralOffer', 200, { idempotent: true });
 op('post', '/account/deletion', 'requestAccountDeletion', 'DeletionRequest', 'DeletionReceipt', 202, { idempotent: true });
 op('post', '/account/deletion-requests', 'requestPublicDeletion', 'PublicDeletionRequest', 'PublicDeletionAcknowledgment', 202, { public: true });
 op('post', '/account/deletion-requests/verify', 'verifyPublicDeletion', 'PublicDeletionVerify', 'DeletionReceipt', 202, { public: true, idempotent: true });

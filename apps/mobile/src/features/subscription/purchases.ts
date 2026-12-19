@@ -29,7 +29,20 @@ export interface PurchaseProvider {
   restore(): Promise<PurchaseProof[]>;
   /** Tells the store a verified purchase is done (finishTransaction / acknowledge). */
   finish(proof: PurchaseProof): Promise<void>;
+  /**
+   * DC-061, optional: the store country of the signed-in store account (Apple storefront, Play billing country), as
+   * 2 or 3 capital letters. Not the device region: prices and offers follow the store account.
+   */
+  storefront?(): Promise<string | null>;
+  /**
+   * DC-061, optional: buy `productId` with a referral store offer that the server reserved (Apple promotional offer
+   * with the server's signature, or a Google Play offer). Same results as `purchase`.
+   */
+  purchaseWithOffer?(productId: string, accountBindingToken: string, offer: StoreOfferInput): Promise<PurchaseProof | 'cancelled' | 'pending'>;
 }
+
+/** What the server returned for a reserved referral offer. The reservation id is the Apple nonce. */
+export type StoreOfferInput = Readonly<{ offerRef: string; reservationId: string; authorization: Readonly<{ keyId: string; signature: string; issuedAt: string }> | null }>;
 
 let registered: PurchaseProvider | null = null;
 export const registerPurchaseProvider = (provider: PurchaseProvider | null) => { registered = provider; };

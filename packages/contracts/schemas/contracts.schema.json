@@ -3137,6 +3137,344 @@
         }
       ]
     },
+    "ReferralStatusQuery": {
+      "type": "object",
+      "properties": {
+        "platform": {
+          "enum": [
+            "apple",
+            "google"
+          ]
+        },
+        "territory": {
+          "type": "string",
+          "pattern": "^[A-Z]{2,3}$"
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "ReferralStatus": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "string",
+          "pattern": "^[A-HJKMNP-Z2-9]{10}$"
+        },
+        "share_url": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500,
+              "format": "uri",
+              "pattern": "^https://"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "friends": {
+          "type": "object",
+          "properties": {
+            "joined": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "waiting": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "qualified": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "under_review": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "joined",
+            "waiting",
+            "qualified",
+            "under_review"
+          ],
+          "additionalProperties": false
+        },
+        "rewards_redeemed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "discount_percent": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 30
+        },
+        "next_discount_percent": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 30
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "qualification_days": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 365
+        },
+        "reward": {
+          "enum": [
+            "none",
+            "available",
+            "in_progress",
+            "redeemed"
+          ]
+        },
+        "campaign": {
+          "enum": [
+            "open",
+            "blocked",
+            "unknown"
+          ]
+        },
+        "redemption": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ReferralRedemption"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "used_code": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "code",
+        "share_url",
+        "friends",
+        "rewards_redeemed",
+        "discount_percent",
+        "next_discount_percent",
+        "qualification_days",
+        "reward",
+        "campaign",
+        "redemption",
+        "used_code"
+      ],
+      "additionalProperties": false
+    },
+    "ReferralCodeEntry": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        }
+      },
+      "required": [
+        "code"
+      ],
+      "additionalProperties": false
+    },
+    "ReferralCodeAccepted": {
+      "type": "object",
+      "properties": {
+        "accepted": {
+          "const": true
+        }
+      },
+      "required": [
+        "accepted"
+      ],
+      "additionalProperties": false
+    },
+    "ReferralRedeemRequest": {
+      "type": "object",
+      "properties": {
+        "platform": {
+          "enum": [
+            "apple",
+            "google"
+          ]
+        },
+        "product_key": {
+          "enum": [
+            "pro_monthly",
+            "pro_plus_monthly"
+          ]
+        },
+        "territory": {
+          "type": "string",
+          "pattern": "^[A-Z]{2,3}$"
+        },
+        "idempotency_key": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 100,
+          "pattern": "^[A-Za-z0-9._:-]+$"
+        }
+      },
+      "required": [
+        "platform",
+        "product_key",
+        "territory",
+        "idempotency_key"
+      ],
+      "additionalProperties": false
+    },
+    "ReferralRedemption": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "state": {
+          "enum": [
+            "reserved",
+            "consumed",
+            "failed",
+            "released"
+          ]
+        },
+        "platform": {
+          "enum": [
+            "apple",
+            "google"
+          ]
+        },
+        "product_key": {
+          "enum": [
+            "pro_monthly",
+            "pro_plus_monthly"
+          ]
+        },
+        "earned_percent": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 30
+        },
+        "effective_percent": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "regular_price_minor": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "offer_price_minor": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "currency": {
+          "type": "string",
+          "pattern": "^[A-Z]{3}$"
+        },
+        "duration": {
+          "enum": [
+            "P1M"
+          ]
+        },
+        "expires_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,6})?Z$"
+        },
+        "store_product_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 150
+        },
+        "offer_ref": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        }
+      },
+      "required": [
+        "id",
+        "state",
+        "platform",
+        "product_key",
+        "earned_percent",
+        "effective_percent",
+        "regular_price_minor",
+        "offer_price_minor",
+        "currency",
+        "duration",
+        "expires_at",
+        "store_product_id",
+        "offer_ref"
+      ],
+      "additionalProperties": false
+    },
+    "ReferralOffer": {
+      "type": "object",
+      "properties": {
+        "outcome": {
+          "enum": [
+            "reserved",
+            "replayed",
+            "in_progress",
+            "already_redeemed"
+          ]
+        },
+        "redemption": {
+          "$ref": "#/$defs/ReferralRedemption"
+        },
+        "authorization": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "key_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                "signature": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 4096
+                },
+                "issued_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,6})?Z$"
+                }
+              },
+              "required": [
+                "key_id",
+                "signature",
+                "issued_at"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "outcome",
+        "redemption",
+        "authorization"
+      ],
+      "additionalProperties": false
+    },
     "JobReference": {
       "type": "object",
       "properties": {

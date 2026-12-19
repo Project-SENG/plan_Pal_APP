@@ -619,9 +619,16 @@
    "prs": []
   },
   "DC-061": {
-   "jira": null,
-   "repository": "not in Jira",
-   "branch": null,
+   "jira": {
+    "key": "SCRUM-96",
+    "status": "To Do",
+    "statusCategory": "To Do",
+    "owner": "A (built by C with A's agreement)",
+    "reviewer": "A or B",
+    "estimateHours": 12
+   },
+   "repository": "open — referral screen and API (status, typed code, offer preview, redeem) built and tested; stacked on DC-060 (#84); no store library or sandbox run",
+   "branch": "c-dc-061",
    "tip": null,
    "prs": []
   },

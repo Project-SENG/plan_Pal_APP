@@ -57,6 +57,7 @@ function RootStack() {
           <Stack.Screen name="welcome" options={{ title: 'Welcome', headerShown: false }} />
           <Stack.Screen name="settings" options={{ title: 'Settings' }} />
           <Stack.Screen name="subscription" options={{ title: 'Plan and subscription' }} />
+          <Stack.Screen name="referrals" options={{ title: 'Invite friends' }} />
           <Stack.Screen name="voice" options={{ title: 'Voice' }} />
         </Stack.Protected>
         <Stack.Protected guard={signedOut}>

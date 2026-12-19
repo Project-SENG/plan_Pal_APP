@@ -20,7 +20,9 @@ import { readClientPolicy } from './modules/compat/policy.js';
 import { readUsageLimits, UsageGovernor } from './modules/usage/governor.js';
 import { assertTestAdapterAllowed, entitlementsEnabled, readProductMap } from './modules/entitlements/config.js';
 import { EntitlementService } from './modules/entitlements/service.js';
-import { confirmRedemptionFromStoreEvent } from './modules/referral/redemption.js';
+import { confirmRedemptionFromStoreEvent, ReferralRedemption } from './modules/referral/redemption.js';
+import { ReferralLedger } from './modules/referral/ledger.js';
+import { readShareUrlBase, ReferralStatusReader } from './modules/referral/status.js';
 import { TestStoreAdapter } from './modules/entitlements/test-adapter.js';
 import type { StoreAdapter } from './modules/entitlements/adapter.js';
 
@@ -51,7 +53,16 @@ async function main() {
   }
   const entitlements = new EntitlementService(database, { adapters, products: readProductMap(process.env), onOfferRedeemed: confirmRedemptionFromStoreEvent });
   const paid = entitlementsEnabled(process.env) ? entitlements : undefined; // feature gates use it only when enabled
-  const app = createApp({ database, clientPolicy, entitlements,
+  // DC-061: referral routes only with REFERRALS_ENABLED=true. No store offer signer ships (owner key), so an Apple
+  // promotional offer answers 503 until one is configured; Google offers need no server signature.
+  const referralsFlag = (process.env.REFERRALS_ENABLED ?? '').trim().toLowerCase();
+  if (!['', 'true', 'false'].includes(referralsFlag)) throw new ConfigurationError(['REFERRALS_ENABLED']);
+  const referrals = referralsFlag === 'true' ? (() => {
+    const ledger = new ReferralLedger(database);
+    const redemption = new ReferralRedemption(database);
+    return { ledger, redemption, status: new ReferralStatusReader(database, ledger, redemption, readShareUrlBase(process.env)) };
+  })() : undefined;
+  const app = createApp({ database, clientPolicy, entitlements, ...(referrals ? { referrals } : {}),
     trustedProxies: readTrustedProxies(process.env),
     ...(accessLog === 'off' ? {} : { accessLog: stdoutAccessLog }), // DC-029: allow-listed fields only
     ...(verifier ? { identity: verifier } : {}),

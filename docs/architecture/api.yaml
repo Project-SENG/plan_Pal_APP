@@ -2079,6 +2079,189 @@ paths:
         idempotent: false
         requiresOwnedResources: true
         domainRules: See dc002-decisions.md; schemas do not prove authorization or paid funding.
+  /referrals:
+    get:
+      operationId: getReferralStatus
+      tags:
+        - referrals
+      summary: get Referral Status
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: platform
+          in: query
+          required: false
+          schema:
+            enum:
+              - apple
+              - google
+          example: apple
+        - name: territory
+          in: query
+          required: false
+          schema:
+            type: string
+            pattern: ^[A-Z]{2,3}$
+          example: DE
+      responses:
+        '200':
+          description: Schema-valid successful result.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReferralStatus'
+              example:
+                code: ABCDEFGH23
+                share_url: https://example.invalid/r/ABCDEFGH23
+                friends:
+                  joined: 3
+                  waiting: 1
+                  qualified: 2
+                  under_review: 0
+                rewards_redeemed: 0
+                discount_percent: 12
+                next_discount_percent: 14
+                qualification_days: 14
+                reward: available
+                campaign: open
+                redemption: null
+                used_code: false
+        '401':
+          $ref: '#/components/responses/Error401'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+        '503':
+          $ref: '#/components/responses/Error503'
+      x-plan-pal-contract:
+        requestSchema: ReferralStatusQuery
+        input: query
+        paidProviderBoundary: false
+        idempotent: false
+        requiresOwnedResources: true
+        domainRules: See dc002-decisions.md; schemas do not prove authorization or paid funding.
+  /referrals/code:
+    post:
+      operationId: enterReferralCode
+      tags:
+        - referrals
+      summary: enter Referral Code
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReferralCodeEntry'
+            example:
+              code: ABCD-EFGH-23
+      responses:
+        '200':
+          description: Schema-valid successful result.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReferralCodeAccepted'
+              example:
+                accepted: true
+        '401':
+          $ref: '#/components/responses/Error401'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+        '503':
+          $ref: '#/components/responses/Error503'
+      x-plan-pal-contract:
+        requestSchema: ReferralCodeEntry
+        input: json
+        paidProviderBoundary: false
+        idempotent: false
+        requiresOwnedResources: true
+        domainRules: See dc002-decisions.md; schemas do not prove authorization or paid funding.
+  /referrals/redemptions:
+    post:
+      operationId: redeemReferralReward
+      tags:
+        - referrals
+      summary: redeem Referral Reward
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReferralRedeemRequest'
+            example:
+              platform: apple
+              product_key: pro_monthly
+              territory: DE
+              idempotency_key: fixture-redeem-0001
+      responses:
+        '200':
+          description: Schema-valid successful result.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReferralOffer'
+              example:
+                outcome: reserved
+                redemption:
+                  id: 10000000-0000-4000-8000-000000000001
+                  state: reserved
+                  platform: apple
+                  product_key: pro_monthly
+                  earned_percent: 12
+                  effective_percent: 12
+                  regular_price_minor: 1499
+                  offer_price_minor: 1319
+                  currency: EUR
+                  duration: P1M
+                  expires_at: '2026-12-02T09:00:00Z'
+                  store_product_id: planpal.pro.monthly
+                  offer_ref: fixture-offer-12
+                authorization: null
+        '401':
+          $ref: '#/components/responses/Error401'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+        '503':
+          $ref: '#/components/responses/Error503'
+      x-plan-pal-contract:
+        requestSchema: ReferralRedeemRequest
+        input: json
+        paidProviderBoundary: false
+        idempotent: true
+        requiresOwnedResources: true
+        domainRules: See dc002-decisions.md; schemas do not prove authorization or paid funding.
+      description: >-
+        Persist owner/key and canonical payload SHA-256 with the successful result in the mutation transaction. Same
+        owner/key/payload replays the saved result; changed payload returns 409. Retain successful replay records for at
+        least 24 hours. Domain version/expiry checks are evaluated for a new execution, not before returning an already
+        committed successful replay.
   /account/deletion:
     post:
       operationId: requestAccountDeletion
@@ -4328,6 +4511,248 @@ components:
                   - active
                   - grace
                   - canceled
+    ReferralStatusQuery:
+      type: object
+      properties:
+        platform:
+          enum:
+            - apple
+            - google
+        territory:
+          type: string
+          pattern: ^[A-Z]{2,3}$
+      required: []
+      additionalProperties: false
+    ReferralStatus:
+      type: object
+      properties:
+        code:
+          type: string
+          pattern: ^[A-HJKMNP-Z2-9]{10}$
+        share_url:
+          anyOf:
+            - type: string
+              minLength: 1
+              maxLength: 500
+              format: uri
+              pattern: ^https://
+            - type: 'null'
+        friends:
+          type: object
+          properties:
+            joined:
+              type: integer
+              minimum: 0
+            waiting:
+              type: integer
+              minimum: 0
+            qualified:
+              type: integer
+              minimum: 0
+            under_review:
+              type: integer
+              minimum: 0
+          required:
+            - joined
+            - waiting
+            - qualified
+            - under_review
+          additionalProperties: false
+        rewards_redeemed:
+          type: integer
+          minimum: 0
+        discount_percent:
+          type: integer
+          minimum: 0
+          maximum: 30
+        next_discount_percent:
+          anyOf:
+            - type: integer
+              minimum: 1
+              maximum: 30
+            - type: 'null'
+        qualification_days:
+          type: integer
+          minimum: 1
+          maximum: 365
+        reward:
+          enum:
+            - none
+            - available
+            - in_progress
+            - redeemed
+        campaign:
+          enum:
+            - open
+            - blocked
+            - unknown
+        redemption:
+          anyOf:
+            - $ref: '#/components/schemas/ReferralRedemption'
+            - type: 'null'
+        used_code:
+          type: boolean
+      required:
+        - code
+        - share_url
+        - friends
+        - rewards_redeemed
+        - discount_percent
+        - next_discount_percent
+        - qualification_days
+        - reward
+        - campaign
+        - redemption
+        - used_code
+      additionalProperties: false
+    ReferralCodeEntry:
+      type: object
+      properties:
+        code:
+          type: string
+          minLength: 1
+          maxLength: 40
+      required:
+        - code
+      additionalProperties: false
+    ReferralCodeAccepted:
+      type: object
+      properties:
+        accepted:
+          const: true
+      required:
+        - accepted
+      additionalProperties: false
+    ReferralRedeemRequest:
+      type: object
+      properties:
+        platform:
+          enum:
+            - apple
+            - google
+        product_key:
+          enum:
+            - pro_monthly
+            - pro_plus_monthly
+        territory:
+          type: string
+          pattern: ^[A-Z]{2,3}$
+        idempotency_key:
+          type: string
+          minLength: 8
+          maxLength: 100
+          pattern: ^[A-Za-z0-9._:-]+$
+      required:
+        - platform
+        - product_key
+        - territory
+        - idempotency_key
+      additionalProperties: false
+    ReferralRedemption:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        state:
+          enum:
+            - reserved
+            - consumed
+            - failed
+            - released
+        platform:
+          enum:
+            - apple
+            - google
+        product_key:
+          enum:
+            - pro_monthly
+            - pro_plus_monthly
+        earned_percent:
+          type: integer
+          minimum: 1
+          maximum: 30
+        effective_percent:
+          type: integer
+          minimum: 1
+          maximum: 100
+        regular_price_minor:
+          type: integer
+          minimum: 1
+        offer_price_minor:
+          type: integer
+          minimum: 0
+        currency:
+          type: string
+          pattern: ^[A-Z]{3}$
+        duration:
+          enum:
+            - P1M
+        expires_at:
+          type: string
+          format: date-time
+          pattern: ^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?Z$
+        store_product_id:
+          type: string
+          minLength: 1
+          maxLength: 150
+        offer_ref:
+          type: string
+          minLength: 1
+          maxLength: 200
+      required:
+        - id
+        - state
+        - platform
+        - product_key
+        - earned_percent
+        - effective_percent
+        - regular_price_minor
+        - offer_price_minor
+        - currency
+        - duration
+        - expires_at
+        - store_product_id
+        - offer_ref
+      additionalProperties: false
+    ReferralOffer:
+      type: object
+      properties:
+        outcome:
+          enum:
+            - reserved
+            - replayed
+            - in_progress
+            - already_redeemed
+        redemption:
+          $ref: '#/components/schemas/ReferralRedemption'
+        authorization:
+          anyOf:
+            - type: object
+              properties:
+                key_id:
+                  type: string
+                  minLength: 1
+                  maxLength: 200
+                signature:
+                  type: string
+                  minLength: 1
+                  maxLength: 4096
+                issued_at:
+                  type: string
+                  format: date-time
+                  pattern: ^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?Z$
+              required:
+                - key_id
+                - signature
+                - issued_at
+              additionalProperties: false
+            - type: 'null'
+      required:
+        - outcome
+        - redemption
+        - authorization
+      additionalProperties: false
     JobReference:
       type: object
       properties:

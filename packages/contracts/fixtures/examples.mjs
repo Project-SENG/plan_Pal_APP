@@ -34,6 +34,10 @@ export const responseExamples = {
   Consent: { owner_id: ids.owner, version: 1, ai_sharing: false, document_version: 'fixture-only-v1', granted_at: null, revoked_at: null },
   Entitlements: { tier: 'pro', entitlements: ['ad_free', 'ai', 'voice'], state: 'active', access_until: '2026-12-02T08:00:00Z', auto_renew: true, store: 'apple', account_binding_token: ids.owner, deletion_notice: 'Deleting your Plan Pal account does not cancel your subscription. Cancel it in your Apple ID subscriptions first.', checked_at: t },
   DeletionReceipt: receipt, PublicDeletionAcknowledgment: { message: 'If the request is eligible, verification instructions will be sent.' },
+  ReferralStatus: { code: 'ABCDEFGH23', share_url: 'https://example.invalid/r/ABCDEFGH23', friends: { joined: 3, waiting: 1, qualified: 2, under_review: 0 }, rewards_redeemed: 0, discount_percent: 12, next_discount_percent: 14, qualification_days: 14, reward: 'available', campaign: 'open', redemption: null, used_code: false },
+  ReferralCodeAccepted: { accepted: true },
+  ReferralRedemption: { id: ids.owner, state: 'reserved', platform: 'apple', product_key: 'pro_monthly', earned_percent: 12, effective_percent: 12, regular_price_minor: 1499, offer_price_minor: 1319, currency: 'EUR', duration: 'P1M', expires_at: '2026-12-02T09:00:00Z', store_product_id: 'planpal.pro.monthly', offer_ref: 'fixture-offer-12' },
+  ReferralOffer: { outcome: 'reserved', redemption: { id: ids.owner, state: 'reserved', platform: 'apple', product_key: 'pro_monthly', earned_percent: 12, effective_percent: 12, regular_price_minor: 1499, offer_price_minor: 1319, currency: 'EUR', duration: 'P1M', expires_at: '2026-12-02T09:00:00Z', store_product_id: 'planpal.pro.monthly', offer_ref: 'fixture-offer-12' }, authorization: null },
 };
 export const requestExamples = {
   ProfilePatch: { expected_version: 1, timezone: 'Europe/Istanbul' },
@@ -56,6 +60,9 @@ export const requestExamples = {
   ConsentPatch: { expected_version: 1, ai_sharing: false, document_version: 'fixture-only-v1' },
   PurchaseProof: { platform: 'apple', token: 'fixture-only-proof' },
   RestoreRequest: { proofs: [{ platform: 'apple', token: 'fixture-only-proof' }] },
+  ReferralStatusQuery: { platform: 'apple', territory: 'DE' },
+  ReferralCodeEntry: { code: 'ABCD-EFGH-23' },
+  ReferralRedeemRequest: { platform: 'apple', product_key: 'pro_monthly', territory: 'DE', idempotency_key: 'fixture-redeem-0001' },
   DeletionRequest: { reauthentication_token: 'synthetic-never-valid-token', idempotency_key: 'fixture-deletion-1' },
   PublicDeletionRequest: { email: 'synthetic@example.invalid' },
   PublicDeletionVerify: { verification_token: 'synthetic-never-valid-token', idempotency_key: 'fixture-public-deletion-1' },

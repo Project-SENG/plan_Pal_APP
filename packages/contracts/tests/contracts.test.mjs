@@ -20,7 +20,7 @@ test('Section 8 route coverage plus explicit list/job/consent/deletion additions
     'get /availability','post /availability','delete /availability/{id}', 'get /schedule','post /schedule','patch /schedule/{id}','delete /schedule/{id}',
     'post /plans','post /plans/{id}/apply','post /transcriptions','post /commands/interpret','patch /commands/{id}','post /commands/{id}/confirm',
     'get /lists','post /lists','patch /lists/{id}','delete /lists/{id}', 'get /jobs/{id}','delete /jobs/{id}',
-    'get /consents','patch /consents','get /entitlements','post /entitlements/verify','post /entitlements/restore','post /account/deletion','post /account/deletion-requests','post /account/deletion-requests/verify','get /account/deletion-requests/{receipt_id}',
+    'get /consents','patch /consents','get /entitlements','post /entitlements/verify','post /entitlements/restore','get /referrals','post /referrals/code','post /referrals/redemptions','post /account/deletion','post /account/deletion-requests','post /account/deletion-requests/verify','get /account/deletion-requests/{receipt_id}',
   ];
   assert.deepEqual(operations.map(op => `${op.method} ${op.path}`).sort(), required.sort());
   assert.equal(new Set(operations.map(op => op.operationId)).size, required.length);
