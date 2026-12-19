@@ -96,6 +96,8 @@ jobs:
         run: npm run test:usage:db
       - name: Verify DC-059 qualified referral ledger on isolated PostgreSQL
         run: npm run test:referral:db
+      - name: Verify DC-069 organizations, invitations, seats and tenant isolation on isolated PostgreSQL
+        run: npm run test:organizations:db
       - name: Verify DC-056 verified store entitlements on isolated PostgreSQL
         run: npm run test:entitlements:db
       - name: Verify DC-060 store-backed referral redemption on isolated PostgreSQL

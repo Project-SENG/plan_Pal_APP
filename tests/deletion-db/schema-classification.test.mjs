@@ -66,6 +66,13 @@ const MAP = {
   provider_protection: { kind: 'exempt', userColumns: [], why: 'DC-048: one row, the system-wide provider protection switch; no owner column.' },
   app_metadata: { kind: 'exempt', userColumns: [], why: 'Application settings.' },
   schema_migrations: { kind: 'exempt', userColumns: [], why: 'Migration ledger.' },
+  // DC-069: organizations. Membership is keyed by user_id (not owner_id); the foreign key to user_profiles does the erasure.
+  organizations: { kind: 'exempt', userColumns: [], why: 'DC-069: organization name and seat limit; no person column. Removed by a trigger when its last member is erased.' },
+  organization_members: { kind: 'cascade', userColumns: ['user_id'], action: 'c', why: 'DC-069: membership row; deleted with the profile (ON DELETE CASCADE). A trigger promotes a successor when the last owner goes.' },
+  organization_invitations: { kind: 'cascade', userColumns: ['accepted_by', 'created_by'], action: 'n', why: 'DC-069: stores only a SHA-256 of the token and no email; the two person references are set to NULL when the person is erased.' },
+  organization_contracts: { kind: 'exempt', userColumns: [], why: 'DC-070: licensed quantity, period and status of an organization; no person column. Removed with the organization.' },
+  organization_invoice_claims: { kind: 'cascade', userColumns: ['claimed_by', 'decided_by'], action: 'n', why: 'DC-070: an invoice reference and a status; the claimer and the deciding operator are set to NULL when their account is erased.' },
+  organization_contract_audit: { kind: 'cascade', userColumns: ['actor'], action: 'n', why: 'DC-070: append-only finance audit (references and counts, no contact data). Only the actor id is cleared on erasure; the record itself is kept as the finance evidence.' },
   task_contract_rows: { kind: 'exempt', userColumns: ['owner_id'], why: 'View over tasks; its rows go with tasks.' },
 };
 
@@ -146,6 +153,18 @@ describe('DC-040 every table that can hold a person is classified', () => {
     }
   });
 
+  it('lets organization tables (DC-069) follow erasure through their foreign keys to user_profiles', async () => {
+    for (const [table, entry] of Object.entries(MAP).filter(([, entry]) => entry.kind === 'cascade')) {
+      const { rows } = await client.query(`
+        SELECT a.attname AS col, c.confdeltype AS action FROM pg_constraint c
+        JOIN pg_class t ON t.oid = c.conrelid JOIN pg_namespace n ON n.oid = t.relnamespace JOIN pg_class r ON r.oid = c.confrelid
+        JOIN LATERAL unnest(c.conkey) AS k(attnum) ON true JOIN pg_attribute a ON a.attrelid = c.conrelid AND a.attnum = k.attnum
+        WHERE c.contype = 'f' AND n.nspname = current_schema() AND t.relname = $1 AND r.relname = 'user_profiles'`, [table]);
+      expect(rows.map(row => row.col).sort(), `${table}: every person column references user_profiles`).toEqual([...entry.userColumns].sort());
+      for (const row of rows) expect(row.action, `${table}.${row.col}: erasure must cascade or null the reference`).toBe(entry.action);
+    }
+  });
+
   it('records why each retained or exempt table stays, and freezes the columns of retained tables', async () => {
     for (const [table, entry] of Object.entries(MAP).filter(([, entry]) => entry.kind !== 'erase')) {
       expect(entry.why, `${table}: reason`).toMatch(/\S{3}/);
@@ -153,10 +172,16 @@ describe('DC-040 every table that can hold a person is classified', () => {
     }
   });
 
-  it('has no sharing, collaboration, membership or push-token table (shared-plan decision)', async () => {
+  it('has no sharing, collaboration or push-token table beyond the DC-069 organization tables (shared-plan decision)', async () => {
     // DC-040 decision: the schema has no plan sharing. If one is added, decide what erasure
     // does to items the person shared or contributed, extend MAP, and replace this test.
     // DC-056 adds store_subscriptions: a billing record bound to one account, not a sharing or push mechanism (classified in MAP).
-    expect((await tables()).filter(table => SHARING_TABLE.test(table) && table !== 'store_subscriptions')).toEqual([]);
+    expect((await tables()).filter(table => SHARING_TABLE.test(table) && !['store_subscriptions', 'organization_members', 'organization_invitations'].includes(table))).toEqual([]);
+    // Organization administration never holds task data: no organization table references a task table, and none carries owner_id.
+    for (const table of ['organizations', 'organization_members', 'organization_invitations', 'organization_contracts', 'organization_invoice_claims', 'organization_contract_audit']) {
+      expect(await columns(table), `${table}: no owner_id`).not.toContain('owner_id');
+      const { rows } = await client.query(`SELECT r.relname FROM pg_constraint c JOIN pg_class t ON t.oid = c.conrelid JOIN pg_class r ON r.oid = c.confrelid WHERE c.contype = 'f' AND t.relname = $1`, [table]);
+      expect(rows.map(row => row.relname).filter(name => !['organizations', 'user_profiles'].includes(name)), `${table}: foreign keys`).toEqual([]);
+    }
   });
 });

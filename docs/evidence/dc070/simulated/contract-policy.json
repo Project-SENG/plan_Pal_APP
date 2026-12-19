@@ -1,0 +1,10 @@
+{
+  "SIMULATED": "Stand-in for the contract policy the owner supplies. Every value is an assumption that the API already enforces or accepts per contract; none is a real customer term. Replace by agreeing the real policy with finance, then set terms per institution through PUT /finance/organizations/{id}/contract.",
+  "seat_quantity": { "min": 1, "max": 100, "note": "Larger institutions need a limit change (migration CHECK and contract schema)." },
+  "grace_days": { "default": 14, "min": 0, "max": 90, "note": "Everyone keeps access and new members may join during grace." },
+  "after_grace": "Existing members keep access; no new members until finance renews.",
+  "activation": "Only an operator verifying an invoice claim activates a contract. A client's own claim never does.",
+  "suspension": "Operator only, with a reason; existing members keep access, no new members; reinstating is explicit.",
+  "invoice_reference_format": "Letters, digits and . _ / - up to 64 characters",
+  "operators": "Account ids in FINANCE_OPERATOR_IDS. The test accounts used in tests/organizations-db are random ids created per run and are not credentials."
+}

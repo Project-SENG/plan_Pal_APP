@@ -1,0 +1,16 @@
+.inst-page { display: grid; gap: var(--pp-space-4); max-width: 880px; }
+.inst-page h1, .inst-page h2 { margin: 0; }
+.inst-card { display: grid; gap: var(--pp-space-3); }
+.inst-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: var(--pp-space-3); margin: 0; }
+.inst-facts dt { color: var(--pp-text-secondary); }
+.inst-facts dd { margin: 0; font-weight: 600; }
+.inst-meter { width: 100%; height: 12px; }
+.inst-table { width: 100%; border-collapse: collapse; }
+.inst-table th, .inst-table td { text-align: left; padding: var(--pp-space-2); border-bottom: 1px solid var(--pp-divider); vertical-align: middle; }
+.inst-form { display: grid; gap: var(--pp-space-3); align-items: end; }
+.inst-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--pp-space-2); }
+.inst-list li { display: flex; flex-wrap: wrap; gap: var(--pp-space-2); justify-content: space-between; align-items: center; min-height: 44px; }
+.inst-token { border: 1px solid var(--pp-divider); border-radius: var(--pp-radius-surface); padding: var(--pp-space-3); display: grid; gap: var(--pp-space-2); }
+.inst-token code { overflow-wrap: anywhere; user-select: all; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+@media (max-width: 640px) { .inst-table thead { display: none; } .inst-table tr { display: grid; gap: var(--pp-space-1); padding: var(--pp-space-2) 0; border-bottom: 1px solid var(--pp-divider); } .inst-table td { border: 0; padding: 0; } }

@@ -677,14 +677,14 @@
   "DC-069": {
    "jira": null,
    "repository": "not in Jira",
-   "branch": null,
+   "branch": "c-dc-069",
    "tip": null,
    "prs": []
   },
   "DC-070": {
    "jira": null,
    "repository": "not in Jira",
-   "branch": null,
+   "branch": "c-dc-070",
    "tip": null,
    "prs": []
   },

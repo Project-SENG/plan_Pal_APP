@@ -13,6 +13,7 @@ import { PlannerPage } from './planner/PlannerPage';
 import { TaskDetailPage } from './tasks/TaskDetailPage';
 import { VoicePage } from './voice/VoicePage';
 import { HelpPage } from './help/HelpPage';
+import { InstitutionPage } from './institution/InstitutionPage';
 
 const THEME_CHOICES: readonly { value: ThemePreference; label: string }[] = [
   { value: 'light', label: 'Light' },
@@ -53,6 +54,7 @@ export function RoutePage({ route }: { route: RouteDef }) {
   if (route.id === 'task-detail') return <TaskDetailPage taskId={taskId ?? ''} />;
   if (route.id === 'voice') return <VoicePage />;
   if (route.id === 'help') return <HelpPage />;
+  if (session && route.id === 'institution') return <InstitutionPage />; // DC-070
 
   let title = route.title;
   let empty = route.empty;

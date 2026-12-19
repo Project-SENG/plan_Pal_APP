@@ -35,6 +35,27 @@ All paths are relative to `/api/v1`. Generated from the contract definitions. Ex
 | DELETE | /jobs/{id} | No body / empty query | 200 Job | Section 18 |
 | GET | /consents | No body / empty query | 200 Consent | Section 18 |
 | PATCH | /consents | ConsentPatch | 200 Consent | Section 18 |
+| GET | /organizations | No body / empty query | 200 OrganizationPage | Section 8 |
+| POST | /organizations | OrganizationCreate | 201 Organization | Section 8 |
+| GET | /organizations/{id} | No body / empty query | 200 Organization | Section 8 |
+| GET | /organizations/{id}/members | No body / empty query | 200 OrganizationMemberPage | Section 8 |
+| PATCH | /organizations/{id}/members/{user_id} | OrganizationMemberPatch | 200 OrganizationMember | Section 8 |
+| DELETE | /organizations/{id}/members/{user_id} | No body / empty query | 204 No body | Section 8 |
+| GET | /organizations/{id}/invitations | No body / empty query | 200 OrganizationInvitationPage | Section 8 |
+| POST | /organizations/{id}/invitations | OrganizationInvitationCreate | 201 OrganizationInvitationCreated | Section 8 |
+| DELETE | /organizations/{id}/invitations/{invitation_id} | No body / empty query | 204 No body | Section 8 |
+| POST | /organization-invitations/accept | OrganizationInvitationAccept | 200 Organization | Section 8 |
+| POST | /organizations/{id}/ownership-transfer | OrganizationOwnershipTransfer | 200 Organization | Section 8 |
+| PATCH | /organizations/{id}/seats | OrganizationSeatsPatch | 200 Organization | Section 8 |
+| GET | /organizations/{id}/contract | No body / empty query | 200 OrganizationContract | Section 8 |
+| GET | /organizations/{id}/invoice-claims | No body / empty query | 200 InvoiceClaimPage | Section 8 |
+| POST | /organizations/{id}/invoice-claims | InvoiceClaimCreate | 201 InvoiceClaim | Section 8 |
+| GET | /finance/invoice-claims | No body / empty query | 200 FinanceInvoiceClaimPage | Section 8 |
+| PUT | /finance/organizations/{id}/contract | ContractTerms | 200 OrganizationContract | Section 8 |
+| POST | /finance/invoice-claims/{claim_id}/decision | ContractDecision | 200 OrganizationContract | Section 8 |
+| POST | /finance/organizations/{id}/contract/suspend | ContractSuspend | 200 OrganizationContract | Section 8 |
+| POST | /finance/organizations/{id}/contract/reinstate | No body / empty query | 200 OrganizationContract | Section 8 |
+| GET | /finance/organizations/{id}/contract-audit | No body / empty query | 200 ContractAuditPage | Section 8 |
 | GET | /entitlements | No body / empty query | 200 Entitlements | Section 8 |
 | POST | /entitlements/verify | PurchaseProof | 200 Entitlements | Section 8 |
 | POST | /entitlements/restore | RestoreRequest | 200 Entitlements | Section 8 |
