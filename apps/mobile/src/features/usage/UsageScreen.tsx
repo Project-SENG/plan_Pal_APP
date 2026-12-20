@@ -1,126 +1,131 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { BodyText, Button, MetaText, Notice, Page, SectionTitle, Surface, TextField } from '../../components/ui';
+import { BodyText, Button, MetaText, Notice, Page, SectionTitle, Surface } from '../../components/ui';
+import { describeError } from '../api/errors';
+import { useLoad } from '../api/useLoad';
 import { useTheme } from '../../theme/useTheme';
 import type { Platform } from '../subscription/model';
+import type { PurchaseProvider } from '../subscription/purchases';
 import { COPY } from './copy';
+import type { UsageApi } from './api';
 import {
-  applyPurchase,
-  attemptAiRequest,
-  buildBalances,
   formatAmount,
+  outcomeMessage,
+  outOfCredits,
   packsForDevice,
   purchaseRequest,
-  showAds,
   topUpAccess,
-  type AiAttempt,
   type Pack,
-  type PurchaseOutcome,
+  type TopUpAccess,
   type Unit,
-  type UsageSnapshot,
+  type WalletEntry,
+  type WalletView,
 } from './model';
 
 export type UsageScreenProps = {
-  snapshot: UsageSnapshot;
-  packs: readonly Pack[];
-  /** The store this device buys from; null on a device with no store. */
+  /** Null while the person is signed out. The screen then says so instead of showing a balance. */
+  api: UsageApi | null;
+  /** The store purchase boundary (DC-057). Null in a build with no store SDK. */
+  provider: PurchaseProvider | null;
   device: Platform | null;
+  /** Packs from the server's STORE_TOPUPS catalogue (DC-067). Empty until a catalogue is supplied (DC-055). */
+  packs: readonly Pack[];
   locale: string;
-  /** Starts a store purchase and reports its result. Omit where purchases are not connected. */
-  buyPack?: (packId: string) => Promise<PurchaseOutcome>;
+  /** The account binding token from the entitlement. The store must receive it so the server can tie the purchase to this account. */
+  bindingToken: () => Promise<string>;
 };
 
 const unitTitle = (unit: Unit) => (unit === 'ai_job' ? COPY.aiRequests : COPY.voiceTime);
 
-/** DC-068: balances, reset dates, daily caps, an AI request that keeps its draft, and one-time credit packs. */
-export function UsageScreen({ snapshot, packs, device, locale, buyPack }: UsageScreenProps) {
-  const [wallet, setWallet] = useState(snapshot.wallet);
-  const [draft, setDraft] = useState('');
-  const [unit, setUnit] = useState<Unit>('ai_job');
-  const [aiAttempt, setAiAttempt] = useState<AiAttempt | null>(null);
+function entryText(entry: WalletEntry, locale: string): string {
+  const amount = formatAmount(entry.unit, entry.units, locale);
+  if (entry.kind === 'grant') return COPY.entryGrant(amount);
+  if (entry.kind === 'debit') return COPY.entryDebit(amount);
+  return COPY.entryRevoke(amount);
+}
+
+const accessMessage = (access: Exclude<TopUpAccess, { open: true }>): string =>
+  ({ no_store: COPY.noStore, no_provider: COPY.noProvider, no_packs: COPY.noPacks, purchase_pending: COPY.purchasePending })[access.reason];
+
+/**
+ * DC-068: the purchased-credit wallet and one-time credit packs. Balances come from the server. A purchase is sent to the
+ * server for verification, and the wallet shown is the one the server returns. Plan allowance and daily caps are not
+ * shown here because no server route provides them yet (DC-066).
+ */
+export function UsageScreen({ api, provider, device, packs, locale, bindingToken }: UsageScreenProps) {
+  const { state, reload } = useLoad(api ? () => api.readWallet() : null, 'usage-wallet');
+  // The wallet returned by the last purchase. It is dropped when the loaded wallet changes, so no stale copy stays.
+  const [returned, setReturned] = useState<WalletView | null>(null);
+  useEffect(() => setReturned(null), [state]);
+
   const [packId, setPackId] = useState<string | null>(null);
-  const [purchasing, setPurchasing] = useState(false);
-  const [purchaseNotice, setPurchaseNotice] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
 
-  const current = useMemo<UsageSnapshot>(() => ({ ...snapshot, wallet }), [snapshot, wallet]);
-  const access = topUpAccess({ device, purchasePending: purchasing });
-  const devicePacks = packsForDevice(packs, device);
-  const balances = buildBalances(current, locale);
-
-  function handleSend() {
-    const attempt = attemptAiRequest(draft, unit, current, access);
-    setAiAttempt(attempt);
-    // A blocked or empty request keeps the draft exactly as typed; only a sent request clears it.
-    if (attempt.status === 'sent') setDraft(attempt.draft);
-  }
+  const devicePacks = useMemo(() => packsForDevice(packs, device), [packs, device]);
+  const access = topUpAccess({ device, hasProvider: provider !== null, packCount: devicePacks.length, purchasePending: busy });
+  const selected = devicePacks.find((pack) => pack.id === packId) ?? null;
+  const wallet = returned ?? (state.status === 'ready' ? state.data : null);
 
   async function handleBuy() {
-    const pack = purchaseRequest(devicePacks, packId, true, access);
-    if (!pack || !buyPack) return;
-    setPurchasing(true);
-    setPurchaseNotice(COPY.purchasing);
+    const pack = purchaseRequest(devicePacks, packId, access);
+    if (!pack || !provider || !api) return;
+    setBusy(true);
+    setNotice(COPY.purchasing);
     try {
-      const result = applyPurchase(wallet, pack, await buyPack(pack.id));
-      setWallet(result.wallet);
-      setPurchaseNotice(result.message);
-    } catch {
-      setPurchaseNotice(COPY.outcome.failed);
+      const token = await bindingToken();
+      const proof = await provider.purchase(pack.id, token);
+      if (proof === 'cancelled') return setNotice(COPY.cancelled);
+      if (proof === 'pending') return setNotice(COPY.outcome.pending);
+      // Only the server decides whether credits are granted. The client never adds units itself.
+      const result = await api.submitPurchase(proof);
+      setReturned(result.wallet);
+      // The server asks the device to finish the store transaction only when it is not finished elsewhere.
+      if (result.store_finish === 'on_device') await provider.finish(proof).catch(() => undefined);
+      setNotice(outcomeMessage(result.outcome));
+    } catch (failure) {
+      // A server error (for example rate limiting or verification unavailable) keeps its own message. The balance is unchanged.
+      setNotice(describeError(failure));
     } finally {
-      setPurchasing(false);
+      setBusy(false);
     }
   }
-
-  const selectedPack = devicePacks.find((pack) => pack.id === packId) ?? null;
-  const canBuy = access.open && buyPack !== undefined && selectedPack !== null && !purchasing;
 
   return (
     <Page testID="screen-usage">
       <SectionTitle>{COPY.title}</SectionTitle>
 
-      {current.tier === 'free' ? <MetaText>{COPY.noAllowance}</MetaText> : null}
-      {balances.map((balance) => (
-        <Surface key={balance.unit}>
-          <BodyText>{balance.title}</BodyText>
-          <MetaText>{balance.usedText}</MetaText>
-          <ProgressBar percent={balance.percentUsed} label={`${balance.title}: ${balance.usedText}`} />
-          <MetaText>{balance.remainingText}</MetaText>
-          {balance.dailyText ? <MetaText>{balance.dailyText}</MetaText> : null}
-          <MetaText>{balance.resetText}</MetaText>
-        </Surface>
-      ))}
-      <MetaText>
-        {COPY.purchasedCredits(formatAmount('ai_job', wallet.ai_job, locale), formatAmount('audio_second', wallet.audio_second, locale))}
-      </MetaText>
-      <MetaText>{showAds(current) ? COPY.adsOn : COPY.adsOff}</MetaText>
-
       <Surface>
-        <SectionTitle>{COPY.send}</SectionTitle>
-        <Text style={styles.label}>{COPY.unitChoice}</Text>
-        <View style={styles.row}>
-          <Choice label={COPY.aiRequests} selected={unit === 'ai_job'} onPress={() => setUnit('ai_job')} />
-          <Choice label={COPY.voiceTime} selected={unit === 'audio_second'} onPress={() => setUnit('audio_second')} />
-        </View>
-        <TextField label={COPY.draftLabel} nativeID="usage-draft" value={draft} onChangeText={setDraft} />
-        <MetaText>{COPY.draftHint}</MetaText>
-        <Button label={COPY.send} onPress={handleSend} />
-        {aiAttempt ? <Notice tone="info">{aiAttempt.message}</Notice> : null}
-        {aiAttempt?.status === 'blocked' && aiAttempt.canTopUp ? <MetaText>{COPY.topUpBelow}</MetaText> : null}
-        {aiAttempt?.status === 'blocked' && aiAttempt.canContinueManually ? (
-          <Button
-            label={COPY.continueManually}
-            kind="secondary"
-            onPress={() => setAiAttempt({ status: 'blocked', draft, message: COPY.continueManuallyNote, canTopUp: access.open, canContinueManually: true })}
-          />
+        <SectionTitle>{COPY.walletTitle}</SectionTitle>
+        {api === null ? <Notice tone="info">{COPY.signInToSee}</Notice> : null}
+        {api !== null && state.status === 'loading' && wallet === null ? <MetaText>{COPY.walletLoading}</MetaText> : null}
+        {api !== null && state.status === 'error' && wallet === null ? (
+          <>
+            <Notice tone="error">{state.message}</Notice>
+            <Button label={COPY.tryAgain} kind="secondary" onPress={reload} />
+          </>
+        ) : null}
+        {wallet ? (
+          <>
+            <BodyText>{COPY.walletBalances(formatAmount('ai_job', wallet.balances.ai_job, locale), formatAmount('audio_second', wallet.balances.audio_second, locale))}</BodyText>
+            {outOfCredits(wallet.balances) ? <MetaText>{COPY.outOfCredits}</MetaText> : null}
+            {wallet.entries.length === 0 ? <MetaText>{COPY.walletEmpty}</MetaText> : null}
+            {wallet.entries.length > 0 ? <SectionTitle>{COPY.walletHistory}</SectionTitle> : null}
+            {wallet.entries.map((entry, index) => (
+              <MetaText key={`${entry.at}-${entry.kind}-${entry.unit}-${index}`}>
+                {`${new Date(entry.at).toLocaleDateString(locale, { day: 'numeric', month: 'short', year: 'numeric' })}: ${entryText(entry, locale)}`}
+              </MetaText>
+            ))}
+          </>
         ) : null}
       </Surface>
 
       <Surface>
         <SectionTitle>{COPY.buyTitle}</SectionTitle>
         <MetaText>{COPY.buyOneTime}</MetaText>
-        {buyPack === undefined ? <MetaText>{COPY.notAvailable}</MetaText> : null}
-        {buyPack !== undefined && !access.open ? <Notice tone="info">{accessMessage(access.reason)}</Notice> : null}
-        {buyPack !== undefined && access.open
+        {!access.open ? <Notice tone="info">{accessMessage(access)}</Notice> : null}
+        {access.open
           ? (['ai_job', 'audio_second'] as const).map((packUnit) => {
               const unitPacks = devicePacks.filter((pack) => pack.unit === packUnit);
               if (unitPacks.length === 0) return null;
@@ -128,36 +133,34 @@ export function UsageScreen({ snapshot, packs, device, locale, buyPack }: UsageS
                 <View key={packUnit} style={styles.group}>
                   <Text style={styles.label}>{unitTitle(packUnit)}</Text>
                   <View style={styles.row}>
-                    {unitPacks.map((pack) => {
-                      const price = pack.priceText ?? COPY.priceFromStore;
-                      return (
-                        <Choice
-                          key={pack.id}
-                          label={`${formatAmount(pack.unit, pack.amount, locale)} · ${price}`}
-                          selected={packId === pack.id}
-                          onPress={() => setPackId(pack.id)}
-                        />
-                      );
-                    })}
+                    {unitPacks.map((pack) => (
+                      <Choice
+                        key={pack.id}
+                        label={`${formatAmount(pack.unit, pack.amount, locale)} · ${COPY.priceFromStore}`}
+                        selected={packId === pack.id}
+                        onPress={() => setPackId(pack.id)}
+                      />
+                    ))}
                   </View>
                 </View>
               );
             })
           : null}
-        {buyPack !== undefined && access.open ? (
+        {access.open ? (
           <>
-            {selectedPack === null ? <MetaText>{COPY.chooseAPack}</MetaText> : null}
-            <Button label={COPY.buySelected} onPress={() => void handleBuy()} disabled={!canBuy} accessibilityHint={COPY.buyOneTime} />
+            {selected === null ? <MetaText>{COPY.chooseAPack}</MetaText> : null}
+            <Button
+              label={COPY.buySelected}
+              onPress={() => void handleBuy()}
+              disabled={selected === null || busy}
+              accessibilityHint={COPY.buyOneTime}
+            />
           </>
         ) : null}
-        {purchaseNotice ? <Notice tone="info">{purchaseNotice}</Notice> : null}
+        {notice ? <Notice tone="info">{notice}</Notice> : null}
       </Surface>
     </Page>
   );
-}
-
-function accessMessage(reason: 'no_store' | 'purchase_pending'): string {
-  return reason === 'no_store' ? COPY.noStore : COPY.purchasePending;
 }
 
 function Choice({ label, selected, onPress }: { label: string; selected: boolean; onPress: () => void }) {
@@ -170,7 +173,7 @@ function Choice({ label, selected, onPress }: { label: string; selected: boolean
       onPress={onPress}
       style={[
         styles.choice,
-        { borderColor: selected ? theme.color['text-primary'] : theme.color.divider, borderWidth: selected ? 2 : 1 },
+        { minHeight: theme.touchTarget, borderColor: selected ? theme.color['text-primary'] : theme.color.divider, borderWidth: selected ? 2 : 1 },
       ]}
     >
       <Text style={styles.choiceText}>{label}</Text>
@@ -178,26 +181,10 @@ function Choice({ label, selected, onPress }: { label: string; selected: boolean
   );
 }
 
-function ProgressBar({ percent, label }: { percent: number; label: string }) {
-  const theme = useTheme();
-  return (
-    <View
-      accessible
-      accessibilityRole="progressbar"
-      accessibilityLabel={label}
-      accessibilityValue={{ min: 0, max: 100, now: percent }}
-      style={[styles.track, { backgroundColor: theme.color.divider }]}
-    >
-      <View style={{ width: `${percent}%`, height: '100%', backgroundColor: theme.color['text-secondary'] }} />
-    </View>
-  );
-}
-
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   group: { gap: 6 },
   label: { fontWeight: '600' },
-  choice: { paddingVertical: 8, paddingHorizontal: 12, borderRadius: 8 },
+  choice: { paddingVertical: 8, paddingHorizontal: 12, borderRadius: 8, justifyContent: 'center' },
   choiceText: { fontSize: 15 },
-  track: { height: 8, borderRadius: 4, overflow: 'hidden' },
 });

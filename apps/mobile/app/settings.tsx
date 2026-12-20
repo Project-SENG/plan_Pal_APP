@@ -40,6 +40,7 @@ export default function SettingsScreen() {
         <SectionTitle>Plan and subscription</SectionTitle>
         <BodyText>Free covers tasks, sync and automatic planning. Pro adds AI commands and voice.</BodyText>
         <Button label="Plan and subscription" kind="secondary" onPress={() => router.push('/subscription')} />
+        <Button label="Usage and credits" kind="secondary" onPress={() => router.push('/usage')} />
       </Surface>
       <Surface>
         <SectionTitle>Invite friends</SectionTitle>

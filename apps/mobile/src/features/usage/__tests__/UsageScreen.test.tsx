@@ -1,109 +1,118 @@
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
-import type { ReactElement } from 'react';
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
-import { FIXTURE_FREE, FIXTURE_PACKS, FIXTURE_PRO_YEARLY } from '../fixtures';
-import { UsageScreen } from '../UsageScreen';
+import type { UsageApi } from '../api';
+import { COPY } from '../copy';
+import { formatAmount, type Pack } from '../model';
+import type { PurchaseProvider } from '../../subscription/purchases';
+import { UsageScreen, type UsageScreenProps } from '../UsageScreen';
 
-const metrics = { frame: { x: 0, y: 0, width: 390, height: 844 }, insets: { top: 47, left: 0, right: 0, bottom: 34 } };
-const renderInApp = (ui: ReactElement) => render(<SafeAreaProvider initialMetrics={metrics}>{ui}</SafeAreaProvider>);
-const base = { packs: FIXTURE_PACKS, locale: 'en-GB' } as const;
+const metrics = { frame: { x: 0, y: 0, width: 390, height: 844 }, insets: { top: 0, left: 0, right: 0, bottom: 0 } };
 
-describe('UsageScreen', () => {
-  it('shows balances with accessible progress labels', async () => {
-    await renderInApp(<UsageScreen {...base} snapshot={FIXTURE_PRO_YEARLY} device="apple" />);
-    expect(screen.getByLabelText('AI requests: 120 AI requests of 300 AI requests used this period')).toBeOnTheScreen();
-    expect(screen.getByText('Today: 10 of 40 used')).toBeOnTheScreen();
-  });
+const balance = (aiJobs: number, seconds: number) =>
+  COPY.walletBalances(formatAmount('ai_job', aiJobs, 'en-US'), formatAmount('audio_second', seconds, 'en-US'));
 
-  it('keeps a blocked draft when the person sends it', async () => {
-    await renderInApp(<UsageScreen {...base} snapshot={FIXTURE_FREE} device="google" />);
-    await fireEvent.changeText(screen.getByLabelText('Your request'), 'keep this text');
-    await fireEvent.press(screen.getByRole('button', { name: 'Send AI request' }));
-    expect(screen.getByText(/Your text is kept/)).toBeOnTheScreen();
-    expect(screen.getByLabelText('Your request').props.value).toBe('keep this text');
-  });
+const wallet = {
+  balances: { ai_job: 3, audio_second: 120 },
+  entries: [{ kind: 'grant' as const, unit: 'ai_job' as const, units: 5, at: '2025-01-02T00:00:00Z' }],
+};
+const granted = { ...wallet, balances: { ai_job: 13, audio_second: 120 } };
+const pack: Pack = { id: 'apple.ai.10', platform: 'apple', unit: 'ai_job', amount: 10 };
+const proof = { platform: 'apple', token: 'tok' };
 
-  it('does not show the Buy button when the purchase route is not connected', async () => {
-    await renderInApp(<UsageScreen {...base} snapshot={FIXTURE_PRO_YEARLY} device="apple" />);
-    expect(screen.getByText('Credit packs are not available on this device.')).toBeOnTheScreen();
-    expect(screen.queryByRole('button', { name: 'Buy selected pack' })).toBeNull();
-  });
+function fakeApi(overrides: Partial<UsageApi> = {}): UsageApi {
+  return {
+    readWallet: jest.fn(async () => wallet),
+    submitPurchase: jest.fn(async () => ({ outcome: 'granted', store_finish: 'on_device', wallet: granted })),
+    ...overrides,
+  } as unknown as UsageApi;
+}
 
-  it('shows only the packs of this device store, and no wallet switch', async () => {
-    await renderInApp(<UsageScreen {...base} snapshot={FIXTURE_PRO_YEARLY} device="google" buyPack={jest.fn()} />);
-    expect(screen.getByRole('radio', { name: /10 min/ })).toBeOnTheScreen();
-    expect(screen.queryByRole('radio', { name: /50 AI requests/ })).toBeNull();
-    expect(screen.queryByRole('button', { name: /wallet/i })).toBeNull();
-  });
+function fakeProvider(purchase: () => Promise<unknown>): PurchaseProvider & { finish: jest.Mock } {
+  return { purchase: jest.fn(purchase), finish: jest.fn(async () => {}) } as unknown as PurchaseProvider & { finish: jest.Mock };
+}
 
-  it('does not buy until a pack is chosen and the person presses Buy', async () => {
-    const buyPack = jest.fn().mockResolvedValue('succeeded');
-    await renderInApp(<UsageScreen {...base} snapshot={FIXTURE_PRO_YEARLY} device="apple" buyPack={buyPack} />);
-    await fireEvent.press(screen.getByRole('button', { name: 'Buy selected pack' }));
-    expect(buyPack).not.toHaveBeenCalled();
+function renderScreen(props: Partial<UsageScreenProps>) {
+  const defaults: UsageScreenProps = {
+    api: fakeApi(),
+    provider: null,
+    device: 'apple',
+    packs: [],
+    locale: 'en-US',
+    bindingToken: async () => 'binding',
+  };
+  return render(
+    <SafeAreaProvider initialMetrics={metrics}>
+      <UsageScreen {...defaults} {...props} />
+    </SafeAreaProvider>,
+  );
+}
 
-    await fireEvent.press(screen.getByRole('radio', { name: /50 AI requests/ }));
-    await act(async () => {
-      await fireEvent.press(screen.getByRole('button', { name: 'Buy selected pack' }));
-    });
-    await waitFor(() => expect(buyPack).toHaveBeenCalledTimes(1));
-    expect(buyPack).toHaveBeenCalledWith('apple:planpal.topup.ai50');
-  });
+async function buyTenRequests() {
+  await act(async () => { await fireEvent.press(screen.getByRole('radio', { name: /10 AI requests/ })); });
+  await act(async () => { await fireEvent.press(screen.getByRole('button', { name: COPY.buySelected })); });
+}
 
-  it('leaves the balance unchanged when the purchase is cancelled', async () => {
-    const buyPack = jest.fn().mockResolvedValue('cancelled');
-    await renderInApp(<UsageScreen {...base} snapshot={FIXTURE_PRO_YEARLY} device="apple" buyPack={buyPack} />);
-    await fireEvent.press(screen.getByRole('radio', { name: /50 AI requests/ }));
-    await act(async () => {
-      await fireEvent.press(screen.getByRole('button', { name: 'Buy selected pack' }));
-    });
-    await waitFor(() => expect(screen.getByText('Purchase cancelled. Nothing was charged.')).toBeOnTheScreen());
-    expect(screen.getByText('Purchased credits: 0 AI requests, 0 min')).toBeOnTheScreen();
-  });
+it('shows the balance the server returned, not a built-in fixture', async () => {
+  const api = fakeApi();
+  await renderScreen({ api });
+  expect(await screen.findByText(balance(3, 120))).toBeTruthy();
+  expect(api.readWallet).toHaveBeenCalledTimes(1);
+});
 
-  it('lets a Free user buy a pack from their own store', async () => {
-    const buyPack = jest.fn().mockResolvedValue('succeeded');
-    await renderInApp(<UsageScreen {...base} snapshot={FIXTURE_FREE} device="apple" buyPack={buyPack} />);
-    await fireEvent.press(screen.getByRole('radio', { name: /50 AI requests/ }));
-    await act(async () => {
-      await fireEvent.press(screen.getByRole('button', { name: 'Buy selected pack' }));
-    });
-    await waitFor(() => expect(screen.getByText('Credits added to your wallet.')).toBeOnTheScreen());
-    expect(screen.getByText('Purchased credits: 50 AI requests, 0 min')).toBeOnTheScreen();
-  });
+it('asks the person to sign in when there is no session', async () => {
+  await renderScreen({ api: null });
+  expect(screen.getByText(COPY.signInToSee)).toBeTruthy();
+});
 
-  it.each([
-    ['pending', 'Your purchase is pending. Credits are added once the store confirms it.'],
-    ['refunded', 'This purchase was refunded. No credits were added.'],
-  ] as const)('adds nothing and explains a %s purchase', async (outcome, message) => {
-    const buyPack = jest.fn().mockResolvedValue(outcome);
-    await renderInApp(<UsageScreen {...base} snapshot={FIXTURE_PRO_YEARLY} device="apple" buyPack={buyPack} />);
-    await fireEvent.press(screen.getByRole('radio', { name: /50 AI requests/ }));
-    await act(async () => {
-      await fireEvent.press(screen.getByRole('button', { name: 'Buy selected pack' }));
-    });
-    await waitFor(() => expect(screen.getByText(message)).toBeOnTheScreen());
-    expect(screen.getByText('Purchased credits: 0 AI requests, 0 min')).toBeOnTheScreen();
-  });
+it('shows the error and a retry control when the wallet cannot load', async () => {
+  const api = fakeApi({ readWallet: jest.fn(async () => { throw new Error('unreachable'); }) } as Partial<UsageApi>);
+  await renderScreen({ api });
+  expect(await screen.findByRole('button', { name: COPY.tryAgain })).toBeTruthy();
+});
 
-  it('shows a failure notice and adds nothing when the store call throws', async () => {
-    const buyPack = jest.fn().mockRejectedValue(new Error('store offline'));
-    await renderInApp(<UsageScreen {...base} snapshot={FIXTURE_PRO_YEARLY} device="apple" buyPack={buyPack} />);
-    await fireEvent.press(screen.getByRole('radio', { name: /50 AI requests/ }));
-    await act(async () => {
-      await fireEvent.press(screen.getByRole('button', { name: 'Buy selected pack' }));
-    });
-    await waitFor(() => expect(screen.getByText('The purchase did not go through. Nothing was charged.')).toBeOnTheScreen());
-    expect(screen.getByText('Purchased credits: 0 AI requests, 0 min')).toBeOnTheScreen();
-  });
+it('does not offer a purchase when no store provider is registered', async () => {
+  await renderScreen({ packs: [pack], provider: null });
+  expect(await screen.findByText(COPY.noProvider)).toBeTruthy();
+  expect(screen.queryByRole('radio')).toBeNull();
+});
 
-  it('offers continue-without-AI on a blocked Free request and keeps the draft', async () => {
-    await renderInApp(<UsageScreen {...base} snapshot={FIXTURE_FREE} device="google" />);
-    await fireEvent.changeText(screen.getByLabelText('Your request'), 'write without AI');
-    await fireEvent.press(screen.getByRole('button', { name: 'Send AI request' }));
-    await fireEvent.press(screen.getByRole('button', { name: 'Continue without AI' }));
-    expect(screen.getByText('Keep writing without AI. Your text is kept.')).toBeOnTheScreen();
-    expect(screen.getByLabelText('Your request').props.value).toBe('write without AI');
-  });
+it('shows the wallet the server returns after a granted purchase, and finishes on the device', async () => {
+  const api = fakeApi();
+  const provider = fakeProvider(async () => proof);
+  await renderScreen({ api, provider, packs: [pack] });
+  await screen.findByText(balance(3, 120));
+
+  await buyTenRequests();
+
+  expect(provider.purchase).toHaveBeenCalledWith('apple.ai.10', 'binding');
+  expect(api.submitPurchase).toHaveBeenCalledWith(proof);
+  expect(await screen.findByText(balance(13, 120))).toBeTruthy();
+  expect(provider.finish).toHaveBeenCalledWith(proof);
+});
+
+it('does not send a cancelled purchase to the server and leaves the balance unchanged', async () => {
+  const api = fakeApi();
+  const provider = fakeProvider(async () => 'cancelled');
+  await renderScreen({ api, provider, packs: [pack] });
+  await screen.findByText(balance(3, 120));
+
+  await buyTenRequests();
+
+  expect(api.submitPurchase).not.toHaveBeenCalled();
+  expect(screen.getByText(COPY.cancelled)).toBeTruthy();
+  expect(screen.getByText(balance(3, 120))).toBeTruthy();
+});
+
+it('keeps the balance and shows the error when the server rejects the purchase', async () => {
+  const api = fakeApi({ submitPurchase: jest.fn(async () => { throw new Error('verification unavailable'); }) } as Partial<UsageApi>);
+  const provider = fakeProvider(async () => proof);
+  await renderScreen({ api, provider, packs: [pack] });
+  await screen.findByText(balance(3, 120));
+
+  await buyTenRequests();
+
+  expect(await screen.findByText('Something went wrong. Try again.')).toBeTruthy();
+  expect(screen.getByText(balance(3, 120))).toBeTruthy();
+  expect(screen.queryByText(balance(13, 120))).toBeNull();
 });
