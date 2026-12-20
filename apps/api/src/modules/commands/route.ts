@@ -34,6 +34,7 @@ import { insertDraft, loadCommandContext } from './store.js';
 import { LIMITS, OwnerThrottle, withBoundedRetry } from '../../security/limits.js';
 import { admit, type UsageGovernor } from '../usage/governor.js';
 import { mayUsePaidFeature } from '../entitlements/gate.js';
+import { fundingOrganization } from '../usage/funding.js';
 import type { EntitlementGate } from '../entitlements/service.js';
 import { requireAiConsent, REVOKED_BEFORE_RETRY, REVOKED_BEFORE_SEND, REVOKED_DURING_REQUEST, type ConsentGate } from '../consent/consent.js';
 
@@ -78,7 +79,9 @@ export function registerCommands(app: FastifyInstance, database: DatabaseDepende
   app.post('/api/v1/commands/interpret', async (request, reply) => {
     const owner = requireIdentity(request).ownerId.toLowerCase();
     if (!options) throw unavailable('Commands are not available right now. You can still add and plan tasks yourself.');
-    if (!await mayUsePaidFeature(options.allowedOwners, options.entitlements, owner, 'ai', options.usage?.plan)) throw new DomainError(429, 'QUOTA_EXHAUSTED', 'Typed and spoken commands are part of paid plans. You can add and plan tasks yourself for free.');
+    // DC-071: a call that names an organization is paid by that organization only; the reservation checks the seat and the caps. It skips the personal-plan gate.
+    const funding = fundingOrganization((request.body as { funding_organization_id?: unknown } | null)?.funding_organization_id);
+    if (funding === undefined && !await mayUsePaidFeature(options.allowedOwners, options.entitlements, owner, 'ai', options.usage?.plan)) throw new DomainError(429, 'QUOTA_EXHAUSTED', 'Typed and spoken commands are part of paid plans. You can add and plan tasks yourself for free.');
     await requireAiConsent(consent, owner, COMMAND_CONSENT_MESSAGE);
     if (!validator.request('interpretCommand', { body: request.body }).valid) throw new DomainError(422, 'VALIDATION_ERROR', 'Send the command as text of 1 to 2000 characters.');
     const text = (request.body as { text: string }).text.trim();
@@ -104,7 +107,7 @@ export function registerCommands(app: FastifyInstance, database: DatabaseDepende
         await requireAiConsent(consent, owner, attempts === 1 ? REVOKED_BEFORE_SEND : REVOKED_BEFORE_RETRY);
         // DC-048: one shared reservation per provider attempt, made right before the call. Over a limit: no call.
         const ticket = await admit(options.usage, reply, {
-          owner, feature: 'command', model: options.model, funded: options.allowedOwners.has(owner),
+          owner, feature: 'command', model: options.model, funded: options.allowedOwners.has(owner), ...(funding !== undefined ? { organizationId: funding } : {}),
           inputTokens: Math.ceil((instructions.length + text.length) / 3), outputTokens: MAX_OUTPUT_TOKENS, // upper bound, from lengths only
         }, 'commands');
         // Settled exactly once: the provider's own counts on an answer, the reserved estimate when the call throws.

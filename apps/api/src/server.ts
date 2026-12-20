@@ -27,11 +27,17 @@ import { confirmRedemptionFromStoreEvent, ReferralRedemption } from './modules/r
 import { ReferralLedger } from './modules/referral/ledger.js';
 import { readShareUrlBase, ReferralStatusReader } from './modules/referral/status.js';
 import { ContractService, readFinanceOperators } from './modules/organizations/contracts.js';
+import { OrganizationBudgetService } from './modules/organizations/budget.js';
 import { TestStoreAdapter } from './modules/entitlements/test-adapter.js';
 import { TopUpService } from './modules/wallet/service.js';
 import { readTopUpCatalog } from './modules/wallet/config.js';
 import { TestTopUpAdapter } from './modules/wallet/test-adapter.js';
 import type { TopUpAdapter } from './modules/wallet/adapter.js';
+import { TemplatePackService } from './modules/template-packs/service.js';
+import { assertPackProducts, readPackProducts } from './modules/template-packs/config.js';
+import { TestPackAdapter } from './modules/template-packs/test-adapter.js';
+import type { PackAdapter } from './modules/template-packs/adapter.js';
+import { loadCatalog } from './modules/templates/catalog.js';
 import type { StoreAdapter } from './modules/entitlements/adapter.js';
 
 async function main() {
@@ -56,15 +62,22 @@ async function main() {
   // (needs owner store credentials), so only the signed TEST adapter can be switched on, and only in local or test environments.
   const adapters: StoreAdapter[] = [];
   const topUpAdapters: TopUpAdapter[] = [];
+  const packAdapters: PackAdapter[] = [];
   const testSecret = process.env.STORE_TEST_ADAPTER_SECRET?.trim();
   if (testSecret) {
     if (!entitlementsEnabled(process.env)) throw new ConfigurationError(['STORE_TEST_ADAPTER_SECRET']);
     assertTestAdapterAllowed(process.env); // only PLANPAL_ENV=local or test; staging and production refuse
     adapters.push(new TestStoreAdapter('apple', testSecret), new TestStoreAdapter('google', testSecret));
     topUpAdapters.push(new TestTopUpAdapter('apple', testSecret), new TestTopUpAdapter('google', testSecret));
+    packAdapters.push(new TestPackAdapter('apple', testSecret), new TestPackAdapter('google', testSecret));
   }
   // DC-067: bought units. Same rule: no real store adapter ships yet, products come only from STORE_TOPUPS (none built in).
   const wallet = new TopUpService(database, planMeter, { adapters: topUpAdapters, catalog: readTopUpCatalog(process.env) });
+  // DC-073: paid template packs (non-consumable). Same rule: no real store adapter ships yet, products come only from STORE_TEMPLATE_PACKS (none built in),
+  // and every listed pack must be a paid pack of the DC-072 catalog.
+  const packProducts = readPackProducts(process.env);
+  assertPackProducts(packProducts, loadCatalog());
+  const templatePacks = new TemplatePackService(database, { adapters: packAdapters, products: packProducts });
   const products = readProductMap(process.env);
   const periods = readProductPeriods(process.env);
   const entitlements = new EntitlementService(database, { adapters, products, periods, onOfferRedeemed: confirmRedemptionFromStoreEvent });
@@ -85,7 +98,8 @@ async function main() {
     const redemption = new ReferralRedemption(database);
     return { ledger, redemption, status: new ReferralStatusReader(database, ledger, redemption, readShareUrlBase(process.env)) };
   })() : undefined;
-  const app = createApp({ database, clientPolicy, entitlements, wallet, usage: planMeter, ...(referrals ? { referrals } : {}),
+  const app = createApp({ database, clientPolicy, entitlements, wallet, usage: planMeter, templatePacks, ...(referrals ? { referrals } : {}),
+    orgBudgets: new OrganizationBudgetService(database, { operators: readFinanceOperators(process.env) }), // DC-071: the same finance operators set organization caps
     contracts: new ContractService(database, { operators: readFinanceOperators(process.env) }), // DC-070: finance operators come from the environment, never from source
     trustedProxies: readTrustedProxies(process.env),
     ...(accessLog === 'off' ? {} : { accessLog: stdoutAccessLog }), // DC-029: allow-listed fields only

@@ -31,6 +31,14 @@ export const templateImport = { id: ids.job, template_id: ids.template, slug: 'e
 const orgId = '12000000-0000-4000-8000-000000000001';
 const org = { id: orgId, name: 'Study group', role: 'owner', seat_limit: 5, seats_used: 1, created_at: t };
 const orgMember = { user_id: ids.owner, role: 'owner', joined_at: t };
+const budgetCaps = { day_micros: 2000000, day_tokens: 400000, month_micros: 40000000, month_tokens: 8000000 };
+const budgetUsage = { operations: 12, spent_micros: 180000, spent_tokens: 24000, reserved_micros: 0, reserved_tokens: 0, remaining_micros: 1820000, remaining_tokens: 376000 };
+const budgetPeriod = { period_start: '2026-12-01T00:00:00Z', period_end: '2027-01-01T00:00:00Z', usage: budgetUsage };
+const orgBudgetReport = {
+  organization_id: '12000000-0000-4000-8000-000000000001', assumed: true, funding_state: 'active', accepts_funded_calls: true, org_caps: budgetCaps, seat_caps: { ...budgetCaps, day_micros: 500000 },
+  day: { ...budgetPeriod, period_start: '2026-12-20T00:00:00Z', period_end: '2026-12-21T00:00:00Z' }, month: budgetPeriod,
+  seats: [{ seat_label: 'Seat 1', active: true, day: budgetUsage, month: budgetUsage }], history: [{ period_start: '2026-12-01T00:00:00Z', operations: 12, spent_micros: 180000, spent_tokens: 24000 }],
+};
 const orgContract = { organization_id: '12000000-0000-4000-8000-000000000001', state: 'active', seat_quantity: 25, seat_limit: 25, seats_used: 3, starts_at: t, ends_at: '2027-12-01T08:00:00Z', grace_ends_at: '2027-12-15T08:00:00Z', days_to_end: 346, days_to_grace_end: 360, activated_at: t, admits_new_members: true };
 const invoiceClaim = { id: '14000000-0000-4000-8000-000000000001', reference: 'FIXTURE-INV-0001', note: null, state: 'claimed', claimed_at: t, decided_at: null };
 const orgInvitation = { id: '13000000-0000-4000-8000-000000000001', role: 'member', label: 'Fixture invite', created_by: ids.owner, created_at: t, expires_at: '2026-12-09T08:00:00Z' };
@@ -46,6 +54,12 @@ export const responseExamples = {
   CommandResult: { kind: 'task', value: task }, List: list, ListPage: { items: [list] }, Job: job,
   Consent: { owner_id: ids.owner, version: 1, ai_sharing: false, document_version: 'fixture-only-v1', granted_at: null, revoked_at: null },
   Organization: org, OrganizationPage: { items: [org] }, OrganizationMember: orgMember, OrganizationMemberPage: { items: [orgMember] },
+  BudgetCaps: budgetCaps, BudgetUsage: budgetUsage, BudgetFundingState: 'active', BudgetPeriodUsage: budgetPeriod, BudgetSeatUsage: orgBudgetReport.seats[0], BudgetHistoryEntry: orgBudgetReport.history[0],
+  OrganizationBudgetReport: orgBudgetReport,
+  OrganizationSeatBudget: { organization_id: orgBudgetReport.organization_id, assumed: true, funding_state: 'active', accepts_funded_calls: true, seat_label: 'Seat 1', day: budgetUsage, month: budgetUsage },
+  BudgetExportRow: { period_kind: 'month', period_start: '2026-12-01T00:00:00Z', seat_label: 'Seat 1', operations: 12, spent_micros: 180000, spent_tokens: 24000 },
+  OrganizationBudgetExport: { organization_id: orgBudgetReport.organization_id, generated_at: t, assumed: true, rows: [{ period_kind: 'month', period_start: '2026-12-01T00:00:00Z', seat_label: 'Seat 1', operations: 12, spent_micros: 180000, spent_tokens: 24000 }] },
+  OrganizationBudgetConfig: { organization_id: orgBudgetReport.organization_id, assumed: true, funding_state: 'active', approved: false, org_caps: budgetCaps, seat_caps: { ...budgetCaps, day_micros: 500000 } },
   OrganizationContract: orgContract, InvoiceClaim: invoiceClaim, InvoiceClaimPage: { items: [invoiceClaim] },
   FinanceInvoiceClaim: { id: invoiceClaim.id, organization_id: orgContract.organization_id, reference: invoiceClaim.reference, note: null, claimed_at: t },
   FinanceInvoiceClaimPage: { items: [{ id: invoiceClaim.id, organization_id: orgContract.organization_id, reference: invoiceClaim.reference, note: null, claimed_at: t }] },
@@ -64,7 +78,11 @@ export const responseExamples = {
   ReferralCodeAccepted: { accepted: true },
   ReferralRedemption: { id: ids.owner, state: 'reserved', platform: 'apple', product_key: 'pro_monthly', earned_percent: 12, effective_percent: 12, regular_price_minor: 1499, offer_price_minor: 1319, currency: 'EUR', duration: 'P1M', expires_at: '2026-12-02T09:00:00Z', store_product_id: 'planpal.pro.monthly', offer_ref: 'fixture-offer-12' },
   ReferralOffer: { outcome: 'reserved', redemption: { id: ids.owner, state: 'reserved', platform: 'apple', product_key: 'pro_monthly', earned_percent: 12, effective_percent: 12, regular_price_minor: 1499, offer_price_minor: 1319, currency: 'EUR', duration: 'P1M', expires_at: '2026-12-02T09:00:00Z', store_product_id: 'planpal.pro.monthly', offer_ref: 'fixture-offer-12' }, authorization: null },
-  TemplateCatalog: { items: [templateSummary] },
+  TemplateCatalog: { items: [templateSummary], ai_allowance_notice: 'Template packs and the AI allowance are separate. Buying a pack gives no AI units, and an AI plan or bought AI units do not unlock paid packs.' },
+  OwnedTemplatePack: { pack_id: ids.template, status: 'owned', platform: 'apple', acquired_at: t, revoked_at: null },
+  TemplatePackList: { items: [{ pack_id: ids.template, status: 'owned', platform: 'apple', acquired_at: t, revoked_at: null }], ai_allowance_notice: 'Template packs and the AI allowance are separate. Buying a pack gives no AI units, and an AI plan or bought AI units do not unlock paid packs.' },
+  TemplatePackPurchaseResult: { outcome: 'granted', store_finish: 'done', pack_id: ids.template, items: [{ pack_id: ids.template, status: 'owned', platform: 'apple', acquired_at: t, revoked_at: null }], ai_allowance_notice: 'Template packs and the AI allowance are separate. Buying a pack gives no AI units, and an AI plan or bought AI units do not unlock paid packs.' },
+  TemplatePackRestoreResult: { restored: 1, skipped: 0, items: [{ pack_id: ids.template, status: 'owned', platform: 'apple', acquired_at: t, revoked_at: null }], ai_allowance_notice: 'Template packs and the AI allowance are separate. Buying a pack gives no AI units, and an AI plan or bought AI units do not unlock paid packs.' },
   TemplateDetail: { id: ids.template, slug: 'exam-two-weeks', version: 1, title: 'Exam in two weeks', summary: 'Fourteen days from the syllabus to the exam.', category: 'exam',
     access: 'free', locked: false, list_name: 'Exam preparation', tasks: [templateTask], versions: [{ version: 1, published: '2026-12-19', changes: 'First version.' }] },
   TemplatePreview: { template_id: ids.template, version: 1, title: 'Exam in two weeks', start_date: '2026-11-02', timezone: 'Europe/Istanbul', list_name: 'Exam preparation', locked: false,
@@ -86,7 +104,7 @@ export const requestExamples = {
   PlanCreate: { ...range, include_Q3: false, include_Q4: false, replan_task_ids: [] },
   PlanApply: { expected_version: 1, selected_placement_ids: [ids.placement], idempotency_key: 'fixture-plan-1' },
   TranscriptionUpload: { audio: 'synthetic multipart file placeholder; no real recording or transcription' },
-  CommandInterpret: { text: 'Create a task to submit assignment.', timezone_hint: 'Europe/Istanbul' },
+  CommandInterpret: { text: 'Create a task to submit assignment.', timezone_hint: 'Europe/Istanbul', funding_organization_id: '12000000-0000-4000-8000-000000000001' },
   CommandPatch: { expected_version: 1, edited_payload: { title: 'Submit revised assignment' } },
   CommandConfirm: { expected_version: 1, idempotency_key: 'fixture-command-1' },
   ListCreate: { name: 'Study' }, ListPatch: { expected_version: 1, sort_order: 2 },
@@ -95,6 +113,7 @@ export const requestExamples = {
   OrganizationCreate: { name: 'Study group' }, OrganizationMemberPatch: { role: 'admin' }, OrganizationInvitationCreate: { role: 'member', label: 'Fixture invite' },
   OrganizationInvitationAccept: { token: 'fixture-only-invitation-token-0000000000' }, OrganizationOwnershipTransfer: { new_owner_id: ids.other }, OrganizationSeatsPatch: { seat_limit: 8 },
   InvoiceClaimCreate: { reference: 'FIXTURE-INV-0001', note: 'Paid by bank transfer' },
+  OrganizationBudgetSet: { funding_state: 'active', approved: false, org_caps: budgetCaps, seat_caps: { ...budgetCaps, day_micros: 500000 } },
   ContractTerms: { seat_quantity: 25, starts_at: t, ends_at: '2027-12-01T08:00:00Z', grace_days: 14 },
   ContractDecision: { decision: 'verified', note: 'Matched to the finance ledger' }, ContractSuspend: { reason: 'Invoice disputed' },
   PurchaseProof: { platform: 'apple', token: 'fixture-only-proof' },

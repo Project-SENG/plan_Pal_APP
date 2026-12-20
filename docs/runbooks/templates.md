@@ -35,7 +35,7 @@ There is no unpublish. To stop offering a pack, remove its folder and its lock e
 
 ## Paid packs
 
-`access: "paid"` packs are shown as locked and refused with `429 QUOTA_EXHAUSTED` for accounts without a paid plan (the same paywall answer as voice and commands). Every shipped pack is `free`, as screen spec §11 requires ("All templates free. No locked cards"). Publishing a paid pack needs a joint product decision first.
+`access: "paid"` packs are shown as locked and refused with `403 TEMPLATE_PACK_NOT_OWNED` for accounts that do not own them. Since DC-073 ownership is a verified non-consumable store purchase of that pack; a paid plan or bought AI units do not unlock it (see `template-ownership.md`; before DC-073 this was `429 QUOTA_EXHAUSTED` for accounts without a paid plan). Every shipped pack is `free`, as screen spec §11 requires ("All templates free. No locked cards"). Publishing a paid pack needs a joint product decision first.
 
 ## Import behaviour (support answers)
 

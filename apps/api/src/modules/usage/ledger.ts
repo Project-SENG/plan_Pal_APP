@@ -15,6 +15,9 @@
  *           operation id), reserved money becomes spent money. A failed call keeps the incurred cost.
  *   hold    a timeout: the money stays reserved (worst case) until reconcile; the customer is not charged.
  *
+ * DC-071: a funded call names an organization. Its per-seat and aggregate caps are taken in the same step, before the personal
+ * counters, under one advisory lock per organization (org-budget.ts); the personal plan, wallet and month counters are not used.
+ *
  * Money is micro-USD from the DC-048 price book. Every price is ASSUMED (pricing.ts), so every money ceiling is too.
  * Nothing here stores text, audio or titles: numbers, labels and ids only.
  */
@@ -23,6 +26,7 @@ import { createHash } from 'node:crypto';
 import type { Client } from '../domain/http.js';
 import { mergePolicy, PolicyError, type BudgetClass, type BudgetPolicy, type RateBucket } from './budget-policy.js';
 import { costMicros, priceFor, type PriceBook } from './pricing.js';
+import { finishOrganizationBudget, takeOrganizationBudget, type OrgRefusalReason } from './org-budget.js';
 
 /** Stable refusal reasons. They appear in metrics, logs and tests; HTTP clients see the code and `reset_at`. */
 export type BudgetRefusalReason =
@@ -32,11 +36,12 @@ export type BudgetRefusalReason =
   | 'owner_money_day' | 'owner_money_month' | 'owner_tokens_month'
   | 'global_money_day' | 'global_open_operations'
   | 'duplicate_operation'
-  | 'policy_invalid';
+  | 'policy_invalid'
+  | OrgRefusalReason;
 
 export type BudgetRefusal = Readonly<{
   reason: BudgetRefusalReason;
-  scope: 'owner' | 'global' | 'operation';
+  scope: 'owner' | 'global' | 'operation' | 'organization';
   unit: 'money' | 'token' | 'request' | 'operation';
   /** When the ceiling renews (period end or window end); null when time alone will not help. */
   resetAt: Date | null;
@@ -52,7 +57,7 @@ export type CloseOutcome = 'committed' | 'failed' | 'reconciled';
 /** What a ticket carries so commit and reconcile can close the reservation without the caller's memory. */
 export type LedgerHold = Readonly<{
   operationId: string;
-  class: BudgetClass;
+  class: BudgetClass | 'org';
   estMicros: number;
   estTokens: number;
   policyVersion: number;
@@ -80,7 +85,7 @@ export const FOREGROUND = new Set(['command', 'voice']);
 export const rateBucket = (feature: string): RateBucket | null => (feature === 'command' || feature === 'voice' ? feature : null);
 
 export type ReservationRow = Readonly<{
-  operation_id: string; owner_id: string; feature: string; provider: string; model: string; class: BudgetClass | null; state: ReservationState;
+  operation_id: string; owner_id: string; feature: string; provider: string; model: string; class: BudgetClass | 'org' | null; state: ReservationState;
   est_input_tokens: string; est_output_tokens: string; audio_seconds: string; est_micros: string; price_version: string;
   policy_version: number; day_start: Date; month_start: Date; holds_slot: boolean; created_at: Date; unknown_at: Date | null;
 }>;
@@ -92,7 +97,8 @@ const refuse = (reason: BudgetRefusalReason, details: Partial<BudgetRefusal> = {
   ok: false,
   refusal: {
     reason, resetAt: null, retryAfterSeconds: null,
-    scope: reason.startsWith('global') ? 'global' : reason === 'duplicate_operation' || reason === 'policy_invalid' ? 'operation' : 'owner',
+    scope: reason.startsWith('global') ? 'global' : reason === 'duplicate_operation' || reason === 'policy_invalid' ? 'operation'
+      : reason.startsWith('org_') || reason.startsWith('seat_') ? 'organization' : 'owner',
     unit: reason.includes('money') ? 'money' : reason.includes('token') ? 'token' : reason.includes('rate') || reason === 'request_too_large' ? 'request' : 'operation',
     ...details,
   },
@@ -148,13 +154,25 @@ export class BudgetLedger {
 
   /** Takes the request windows, money, tokens and operation slots. Call after `begin`, inside the same savepoint. */
   async take(client: Client, started: Extract<Begin, { ok: true }>, request: {
-    operationId: string; owner: string; feature: string; class: BudgetClass; estMicros: number; tokens: number; nowEpoch: number;
+    operationId: string; owner: string; feature: string; class: BudgetClass | 'org'; estMicros: number; tokens: number; nowEpoch: number;
+    /** DC-071: the explicit funding context. With it the class is 'org'; without it the call is personal and never reaches an organization. */
+    organizationId?: string;
   }): Promise<Take> {
     const { policy } = started;
     const { owner, estMicros, tokens } = request;
     const foreground = FOREGROUND.has(request.feature);
     const near: string[] = [];
     const nearCheck = (name: string, used: number, ceiling: number) => { if (ceiling > 0 && used * 100 >= ceiling * policy.alertPercent) near.push(name); };
+
+    // 0. DC-071: the organization's aggregate and per-seat caps, first, under the organization lock. A refusal here never falls back.
+    const funded = request.class === 'org';
+    if (funded !== (request.organizationId !== undefined)) throw new Error('Invalid funding context.');
+    if (request.organizationId !== undefined) {
+      const org = await takeOrganizationBudget(client, {
+        operationId: request.operationId, owner, orgId: request.organizationId, estMicros, tokens, dayEnd: started.dayEnd, monthEnd: started.monthEnd,
+      });
+      if (!org.ok) return refuse(org.reason, { resetAt: org.resetAt });
+    }
 
     // 1. Request windows shared by every replica (paid routes only).
     const bucket = rateBucket(request.feature);
@@ -178,6 +196,7 @@ export class BudgetLedger {
     // 2. Owner day row: money and the foreground operation slot.
     const slot = foreground ? 1 : 0;
     const dayCeiling = policy.owner.moneyMicrosPerDay;
+    const personal = funded ? { money: 0, tokens: 0 } : { money: estMicros, tokens };
     const day = await client.query<{ total: string }>(`
       INSERT INTO budget_period_owner AS p(owner_id, kind, payer, period_start, period_end, reserved_micros, reserved_tokens, open_operations)
       SELECT $1, 'day', 'all', budget_period_start('day'), budget_period_end('day'), $2::bigint, $3::bigint, $4::int
@@ -186,7 +205,7 @@ export class BudgetLedger {
         reserved_tokens = p.reserved_tokens + EXCLUDED.reserved_tokens, open_operations = p.open_operations + EXCLUDED.open_operations
       WHERE p.reserved_micros + p.spent_micros + EXCLUDED.reserved_micros <= $5::bigint
         AND p.open_operations + EXCLUDED.open_operations <= $6::int
-      RETURNING (p.reserved_micros + p.spent_micros)::text AS total`, [owner, estMicros, tokens, slot, dayCeiling, policy.owner.openOperations]);
+      RETURNING (p.reserved_micros + p.spent_micros)::text AS total`, [owner, personal.money, personal.tokens, slot, dayCeiling, policy.owner.openOperations]);
     if (day.rowCount !== 1) {
       const current = (await client.query<{ open: number }>(
         `SELECT open_operations AS open FROM budget_period_owner WHERE owner_id = $1 AND kind = 'day' AND payer = 'all' AND period_start = budget_period_start('day')`, [owner])).rows[0];
@@ -197,7 +216,9 @@ export class BudgetLedger {
 
     // 3. Owner month row of this payer class: money and tokens. Each class has its own row, so one class's use never
     //    spends another class's ceiling (plan use does not eat into units the person bought).
-    const perClass = policy.owner.perClass[request.class];
+    // An organization-funded call has no personal month row: the organization and seat caps above are its ceilings.
+    if (!funded) {
+    const perClass = policy.owner.perClass[request.class as BudgetClass];
     const month = await client.query<{ money: string; tokens: string }>(`
       INSERT INTO budget_period_owner AS p(owner_id, kind, payer, period_start, period_end, reserved_micros, reserved_tokens)
       SELECT $1, 'month', $6, budget_period_start('month'), budget_period_end('month'), $2::bigint, $3::bigint
@@ -216,6 +237,7 @@ export class BudgetLedger {
     }
     nearCheck('owner_money_month', Number(month.rows[0]!.money), perClass.moneyMicrosPerMonth);
     nearCheck('owner_tokens_month', Number(month.rows[0]!.tokens), perClass.tokensPerMonth);
+    }
 
     // 4. Global day row: the provider-wide money budget and operations in flight. Taken last: the hottest row.
     const global = await client.query<{ total: string }>(`
@@ -249,14 +271,17 @@ export class BudgetLedger {
 
   async #counters(client: Client, row: ReservationRow, delta: { reservedMicros: number; spentMicros: number; reservedTokens: number; spentTokens: number; slots: number }) {
     const owner = FOREGROUND.has(row.feature) && row.holds_slot ? delta.slots : 0;
+    // DC-071: an organization-funded reservation books no personal money or tokens (its caps live in org-budget.ts) and has no personal month row.
+    const org = row.class === 'org';
+    const money = org ? { reservedMicros: 0, spentMicros: 0, reservedTokens: 0, spentTokens: 0 } : delta;
     const owned = (kind: 'day' | 'month', payer: string, start: Date, slots: number) => client.query(`
       UPDATE budget_period_owner SET reserved_micros = GREATEST(0, reserved_micros + $4::bigint), spent_micros = spent_micros + $5::bigint,
         reserved_tokens = GREATEST(0, reserved_tokens + $6::bigint), spent_tokens = spent_tokens + $7::bigint,
         open_operations = GREATEST(0, open_operations + $8::int)
       WHERE owner_id = $1 AND kind = $2 AND period_start = $3 AND payer = $9`,
-    [row.owner_id, kind, start, delta.reservedMicros, delta.spentMicros, delta.reservedTokens, delta.spentTokens, slots, payer]);
+    [row.owner_id, kind, start, money.reservedMicros, money.spentMicros, money.reservedTokens, money.spentTokens, slots, payer]);
     await owned('day', 'all', row.day_start, owner);
-    if (row.class) await owned('month', row.class, row.month_start, 0);
+    if (row.class && !org) await owned('month', row.class, row.month_start, 0);
     await client.query(`
       UPDATE budget_period_global SET reserved_micros = GREATEST(0, reserved_micros + $2::bigint), spent_micros = spent_micros + $3::bigint,
         open_operations = GREATEST(0, open_operations + $4::int)
@@ -282,6 +307,10 @@ export class BudgetLedger {
       UPDATE budget_reservation SET state = $2, settled_at = now(), holds_slot = false
       WHERE operation_id = $1 AND state IN ('reserved','unknown')`, [row.operation_id, outcome]);
     if (closed.rowCount !== 1) return false;
+    // DC-071: the organization lock comes before every counter, the order `take` uses. The organization side closes with the reservation.
+    if (row.class === 'org') {
+      await finishOrganizationBudget(client, row.operation_id, { feature: row.feature, outcome, basis: actual.basis, micros: actual.micros, tokens: actual.tokens, priceVersion: row.price_version });
+    }
     await client.query(`
       INSERT INTO budget_spend(operation_id, owner_id, outcome, basis, micros, tokens, price_version)
       VALUES ($1, $2, $3, $4, $5::bigint, $6::bigint, $7)`, [row.operation_id, row.owner_id, outcome, actual.basis, actual.micros, actual.tokens, row.price_version]);

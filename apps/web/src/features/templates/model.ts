@@ -59,6 +59,8 @@ export function importProblem(error: unknown): ImportProblem {
       return { kind: 'repeat', message: 'You already added this template. Adding it again creates a second, separate set of tasks.' };
     case 'QUOTA_EXHAUSTED':
       return { kind: 'error', message: 'This template is part of paid plans. Nothing was added.' };
+    case 'TEMPLATE_PACK_NOT_OWNED':
+      return { kind: 'error', message: 'This template pack is not unlocked on this account. Nothing was added.' };
     case 'NOT_FOUND':
       return { kind: 'error', message: 'This template or list is no longer available. Nothing was added.' };
     case 'VALIDATION_ERROR':

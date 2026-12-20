@@ -29,6 +29,7 @@ import { unitFor, type PlanHold, type PlanMeter, type PlanRefusalReason } from '
 import {
   estimateMicros, type BudgetLedger, type BudgetRefusal, type BudgetRefusalReason, type LedgerHold, type ReservationRow,
 } from './ledger.js';
+import { ORG_REFUSAL_REASONS } from './org-budget.js';
 import type { BudgetClass } from './budget-policy.js';
 
 export type UsageFeature = 'command' | 'voice' | 'classification';
@@ -105,6 +106,12 @@ export type Reservation = Readonly<{
    * refused as `duplicate_operation` and never charged again. Absent: a fresh random id (one call, one charge).
    */
   operationId?: string;
+  /**
+   * DC-071: the explicit funding context. Present: the call is funded by this organization and ONLY by it (the caller must be an
+   * active seat; the per-seat and aggregate caps are taken in the same transaction). It never falls back to the personal plan,
+   * the DC-067 wallet or a funded allowance. Absent: the call is personal and never charges an organization. There is no implicit choice.
+   */
+  organizationId?: string;
 }>;
 
 export type Ticket = Readonly<{
@@ -122,7 +129,7 @@ export type Refusal = Readonly<{
    * 'owner': this owner's daily quota. 'global': the system-wide quota. 'protection': provider protection is on.
    * 'plan' (DC-058): the account's plan or bought units do not cover this call; see `reason`.
    */
-  scope: 'owner' | 'global' | 'protection' | 'plan' | 'operation';
+  scope: 'owner' | 'global' | 'protection' | 'plan' | 'operation' | 'organization';
   unit: QuotaUnit | 'provider_call' | 'cost' | 'money' | 'request' | 'operation';
   /** Seconds until a retry can succeed; null when waiting will not help (Free, or bought units used up). */
   retryAfterSeconds: number | null;
@@ -185,6 +192,8 @@ export class UsageGovernor {
     const tokens = ticket.inputTokens + ticket.outputTokens;
     const { limits } = this;
     const { ledger } = this.options;
+    // DC-071: organization funding needs the ledger (its caps are taken there). Without it the call is refused, never charged elsewhere.
+    if (request.organizationId !== undefined && !ledger) throw new DomainError(503, 'PROVIDER_UNAVAILABLE', 'AI is unavailable right now. Nothing was changed. You can still add and plan tasks yourself.');
     const outcome = await this.database.transaction(async (client): Promise<{ result: Reserved; tripped?: 'call_spike' }> => {
       // An erased owner stays erased: the tombstone trigger refuses this insert (PE410).
       await client.query('INSERT INTO user_profiles(owner_id) VALUES ($1) ON CONFLICT DO NOTHING', [ticket.owner]);
@@ -234,7 +243,7 @@ export class UsageGovernor {
       // DC-058: the plan or bought units, in the same transaction, so a refusal also returns the DC-048 counters.
       const { plan } = this.options;
       let planHold: PlanHold | null = null;
-      if (plan) {
+      if (plan && request.organizationId === undefined) { // DC-071: a funded call has no plan, wallet or allowance step
         const taken = await plan.take(client, {
           owner: ticket.owner, feature: ticket.feature, operationId: ticket.operationId,
           quantity: ticket.feature === 'voice' ? ticket.audioSeconds : 1,
@@ -252,9 +261,10 @@ export class UsageGovernor {
       // DC-065: money, tokens by payer class, operations in flight and request windows, in the same transaction.
       let hold: LedgerHold | null = null;
       if (ledger && begun?.ok) {
-        const payer: BudgetClass = !planHold ? 'funded' : planHold.source === 'plan' ? (planHold.tier ?? 'pro') : planHold.source;
+        const payer: BudgetClass | 'org' = request.organizationId !== undefined ? 'org' : !planHold ? 'funded' : planHold.source === 'plan' ? (planHold.tier ?? 'pro') : planHold.source;
         const took = await ledger.take(client, begun, {
           operationId: ticket.operationId, owner: ticket.owner, feature: ticket.feature, class: payer, estMicros, tokens, nowEpoch: state.now_epoch,
+          ...(request.organizationId !== undefined ? { organizationId: request.organizationId } : {}),
         });
         if (!took.ok) return refuse(fromBudget(took.refusal));
         hold = took.hold;
@@ -424,8 +434,9 @@ export class UsageGovernor {
     const row = await this.options.ledger!.lock(client, operationId);
     if (!row || (row.state !== 'reserved' && row.state !== 'unknown')) return null;
     const feature = row.feature as UsageFeature;
-    const klass: BudgetClass = row.class ?? 'funded';
-    const plan: PlanHold | null = this.options.plan ? {
+    const klass: BudgetClass | 'org' = row.class ?? 'funded';
+    // DC-071: an organization-funded reservation holds no plan or wallet units, so closing it can never touch them.
+    const plan: PlanHold | null = this.options.plan && klass !== 'org' ? {
       operationId, unit: unitFor(feature), quantity: 1, source: klass === 'wallet' ? 'wallet' : klass === 'funded' ? 'funded' : 'plan',
       tier: klass === 'pro' || klass === 'pro_plus' ? klass : null, walletId: null, periodEnd: null,
     } : null;
@@ -491,7 +502,7 @@ export function refusalReason(refusal: Refusal): string {
 
 const BUDGET_REASONS: ReadonlySet<string> = new Set<BudgetRefusalReason>([
   'request_too_large', 'owner_rate_minute', 'owner_rate_day', 'owner_open_operations', 'owner_money_day', 'owner_money_month',
-  'owner_tokens_month', 'global_money_day', 'global_open_operations', 'duplicate_operation', 'policy_invalid',
+  'owner_tokens_month', 'global_money_day', 'global_open_operations', 'duplicate_operation', 'policy_invalid', ...ORG_REFUSAL_REASONS,
 ]);
 
 /**
@@ -512,6 +523,13 @@ function budgetError(refusal: Refusal, noun: string) {
     case 'owner_money_month':
     case 'owner_tokens_month': return new DomainError(429, 'QUOTA_EXHAUSTED', `You have used this month's AI budget for ${noun}. It renews at the time shown. ${manual}`, resetAt);
     case 'global_money_day': return new DomainError(503, 'PROVIDER_UNAVAILABLE', `AI is paused for now to keep costs within budget. Nothing was changed. It resumes at the time shown. ${manual}`, resetAt);
+    case 'org_not_member':
+    case 'org_not_funded': return new DomainError(403, 'FORBIDDEN', `Your organization cannot fund ${noun} for you. Nothing was charged. ${manual}`);
+    case 'org_suspended': return new DomainError(403, 'ORG_FUNDING_SUSPENDED', `Your organization's AI funding is suspended. Nothing was charged. ${manual}`);
+    case 'org_money_day': case 'org_tokens_day': case 'seat_money_day': case 'seat_tokens_day':
+      return new DomainError(429, 'QUOTA_EXHAUSTED', `Your organization's AI budget for ${noun} is used up for today. It renews at the time shown. Nothing was charged to your own account. ${manual}`, resetAt);
+    case 'org_money_month': case 'org_tokens_month': case 'seat_money_month': case 'seat_tokens_month':
+      return new DomainError(429, 'QUOTA_EXHAUSTED', `Your organization's AI budget for ${noun} is used up for this month. It renews at the time shown. Nothing was charged to your own account. ${manual}`, resetAt);
     case 'duplicate_operation': return new DomainError(409, 'IDEMPOTENCY_KEY_REUSED', 'This request was already received. Check its result before sending it again.');
     default: return new DomainError(503, 'PROVIDER_UNAVAILABLE', `AI is unavailable right now. Nothing was changed. Try again later. ${manual}`);
   }

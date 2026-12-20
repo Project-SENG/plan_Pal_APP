@@ -15,11 +15,12 @@ import { OwnerThrottle } from '../../security/limits.js';
 import { PLATFORMS, type Platform } from './lifecycle.js';
 import type { EntitlementService } from './service.js';
 import type { TopUpService } from '../wallet/service.js';
+import type { TemplatePackService } from '../template-packs/service.js';
 
 export const WEBHOOK_BODY_LIMIT = 65_536;
 const VERIFY_LIMITS = { perMinute: 10, perDay: 200 };
 
-export function registerEntitlements(app: FastifyInstance, service: EntitlementService, now: () => number = Date.now, topups?: TopUpService) {
+export function registerEntitlements(app: FastifyInstance, service: EntitlementService, now: () => number = Date.now, topups?: TopUpService, packs?: TemplatePackService) {
   const throttle = new OwnerThrottle(VERIFY_LIMITS);
   const respond = (operation: string, body: unknown) => {
     if (!validResponse(operation, 200, body)) throw new Error('Invalid domain response.');
@@ -69,6 +70,11 @@ export function registerEntitlements(app: FastifyInstance, service: EntitlementS
       if (topups) {
         const taken = await topups.handleNotification(platform, body, headers);
         if (taken !== 'not_topup') return reply.code(200).send({ received: true, outcome: taken });
+      }
+      // DC-073: a refund or revocation of a template pack arrives on the same address. The pack service takes it and passes on the rest.
+      if (packs) {
+        const taken = await packs.handleNotification(platform, body, headers);
+        if (taken !== 'not_pack') return reply.code(200).send({ received: true, outcome: taken });
       }
       const outcome = await service.handleNotification(platform, body, headers);
       return reply.code(200).send({ received: true, outcome });

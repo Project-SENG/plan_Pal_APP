@@ -9,5 +9,5 @@
     "types": ["jest", "node"],
     "noEmit": true
   },
-  "include": ["app/**/*.ts", "app/**/*.tsx", "src/**/*.ts", "src/**/*.tsx", "app.config.ts", "../../docs/design/tokens.json", "../web/src/features/voice/audio.ts"]
+  "include": ["app/**/*.ts", "app/**/*.tsx", "src/**/*.ts", "src/**/*.tsx", "app.config.ts", "../../docs/design/tokens.json", "../web/src/features/voice/audio.ts", "../web/src/features/ads/core.ts"]
 }

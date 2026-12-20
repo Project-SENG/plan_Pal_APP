@@ -14,6 +14,7 @@ describe('permission matrix', () => {
       'invitations.read': ['owner', 'admin'], 'invitations.create': ['owner', 'admin'], 'invitations.revoke': ['owner', 'admin'],
       'members.remove': ['owner', 'admin'], 'members.role': ['owner', 'admin'], 'seats.manage': ['owner', 'billing'], 'ownership.transfer': ['owner'],
       'contract.read': ['owner', 'admin', 'billing'], 'invoices.read': ['owner', 'billing'], 'invoices.claim': ['owner', 'billing'],
+      'funding.use': ['owner', 'admin', 'billing', 'member'], 'budget.read': ['owner', 'admin', 'billing'], 'budget.self': ['owner', 'admin', 'billing', 'member'],
     });
   });
   it('is frozen and names no task, list, plan, note or voice action', () => {

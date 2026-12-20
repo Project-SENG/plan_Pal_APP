@@ -13,8 +13,9 @@
  *     Same key with a different request: 409 IDEMPOTENCY_KEY_REUSED.
  *   - A pack already imported (and not undone) needs `repeat: true`; without it: 409 TEMPLATE_ALREADY_IMPORTED,
  *     nothing created. With it, a new key creates a new, separate set.
- *   - A paid pack without a paid plan: 429 QUOTA_EXHAUSTED before anything is created (the same paywall answer as
- *     commands and voice). Every pack in the current catalog is free; the check is there for packs that are not.
+ *   - A paid pack the account does not own (DC-073: never bought, or refunded): 403 TEMPLATE_PACK_NOT_OWNED before anything is
+ *     created. Ownership is a verified, non-consumable store purchase (template-packs/); a subscription or bought AI units do not
+ *     unlock a pack. A refund blocks NEW imports only: tasks already imported are never deleted or changed. Free packs are unchanged.
  *   - Imported tasks are not sent to AI classification: importing a pack never spends provider money.
  */
 import { createHash } from 'node:crypto';
@@ -22,7 +23,7 @@ import type { FastifyInstance } from 'fastify';
 import type { DatabaseDependency } from '../../database.js';
 import { createTask } from '../domain/tasks.js';
 import { DomainError, ENSURE_PROFILE, lockProfile, missing, route, type Client } from '../domain/http.js';
-import { currentTier } from '../usage/plan.js';
+import { AI_ALLOWANCE_NOTICE } from '../template-packs/disclosure.js';
 import { addDays, isLocalDate, localToday, materialize, type Catalog, type Pack } from './catalog.js';
 import type { Manifest } from './manifest.js';
 
@@ -37,7 +38,7 @@ type ImportRow = {
 const IMPORT_COLUMNS = `id, template_id, template_version, to_char(start_date, 'YYYY-MM-DD') AS start_date, list_id, list_created, task_ids,
   created_at, undone_at, payload_sha256, removed_count, kept_count`;
 
-const lockedError = () => new DomainError(429, 'QUOTA_EXHAUSTED', 'This template pack is part of paid plans. The free packs, and adding tasks yourself, stay free.');
+const notOwnedError = () => new DomainError(403, 'TEMPLATE_PACK_NOT_OWNED', 'This template pack is not unlocked on this account. Buy it, or restore your purchase. Tasks you already added stay.');
 const iso = (value: Date | string | null) => (value === null ? null : new Date(value).toISOString());
 const lower = (value: string) => value.toLowerCase();
 
@@ -57,8 +58,10 @@ export function registerTemplates(app: FastifyInstance, db: DatabaseDependency, 
   };
   const timezone = async (client: Client, owner: string) =>
     (await client.query<{ timezone: string }>('SELECT timezone FROM user_profiles WHERE owner_id = $1', [owner])).rows[0]!.timezone;
-  const paid = async (client: Client, owner: string) => (await currentTier(client, lower(owner))) !== null;
-  const locked = (manifest: Manifest, hasPlan: boolean) => manifest.access === 'paid' && !hasPlan;
+  /** DC-073: the paid packs this account owns now (a refund revokes one). A plan or AI units never appear here. */
+  const owned = async (client: Client, owner: string) => new Set((await client.query<{ pack_id: string }>(
+    "SELECT pack_id FROM template_pack_ownership WHERE owner_id = $1 AND status = 'owned'", [lower(owner)])).rows.map((row) => row.pack_id));
+  const locked = (manifest: Manifest, packId: string, ownedPacks: ReadonlySet<string>) => manifest.access === 'paid' && !ownedPacks.has(packId);
 
   /** A start date the person can choose: a real date from today (their time zone) up to a year ahead. */
   const startDate = (value: string, zone: string) => {
@@ -81,14 +84,14 @@ export function registerTemplates(app: FastifyInstance, db: DatabaseDependency, 
 
   route(app, db, 'GET', '/templates', 'listTemplates', 200, async (client, owner) => {
     await client.query(ENSURE_PROFILE, [owner]);
-    const hasPlan = await paid(client, owner);
+    const ownedPacks = await owned(client, owner);
     const { rows } = await client.query<{ template_id: string; last: Date }>(
       'SELECT template_id, max(created_at) AS last FROM template_imports WHERE owner_id = $1 AND undone_at IS NULL GROUP BY template_id', [owner]);
     const last = new Map(rows.map((row) => [row.template_id, row.last]));
     return { items: catalog.packs.map(({ id, slug, latest }) => ({
       id, slug, version: latest.version, title: latest.title, summary: latest.summary, category: latest.category, access: latest.access,
-      locked: locked(latest, hasPlan), task_count: latest.tasks.length, list_name: latest.list_name, last_imported_at: iso(last.get(id) ?? null),
-    })) };
+      locked: locked(latest, id, ownedPacks), task_count: latest.tasks.length, list_name: latest.list_name, last_imported_at: iso(last.get(id) ?? null),
+    })), ai_allowance_notice: AI_ALLOWANCE_NOTICE };
   });
 
   route(app, db, 'GET', '/templates/:id', 'getTemplate', 200, async (client, owner, request) => {
@@ -97,7 +100,7 @@ export function registerTemplates(app: FastifyInstance, db: DatabaseDependency, 
     const { latest } = found;
     return {
       id: found.id, slug: found.slug, version: latest.version, title: latest.title, summary: latest.summary, category: latest.category,
-      access: latest.access, locked: locked(latest, await paid(client, owner)), list_name: latest.list_name, tasks: latest.tasks,
+      access: latest.access, locked: locked(latest, found.id, await owned(client, owner)), list_name: latest.list_name, tasks: latest.tasks,
       versions: [...found.versions].reverse().map((item) => ({ version: item.version, published: item.published, changes: item.changes })),
     };
   });
@@ -111,7 +114,7 @@ export function registerTemplates(app: FastifyInstance, db: DatabaseDependency, 
     const start = startDate(body.start_date, zone);
     return {
       template_id: found.id, version: manifest.version, title: manifest.title, start_date: start, timezone: zone, list_name: manifest.list_name,
-      locked: locked(manifest, await paid(client, owner)), tasks: materialize(manifest, start, zone),
+      locked: locked(manifest, found.id, await owned(client, owner)), tasks: materialize(manifest, start, zone),
     };
   });
 
@@ -136,7 +139,7 @@ export function registerTemplates(app: FastifyInstance, db: DatabaseDependency, 
 
     const found = pack(templateId);
     const manifest = version(found, body.version);
-    if (locked(manifest, await paid(client, owner))) throw lockedError();
+    if (locked(manifest, found.id, await owned(client, owner))) throw notOwnedError();
     const zone = await timezone(client, owner);
     const start = startDate(body.start_date, zone);
 

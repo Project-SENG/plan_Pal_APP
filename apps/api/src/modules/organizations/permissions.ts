@@ -14,6 +14,7 @@ export const ACTIONS = [
   'members.remove', 'members.role',
   'seats.manage', 'ownership.transfer',
   'contract.read', 'invoices.read', 'invoices.claim',
+  'funding.use', 'budget.read', 'budget.self',
 ] as const;
 export type Action = (typeof ACTIONS)[number];
 
@@ -33,6 +34,11 @@ export const MATRIX: Readonly<Record<Action, readonly Role[]>> = Object.freeze({
   'contract.read': ['owner', 'admin', 'billing'],
   'invoices.read': ['owner', 'billing'],
   'invoices.claim': ['owner', 'billing'],
+  // DC-071: any active seat may name its organization as the funder of its own AI calls; the aggregate report and export are for those who
+  // run the organization and its billing; every member reads only its own seat. No action here reaches task content.
+  'funding.use': everyone,
+  'budget.read': ['owner', 'admin', 'billing'],
+  'budget.self': everyone,
 });
 
 export const may = (role: Role, action: Action) => MATRIX[action].includes(role);

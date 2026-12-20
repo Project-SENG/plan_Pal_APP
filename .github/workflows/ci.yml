@@ -96,8 +96,12 @@ jobs:
         run: npm run test:usage:db
       - name: Verify DC-065 budget ledger (money, tokens, in-flight, request windows, reconcile) on isolated PostgreSQL
         run: npm run test:budget:db
+      - name: Verify DC-073 paid template-pack ownership (purchase, restore, forged proof, refund, duplicates, binding) on isolated PostgreSQL
+        run: npm run test:templates-ownership:db
       - name: Verify DC-067 verified top-up wallet (purchase, binding, refund, ledger, spend order) on isolated PostgreSQL
         run: npm run test:wallet:db
+      - name: Verify DC-071 organization budgets (per-seat and aggregate caps, funding context, suspension, departure, privacy-safe report) on isolated PostgreSQL
+        run: npm run test:org-budgets:db
       - name: Verify DC-059 qualified referral ledger on isolated PostgreSQL
         run: npm run test:referral:db
       - name: Verify DC-069 organizations, invitations, seats and tenant isolation on isolated PostgreSQL

@@ -79,7 +79,7 @@ export const schemas = {
   AppliedPlan: object({ proposal_id: uuid, blocks: array(ref('ScheduleBlock')), schedule_version: version }),
   TranscriptionUpload: object({ audio: { type: 'string', format: 'binary', description: 'Multipart file bytes, not JSON/base64. Decode and enforce actual duration <=30 seconds and configured byte limits on server.' } }),
   Transcription: object({ text: str(2000) }),
-  CommandInterpret: object({ text: str(2000, 1), timezone_hint: ref('Timezone') }, ['text']),
+  CommandInterpret: object({ text: str(2000, 1), timezone_hint: ref('Timezone'), funding_organization_id: uuid }, ['text']),
   TargetTask: object({ task_id: uuid, expected_task_version: version }),
   EditTaskAction: object({ task_id: uuid, expected_task_version: version, changes: ref('TaskEditFields') }),
   UnscheduleAction: object({ block_id: uuid, expected_block_version: version, expected_schedule_version: version }),
@@ -92,7 +92,7 @@ export const schemas = {
   CommandResult: { oneOf: [result('task', ref('Task')), result('block', ref('ScheduleBlock')), result('plan', ref('PlanProposal')), object({ kind: { const: 'unscheduled' }, task_id: uuid })] },
   ExecutionRecord: object({ owner_id: uuid, idempotency_key: ref('IdempotencyKey'), payload_hash: { type: 'string', pattern: '^[a-f0-9]{64}$' }, result: { oneOf: [ref('AppliedPlan'), ref('CommandResult'), ref('DeletionReceipt'), ref('Task')] }, created_at: utc }),
   FieldError: object({ field: str(300, 1), message: str(500, 1) }),
-  ErrorEnvelope: object({ error: object({ code: values('UNAUTHENTICATED', 'NOT_FOUND', 'VERSION_CONFLICT', 'TIME_CONFLICT', 'STALE_PROPOSAL', 'EXPIRED_PROPOSAL', 'IDEMPOTENCY_KEY_REUSED', 'VALIDATION_ERROR', 'RATE_LIMITED', 'QUOTA_EXHAUSTED', 'CONSENT_REQUIRED', 'PROVIDER_UNAVAILABLE', 'INTERNAL_ERROR', 'FORBIDDEN', 'SEAT_LIMIT_REACHED', 'LAST_OWNER_REQUIRED', 'ALREADY_MEMBER', 'CONTRACT_INACTIVE', 'CONTRACT_CONFLICT', 'TEMPLATE_ALREADY_IMPORTED'), message: str(1000, 1), fieldErrors: array(ref('FieldError')), requestId: str(200, 1), reset_at: utc }, ['code', 'message', 'requestId']) }),
+  ErrorEnvelope: object({ error: object({ code: values('UNAUTHENTICATED', 'NOT_FOUND', 'VERSION_CONFLICT', 'TIME_CONFLICT', 'STALE_PROPOSAL', 'EXPIRED_PROPOSAL', 'IDEMPOTENCY_KEY_REUSED', 'VALIDATION_ERROR', 'RATE_LIMITED', 'QUOTA_EXHAUSTED', 'CONSENT_REQUIRED', 'PROVIDER_UNAVAILABLE', 'INTERNAL_ERROR', 'FORBIDDEN', 'SEAT_LIMIT_REACHED', 'LAST_OWNER_REQUIRED', 'ALREADY_MEMBER', 'CONTRACT_INACTIVE', 'CONTRACT_CONFLICT', 'TEMPLATE_ALREADY_IMPORTED', 'TEMPLATE_PACK_NOT_OWNED', 'ORG_FUNDING_SUSPENDED'), message: str(1000, 1), fieldErrors: array(ref('FieldError')), requestId: str(200, 1), reset_at: utc }, ['code', 'message', 'requestId']) }),
   Consent: object({ owner_id: uuid, version, ai_sharing: bool, document_version: str(100, 1), granted_at: nullable(utc), revoked_at: nullable(utc) }),
   ConsentPatch: object({ ...expected, ai_sharing: bool, document_version: str(100, 1) }),
   // DC-056: verified subscription entitlements. The server decides these from authenticated store state; a client cannot set them.
@@ -196,6 +196,33 @@ export const schemas = {
   ContractSuspend: object({ reason: str(200, 1) }),
   ContractAuditEntry: object({ id: integer(1), action: values('terms_set', 'claim_decided', 'activated', 'suspended', 'reinstated'), summary: str(300, 0), at: utc }),
   ContractAuditPage: object({ items: array(ref('ContractAuditEntry'), 200) }),
+  // DC-071: organization AI budgets. Numbers, labels and pseudonymous seat labels only: no task text, no prompt, no person id. Every amount is ASSUMED
+  // (micro-USD from the assumed price book) until the owner approves the unit economics.
+  BudgetCaps: object({ day_micros: integer(0, 1000000000000), day_tokens: integer(0, 1000000000000), month_micros: integer(0, 1000000000000), month_tokens: integer(0, 1000000000000) }),
+  BudgetUsage: object({
+    operations: integer(0), spent_micros: integer(0), spent_tokens: integer(0), reserved_micros: integer(0), reserved_tokens: integer(0), remaining_micros: integer(0), remaining_tokens: integer(0),
+  }),
+  BudgetFundingState: values('active', 'suspended', 'not_configured'),
+  BudgetPeriodUsage: object({ period_start: utc, period_end: utc, usage: ref('BudgetUsage') }),
+  BudgetSeatUsage: object({ seat_label: str(20, 1), active: bool, day: ref('BudgetUsage'), month: ref('BudgetUsage') }),
+  BudgetHistoryEntry: object({ period_start: utc, operations: integer(0), spent_micros: integer(0), spent_tokens: integer(0) }),
+  OrganizationBudgetReport: object({
+    organization_id: uuid, assumed: { const: true }, funding_state: ref('BudgetFundingState'), accepts_funded_calls: bool,
+    org_caps: nullable(ref('BudgetCaps')), seat_caps: nullable(ref('BudgetCaps')),
+    day: ref('BudgetPeriodUsage'), month: ref('BudgetPeriodUsage'), seats: array(ref('BudgetSeatUsage'), 200), history: array(ref('BudgetHistoryEntry'), 12),
+  }),
+  OrganizationSeatBudget: object({
+    organization_id: uuid, assumed: { const: true }, funding_state: ref('BudgetFundingState'), accepts_funded_calls: bool,
+    seat_label: nullable(str(20, 1)), day: ref('BudgetUsage'), month: ref('BudgetUsage'),
+  }),
+  BudgetExportRow: object({ period_kind: values('day', 'month'), period_start: utc, seat_label: str(20, 1), operations: integer(0), spent_micros: integer(0), spent_tokens: integer(0) }),
+  OrganizationBudgetExport: object({ organization_id: uuid, generated_at: utc, assumed: { const: true }, rows: array(ref('BudgetExportRow'), 5000) }),
+  OrganizationBudgetSet: object({
+    funding_state: values('active', 'suspended'), suspended_reason: str(200, 1), approved: bool, org_caps: ref('BudgetCaps'), seat_caps: ref('BudgetCaps'),
+  }, ['funding_state', 'org_caps', 'seat_caps']),
+  OrganizationBudgetConfig: object({
+    organization_id: uuid, assumed: { const: true }, funding_state: values('active', 'suspended'), approved: bool, org_caps: ref('BudgetCaps'), seat_caps: ref('BudgetCaps'),
+  }),
   // DC-072: curated template packs. A pack is declarative data from the reviewed catalog; importing creates ordinary editable tasks.
   TemplateCategory: values('study', 'exam', 'work'),
   LocalDate: { type: 'string', pattern: '^\\d{4}-\\d{2}-\\d{2}$' },
@@ -205,7 +232,16 @@ export const schemas = {
     id: uuid, slug: str(40, 1), version: integer(1, 999), title: str(80, 1), summary: str(300, 1), category: ref('TemplateCategory'),
     access: values('free', 'paid'), locked: bool, task_count: integer(1, 30), list_name: str(60, 1), last_imported_at: nullable(utc),
   }),
-  TemplateCatalog: object({ items: array(ref('TemplateSummary'), 200) }),
+  // DC-073: a paid pack is a non-consumable store product. 'locked' on a paid pack now means "this account does not own it"; a plan does not unlock it.
+  TemplateCatalog: object({ items: array(ref('TemplateSummary'), 200), ai_allowance_notice: str(300, 1) }),
+  OwnedTemplatePack: object({ pack_id: uuid, status: values('owned', 'revoked'), platform: values('apple', 'google'), acquired_at: utc, revoked_at: nullable(utc) }),
+  TemplatePackList: object({ items: array(ref('OwnedTemplatePack'), 200), ai_allowance_notice: str(300, 1) }),
+  TemplatePackPurchaseResult: object({
+    outcome: values('granted', 'duplicate', 'pending', 'refunded'),
+    store_finish: values('done', 'on_device', 'retrying', 'not_needed'),
+    pack_id: uuid, items: array(ref('OwnedTemplatePack'), 200), ai_allowance_notice: str(300, 1),
+  }),
+  TemplatePackRestoreResult: object({ restored: integer(0, 10), skipped: integer(0, 10), items: array(ref('OwnedTemplatePack'), 200), ai_allowance_notice: str(300, 1) }),
   TemplateVersionInfo: object({ version: integer(1, 999), published: ref('LocalDate'), changes: str(300, 1) }),
   TemplateDetail: object({
     id: uuid, slug: str(40, 1), version: integer(1, 999), title: str(80, 1), summary: str(300, 1), category: ref('TemplateCategory'),
@@ -285,7 +321,7 @@ schemas.PlanCreate.dependentRequired = { from: ['to'], to: ['from'] };
 // Concrete route names and JSON fields are a reviewable DC-002 design, not claims of deployed endpoints.
 export const operations = [];
 export const statusErrorCodes = {
-  401: ['UNAUTHENTICATED'], 403: ['FORBIDDEN'], 404: ['NOT_FOUND'],
+  401: ['UNAUTHENTICATED'], 403: ['FORBIDDEN', 'ORG_FUNDING_SUSPENDED', 'TEMPLATE_PACK_NOT_OWNED'], 404: ['NOT_FOUND'],
   409: ['VERSION_CONFLICT', 'TIME_CONFLICT', 'STALE_PROPOSAL', 'EXPIRED_PROPOSAL', 'IDEMPOTENCY_KEY_REUSED', 'SEAT_LIMIT_REACHED', 'LAST_OWNER_REQUIRED', 'ALREADY_MEMBER', 'CONTRACT_INACTIVE', 'CONTRACT_CONFLICT', 'TEMPLATE_ALREADY_IMPORTED'],
   422: ['VALIDATION_ERROR', 'CONSENT_REQUIRED'], 429: ['RATE_LIMITED', 'QUOTA_EXHAUSTED'],
   500: ['INTERNAL_ERROR'], 503: ['PROVIDER_UNAVAILABLE'],
@@ -340,6 +376,10 @@ op('get', '/organizations/{id}/contract', 'getOrganizationContract', null, 'Orga
 op('get', '/organizations/{id}/invoice-claims', 'listInvoiceClaims', null, 'InvoiceClaimPage');
 op('post', '/organizations/{id}/invoice-claims', 'createInvoiceClaim', 'InvoiceClaimCreate', 'InvoiceClaim', 201);
 op('get', '/finance/invoice-claims', 'listFinanceInvoiceClaims', null, 'FinanceInvoiceClaimPage');
+op('get', '/organizations/{id}/budget', 'getOrganizationBudget', null, 'OrganizationBudgetReport');
+op('get', '/organizations/{id}/budget/export', 'exportOrganizationBudget', null, 'OrganizationBudgetExport');
+op('get', '/organizations/{id}/budget/me', 'getOrganizationSeatBudget', null, 'OrganizationSeatBudget');
+op('put', '/finance/organizations/{id}/budget', 'setOrganizationBudget', 'OrganizationBudgetSet', 'OrganizationBudgetConfig');
 op('put', '/finance/organizations/{id}/contract', 'setContractTerms', 'ContractTerms', 'OrganizationContract');
 op('post', '/finance/invoice-claims/{claim_id}/decision', 'decideInvoiceClaim', 'ContractDecision', 'OrganizationContract');
 op('post', '/finance/organizations/{id}/contract/suspend', 'suspendContract', 'ContractSuspend', 'OrganizationContract');
@@ -353,6 +393,9 @@ op('post', '/wallet/purchases', 'submitTopUpPurchase', 'PurchaseProof', 'WalletP
 op('get', '/wallet/packs', 'listTopUpPacks', null, 'TopUpPackPage');
 op('get', '/usage', 'getUsage', null, 'Usage');
 op('get', '/templates', 'listTemplates', null, 'TemplateCatalog');
+op('get', '/template-packs', 'listTemplatePacks', null, 'TemplatePackList');
+op('post', '/template-packs/purchases', 'submitTemplatePackPurchase', 'PurchaseProof', 'TemplatePackPurchaseResult');
+op('post', '/template-packs/restore', 'restoreTemplatePacks', 'RestoreRequest', 'TemplatePackRestoreResult');
 op('get', '/templates/{id}', 'getTemplate', null, 'TemplateDetail');
 op('post', '/templates/{id}/preview', 'previewTemplate', 'TemplatePreviewRequest', 'TemplatePreview');
 op('get', '/template-imports', 'listTemplateImports', null, 'TemplateImportPage');

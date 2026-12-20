@@ -21,6 +21,8 @@ import { EntitlementService } from './modules/entitlements/service.js';
 import { registerEntitlements } from './modules/entitlements/route.js';
 import { TopUpService } from './modules/wallet/service.js';
 import { registerWallet } from './modules/wallet/route.js';
+import { TemplatePackService } from './modules/template-packs/service.js';
+import { registerTemplatePacks } from './modules/template-packs/route.js';
 import { PlanMeter } from './modules/usage/plan.js';
 import { registerUsage } from './modules/usage/route.js';
 import { OrganizationService } from './modules/organizations/service.js';
@@ -28,6 +30,8 @@ import { registerOrganizations } from './modules/organizations/route.js';
 import { registerReferrals, type ReferralOptions } from './modules/referral/route.js';
 import { ContractService } from './modules/organizations/contracts.js';
 import { registerContracts } from './modules/organizations/contract-route.js';
+import { OrganizationBudgetService } from './modules/organizations/budget.js';
+import { registerOrganizationBudgets } from './modules/organizations/budget-route.js';
 import { loadCatalog, type Catalog } from './modules/templates/catalog.js';
 import { registerTemplates, type TemplateOptions } from './modules/templates/route.js';
 
@@ -51,7 +55,7 @@ function isClientBodyError(error: unknown, code: unknown) {
 let shippedCatalog: Catalog | undefined;
 export const defaultCatalog = () => (shippedCatalog ??= loadCatalog());
 
-export function createApp(dependencies: { wallet?: TopUpService; usage?: PlanMeter; database?: DatabaseDependency; identity?: IdentityVerifier; allowedOrigins?: readonly string[]; transcription?: TranscriptionOptions; commands?: CommandOptions; classification?: ClassificationJobsOptions; accessLog?: AccessLogSink; consent?: ConsentGate; account?: AccountDependencies; trustedProxies?: string[]; clientPolicy?: ClientPolicy; entitlements?: EntitlementService; organizations?: OrganizationService; referrals?: ReferralOptions; contracts?: ContractService; templates?: TemplateOptions } = {}) {
+export function createApp(dependencies: { wallet?: TopUpService; usage?: PlanMeter; database?: DatabaseDependency; identity?: IdentityVerifier; allowedOrigins?: readonly string[]; transcription?: TranscriptionOptions; commands?: CommandOptions; classification?: ClassificationJobsOptions; accessLog?: AccessLogSink; consent?: ConsentGate; account?: AccountDependencies; trustedProxies?: string[]; clientPolicy?: ClientPolicy; entitlements?: EntitlementService; organizations?: OrganizationService; referrals?: ReferralOptions; contracts?: ContractService; templates?: TemplateOptions; orgBudgets?: OrganizationBudgetService; templatePacks?: TemplatePackService } = {}) {
   const database = dependencies.database ?? unavailableDatabase;
   // DC-041: AI-sharing consent read from the database before every provider transmission.
   const consent = dependencies.consent ?? databaseConsentGate(database);
@@ -82,8 +86,10 @@ export function createApp(dependencies: { wallet?: TopUpService; usage?: PlanMet
   // DC-056: verified subscription entitlements. Without store adapters the account reads as Free and a proof is refused with 503.
   const meter = dependencies.usage ?? new PlanMeter(database);
   const topups = dependencies.wallet ?? new TopUpService(database, meter); // DC-067: no store adapter or product configured: a purchase answers 503, the balance reads as empty
-  registerEntitlements(app, dependencies.entitlements ?? new EntitlementService(database), Date.now, dependencies.wallet);
+  const packs = dependencies.templatePacks ?? new TemplatePackService(database); // DC-073: no store adapter or product configured: a purchase answers 503, the list reads from the account's rows
+  registerEntitlements(app, dependencies.entitlements ?? new EntitlementService(database), Date.now, dependencies.wallet, dependencies.templatePacks);
   registerWallet(app, topups);
+  registerTemplatePacks(app, packs);
   registerUsage(app, meter); // DC-068: the usage screen reads the plan allowance and bought units
   // DC-069: organizations, members, invitations and seats. Administration only; no route reads task data.
   registerOrganizations(app, dependencies.organizations ?? new OrganizationService(database));
@@ -91,6 +97,8 @@ export function createApp(dependencies: { wallet?: TopUpService; usage?: PlanMet
   if (dependencies.referrals) registerReferrals(app, dependencies.referrals);
   // DC-070: contract lifecycle. Without an operator list nobody can use the finance routes.
   registerContracts(app, dependencies.contracts ?? new ContractService(database));
+  // DC-071: organization AI budgets. Aggregate numbers only; the caps are set by finance operators.
+  registerOrganizationBudgets(app, dependencies.orgBudgets ?? new OrganizationBudgetService(database));
   // DC-072: the reviewed template catalog (config/templates). Free to browse; importing creates ordinary tasks.
   registerTemplates(app, database, dependencies.templates ?? { catalog: defaultCatalog() });
   registerTranscription(app, dependencies.transcription, consent);

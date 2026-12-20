@@ -33,7 +33,7 @@ test('real API and database: preview writes nothing, import creates one editable
   await page.goto('/templates');
   const cards = page.getByRole('list', { name: 'Templates' }).getByRole('listitem');
   await expect(cards).toHaveCount(3);
-  await expect(page.getByText('Paid plans')).toHaveCount(0); // every shipped pack is free
+  await expect(page.getByText('Paid pack')).toHaveCount(0); // every shipped pack is free
   await shot('1-gallery');
   await page.getByRole('radio', { name: 'Exam', exact: true }).check();
   await expect(cards).toHaveCount(1);

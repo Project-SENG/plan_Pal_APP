@@ -56,6 +56,8 @@ export const OWNER_TABLES: readonly TableSpec[] = [
   { table: 'usage_wallets', keys: ['id'] }, // DC-058: bought units (uuid ids, so ledger references survive a move)
   { table: 'wallet_purchases', keys: ['purchase_digest'] }, // DC-067: after usage_wallets (it references them)
   { table: 'plan_usage_ledger', keys: ['operation_id'] }, // DC-058: after usage_wallets (it references them)
+  { table: 'template_pack_purchases', keys: ['purchase_digest'] }, // DC-073: a purchase stays bound to its account and moves with it
+  { table: 'template_pack_ownership', keys: ['owner_id', 'pack_id'] }, // DC-073: after template_pack_purchases (it references them)
   { table: 'template_imports', keys: ['id'] }, // DC-072: after task_lists (it references them); task ids are uuids, so they survive a move
   { table: 'budget_period_owner', keys: ['owner_id', 'kind', 'payer', 'period_start'] }, // DC-065: the owner's money, token and operation counters (month rows per payer)
   { table: 'budget_rate_owner', keys: [] }, // DC-065: the owner's request windows

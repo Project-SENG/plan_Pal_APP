@@ -4,6 +4,7 @@ import { useCallback, useState } from 'react';
 import { Platform } from 'react-native';
 
 import { BodyText, Button, MetaText, Notice, Page, SectionTitle, Surface, TextField } from '../src/components/ui';
+import { AdsSettingsSection } from '../src/features/ads/AdsSettingsSection';
 import { AiConsentSection } from '../src/features/consent/AiConsentSection';
 import { API_CONTRACT } from '../src/features/compat/version';
 import { useIdentity } from '../src/features/identity/IdentityProvider';
@@ -36,6 +37,8 @@ export default function SettingsScreen() {
       </Surface>
       {/* DC-041: AI-sharing choice, stored on the server and revocable at any time. */}
       {identity ? <AiConsentSection request={request} /> : null}
+      {/* DC-062: ad choice (free sessions only); paid sessions are told there are no ads. */}
+      {identity ? <AdsSettingsSection /> : null}
       <Surface>
         <SectionTitle>Plan and subscription</SectionTitle>
         <BodyText>Free covers tasks, sync and automatic planning. Pro adds AI commands and voice.</BodyText>

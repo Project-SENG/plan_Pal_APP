@@ -2183,6 +2183,10 @@
         },
         "timezone_hint": {
           "$ref": "#/$defs/Timezone"
+        },
+        "funding_organization_id": {
+          "type": "string",
+          "format": "uuid"
         }
       },
       "required": [
@@ -2830,7 +2834,9 @@
                 "ALREADY_MEMBER",
                 "CONTRACT_INACTIVE",
                 "CONTRACT_CONFLICT",
-                "TEMPLATE_ALREADY_IMPORTED"
+                "TEMPLATE_ALREADY_IMPORTED",
+                "TEMPLATE_PACK_NOT_OWNED",
+                "ORG_FUNDING_SUSPENDED"
               ]
             },
             "message": {
@@ -4407,6 +4413,424 @@
       ],
       "additionalProperties": false
     },
+    "BudgetCaps": {
+      "type": "object",
+      "properties": {
+        "day_micros": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000000000
+        },
+        "day_tokens": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000000000
+        },
+        "month_micros": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000000000
+        },
+        "month_tokens": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000000000
+        }
+      },
+      "required": [
+        "day_micros",
+        "day_tokens",
+        "month_micros",
+        "month_tokens"
+      ],
+      "additionalProperties": false
+    },
+    "BudgetUsage": {
+      "type": "object",
+      "properties": {
+        "operations": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "spent_micros": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "spent_tokens": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "reserved_micros": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "reserved_tokens": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "remaining_micros": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "remaining_tokens": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "operations",
+        "spent_micros",
+        "spent_tokens",
+        "reserved_micros",
+        "reserved_tokens",
+        "remaining_micros",
+        "remaining_tokens"
+      ],
+      "additionalProperties": false
+    },
+    "BudgetFundingState": {
+      "enum": [
+        "active",
+        "suspended",
+        "not_configured"
+      ]
+    },
+    "BudgetPeriodUsage": {
+      "type": "object",
+      "properties": {
+        "period_start": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,6})?Z$"
+        },
+        "period_end": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,6})?Z$"
+        },
+        "usage": {
+          "$ref": "#/$defs/BudgetUsage"
+        }
+      },
+      "required": [
+        "period_start",
+        "period_end",
+        "usage"
+      ],
+      "additionalProperties": false
+    },
+    "BudgetSeatUsage": {
+      "type": "object",
+      "properties": {
+        "seat_label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20
+        },
+        "active": {
+          "type": "boolean"
+        },
+        "day": {
+          "$ref": "#/$defs/BudgetUsage"
+        },
+        "month": {
+          "$ref": "#/$defs/BudgetUsage"
+        }
+      },
+      "required": [
+        "seat_label",
+        "active",
+        "day",
+        "month"
+      ],
+      "additionalProperties": false
+    },
+    "BudgetHistoryEntry": {
+      "type": "object",
+      "properties": {
+        "period_start": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,6})?Z$"
+        },
+        "operations": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "spent_micros": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "spent_tokens": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "period_start",
+        "operations",
+        "spent_micros",
+        "spent_tokens"
+      ],
+      "additionalProperties": false
+    },
+    "OrganizationBudgetReport": {
+      "type": "object",
+      "properties": {
+        "organization_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "assumed": {
+          "const": true
+        },
+        "funding_state": {
+          "$ref": "#/$defs/BudgetFundingState"
+        },
+        "accepts_funded_calls": {
+          "type": "boolean"
+        },
+        "org_caps": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/BudgetCaps"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "seat_caps": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/BudgetCaps"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "day": {
+          "$ref": "#/$defs/BudgetPeriodUsage"
+        },
+        "month": {
+          "$ref": "#/$defs/BudgetPeriodUsage"
+        },
+        "seats": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/BudgetSeatUsage"
+          },
+          "maxItems": 200
+        },
+        "history": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/BudgetHistoryEntry"
+          },
+          "maxItems": 12
+        }
+      },
+      "required": [
+        "organization_id",
+        "assumed",
+        "funding_state",
+        "accepts_funded_calls",
+        "org_caps",
+        "seat_caps",
+        "day",
+        "month",
+        "seats",
+        "history"
+      ],
+      "additionalProperties": false
+    },
+    "OrganizationSeatBudget": {
+      "type": "object",
+      "properties": {
+        "organization_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "assumed": {
+          "const": true
+        },
+        "funding_state": {
+          "$ref": "#/$defs/BudgetFundingState"
+        },
+        "accepts_funded_calls": {
+          "type": "boolean"
+        },
+        "seat_label": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 20
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "day": {
+          "$ref": "#/$defs/BudgetUsage"
+        },
+        "month": {
+          "$ref": "#/$defs/BudgetUsage"
+        }
+      },
+      "required": [
+        "organization_id",
+        "assumed",
+        "funding_state",
+        "accepts_funded_calls",
+        "seat_label",
+        "day",
+        "month"
+      ],
+      "additionalProperties": false
+    },
+    "BudgetExportRow": {
+      "type": "object",
+      "properties": {
+        "period_kind": {
+          "enum": [
+            "day",
+            "month"
+          ]
+        },
+        "period_start": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,6})?Z$"
+        },
+        "seat_label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20
+        },
+        "operations": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "spent_micros": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "spent_tokens": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "period_kind",
+        "period_start",
+        "seat_label",
+        "operations",
+        "spent_micros",
+        "spent_tokens"
+      ],
+      "additionalProperties": false
+    },
+    "OrganizationBudgetExport": {
+      "type": "object",
+      "properties": {
+        "organization_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "generated_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,6})?Z$"
+        },
+        "assumed": {
+          "const": true
+        },
+        "rows": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/BudgetExportRow"
+          },
+          "maxItems": 5000
+        }
+      },
+      "required": [
+        "organization_id",
+        "generated_at",
+        "assumed",
+        "rows"
+      ],
+      "additionalProperties": false
+    },
+    "OrganizationBudgetSet": {
+      "type": "object",
+      "properties": {
+        "funding_state": {
+          "enum": [
+            "active",
+            "suspended"
+          ]
+        },
+        "suspended_reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "approved": {
+          "type": "boolean"
+        },
+        "org_caps": {
+          "$ref": "#/$defs/BudgetCaps"
+        },
+        "seat_caps": {
+          "$ref": "#/$defs/BudgetCaps"
+        }
+      },
+      "required": [
+        "funding_state",
+        "org_caps",
+        "seat_caps"
+      ],
+      "additionalProperties": false
+    },
+    "OrganizationBudgetConfig": {
+      "type": "object",
+      "properties": {
+        "organization_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "assumed": {
+          "const": true
+        },
+        "funding_state": {
+          "enum": [
+            "active",
+            "suspended"
+          ]
+        },
+        "approved": {
+          "type": "boolean"
+        },
+        "org_caps": {
+          "$ref": "#/$defs/BudgetCaps"
+        },
+        "seat_caps": {
+          "$ref": "#/$defs/BudgetCaps"
+        }
+      },
+      "required": [
+        "organization_id",
+        "assumed",
+        "funding_state",
+        "approved",
+        "org_caps",
+        "seat_caps"
+      ],
+      "additionalProperties": false
+    },
     "TemplateCategory": {
       "enum": [
         "study",
@@ -4574,10 +4998,163 @@
             "$ref": "#/$defs/TemplateSummary"
           },
           "maxItems": 200
+        },
+        "ai_allowance_notice": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
         }
       },
       "required": [
-        "items"
+        "items",
+        "ai_allowance_notice"
+      ],
+      "additionalProperties": false
+    },
+    "OwnedTemplatePack": {
+      "type": "object",
+      "properties": {
+        "pack_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "status": {
+          "enum": [
+            "owned",
+            "revoked"
+          ]
+        },
+        "platform": {
+          "enum": [
+            "apple",
+            "google"
+          ]
+        },
+        "acquired_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,6})?Z$"
+        },
+        "revoked_at": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,6})?Z$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "pack_id",
+        "status",
+        "platform",
+        "acquired_at",
+        "revoked_at"
+      ],
+      "additionalProperties": false
+    },
+    "TemplatePackList": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/OwnedTemplatePack"
+          },
+          "maxItems": 200
+        },
+        "ai_allowance_notice": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        }
+      },
+      "required": [
+        "items",
+        "ai_allowance_notice"
+      ],
+      "additionalProperties": false
+    },
+    "TemplatePackPurchaseResult": {
+      "type": "object",
+      "properties": {
+        "outcome": {
+          "enum": [
+            "granted",
+            "duplicate",
+            "pending",
+            "refunded"
+          ]
+        },
+        "store_finish": {
+          "enum": [
+            "done",
+            "on_device",
+            "retrying",
+            "not_needed"
+          ]
+        },
+        "pack_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/OwnedTemplatePack"
+          },
+          "maxItems": 200
+        },
+        "ai_allowance_notice": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        }
+      },
+      "required": [
+        "outcome",
+        "store_finish",
+        "pack_id",
+        "items",
+        "ai_allowance_notice"
+      ],
+      "additionalProperties": false
+    },
+    "TemplatePackRestoreResult": {
+      "type": "object",
+      "properties": {
+        "restored": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10
+        },
+        "skipped": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/OwnedTemplatePack"
+          },
+          "maxItems": 200
+        },
+        "ai_allowance_notice": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        }
+      },
+      "required": [
+        "restored",
+        "skipped",
+        "items",
+        "ai_allowance_notice"
       ],
       "additionalProperties": false
     },

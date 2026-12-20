@@ -37,6 +37,7 @@ describe('import messages', () => {
       expect(problem.message).toMatch(/Nothing was added/);
     }
     expect(importProblem(new ApiError('x', 429, 'QUOTA_EXHAUSTED', null)).message).toMatch(/paid plans/);
+    expect(importProblem(new ApiError('x', 403, 'TEMPLATE_PACK_NOT_OWNED', null)).message).toMatch(/not unlocked on this account.*Nothing was added/);
     expect(importProblem(new ApiError('x', 422, 'VALIDATION_ERROR', 'This list is archived. Choose another list.')).message).toMatch(/archived/);
   });
 });

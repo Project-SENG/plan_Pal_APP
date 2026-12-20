@@ -63,7 +63,7 @@ const counts = async (owner) => (await sql(`SELECT (SELECT count(*)::int FROM ta
   (SELECT count(*)::int FROM task_lists WHERE owner_id = $1 AND NOT is_inbox) AS lists, (SELECT count(*)::int FROM template_imports WHERE owner_id = $1) AS imports`, [owner]))[0];
 
 describe('catalog and preview', () => {
-  it('lists the packs, marks a paid pack locked only without a paid plan, and shows the version history', async () => {
+  it('lists the packs, marks a paid pack locked unless the account owns it (a paid plan does not unlock it), and shows the version history', async () => {
     const free = await person();
     const list = await call(free, 'GET', '/templates');
     expect(list.status).toBe(200);
@@ -72,7 +72,8 @@ describe('catalog and preview', () => {
     expect(list.body.items.find((item) => item.slug === 'exam-two-weeks')).toMatchObject({ version: 2, category: 'exam', access: 'free', task_count: 11, last_imported_at: null });
     const subscriber = await person();
     await subscribe(subscriber);
-    expect((await call(subscriber, 'GET', '/templates')).body.items.some((item) => item.locked)).toBe(false);
+    expect((await call(subscriber, 'GET', '/templates')).body.items.filter((item) => item.locked).map((item) => item.slug)).toEqual(['paid-fixture']); // DC-073: a plan is not ownership
+    expect(list.body.ai_allowance_notice).toMatch(/AI allowance are separate/);
     const detail = await call(free, 'GET', `/templates/${EXAM}`);
     expect(detail.body.versions.map((item) => item.version)).toEqual([2, 1]);
     expect(detail.body.tasks).toHaveLength(11);
@@ -182,17 +183,18 @@ describe('import', () => {
     expect(await counts(owner)).toEqual({ tasks: 11, lists: 1, imports: 1 });
   });
 
-  it('a locked (paid) pack cannot import without a paid plan: refused before anything is created', async () => {
+  it('a locked (paid) pack cannot import without owning it, whatever the plan: refused before anything is created', async () => {
     const free = await person();
     const refused = await call(free, 'POST', '/template-imports', importBody({ template_id: PAID, version: 1 }));
-    expect(refused.status).toBe(429);
-    expect(refused.body.error.code).toBe('QUOTA_EXHAUSTED');
-    expect(refused.body.error.message).toMatch(/part of paid plans/);
+    expect(refused.status).toBe(403);
+    expect(refused.body.error.code).toBe('TEMPLATE_PACK_NOT_OWNED');
+    expect(refused.body.error.message).toMatch(/not unlocked on this account/);
     expect(await counts(free)).toEqual({ tasks: 0, lists: 0, imports: 0 });
     expect((await call(free, 'POST', `/templates/${PAID}/preview`, { version: 1, start_date: TODAY })).body.locked).toBe(true); // preview stays visible
     const subscriber = await person();
     await subscribe(subscriber);
-    expect((await call(subscriber, 'POST', '/template-imports', importBody({ template_id: PAID, version: 1 }))).status).toBe(201);
+    expect((await call(subscriber, 'POST', '/template-imports', importBody({ template_id: PAID, version: 1 }))).status).toBe(403); // a plan does not unlock a paid pack (DC-073)
+    expect(await counts(subscriber)).toEqual({ tasks: 0, lists: 0, imports: 0 });
   });
 
   it('imports into an existing list; an archived list is refused and another person\'s list is not found', async () => {

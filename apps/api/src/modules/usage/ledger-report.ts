@@ -4,6 +4,7 @@
  */
 import type { DatabaseDependency } from '../../database.js';
 import { logEvent } from '../../observability/log.js';
+import { verifyOrganizationBudgets } from './org-budget.js';
 
 export type BudgetStatus = Readonly<{
   /** Today's global counters (UTC day), micro-USD. Prices are ASSUMED, so these are assumptions, not invoices. */
@@ -71,7 +72,7 @@ export async function verifyLedger(database: DatabaseDependency): Promise<{ mism
           COALESCE(sum(r.est_input_tokens + r.est_output_tokens) FILTER (WHERE r.state IN ('reserved','unknown')), 0) AS reserved_tokens,
           COALESCE(sum(s.tokens), 0) AS spent_tokens
         FROM budget_reservation r CROSS JOIN (VALUES ('day'), ('month')) AS k(kind) LEFT JOIN budget_spend s ON s.operation_id = r.operation_id
-        WHERE r.class IS NOT NULL
+        WHERE r.class IS NOT NULL AND r.class <> 'org' -- DC-071: organization-funded calls book no personal money; org-budget.ts verifies them
         GROUP BY 1, 2, 3, 4)
       SELECT COALESCE(e.kind, p.kind) AS kind FROM expected e FULL JOIN budget_period_owner p
         ON p.owner_id = e.owner_id AND p.kind = e.kind AND p.payer = e.payer AND p.period_start = e.period_start
@@ -85,7 +86,8 @@ export async function verifyLedger(database: DatabaseDependency): Promise<{ mism
       SELECT COALESCE(g.period_start, e.period_start) AS period_start FROM expected e FULL JOIN budget_period_global g ON g.kind = 'day' AND g.period_start = e.period_start
       WHERE COALESCE(g.reserved_micros, 0) <> COALESCE(e.reserved_micros, 0) OR COALESCE(g.spent_micros, 0) <> COALESCE(e.spent_micros, 0)
         OR COALESCE(g.open_operations, 0) <> COALESCE(e.open_operations, 0)`);
-    const details = [...owner.rows.map((row) => `owner counters (${row.kind})`), ...global.rows.map(() => 'global counters (day)')];
+    const org = await verifyOrganizationBudgets(client);
+    const details = [...owner.rows.map((row) => `owner counters (${row.kind})`), ...global.rows.map(() => 'global counters (day)'), ...org];
     return { mismatches: details.length, details };
   });
 }

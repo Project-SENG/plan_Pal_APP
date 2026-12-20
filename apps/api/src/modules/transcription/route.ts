@@ -27,6 +27,7 @@ import { checkWav, MAX_UPLOAD_BYTES, WAV_MESSAGES } from './wav.js';
 import { LIMITS, OwnerThrottle, withBoundedRetry, type OwnerLimits } from '../../security/limits.js';
 import { admit, type UsageGovernor } from '../usage/governor.js';
 import { mayUsePaidFeature } from '../entitlements/gate.js';
+import { FUNDING_HEADER, fundingOrganization } from '../usage/funding.js';
 import type { EntitlementGate } from '../entitlements/service.js';
 import { requireAiConsent, REVOKED_DURING_REQUEST, type ConsentGate } from '../consent/consent.js';
 
@@ -67,10 +68,10 @@ export function registerTranscription(app: FastifyInstance, options: Transcripti
       done(new DomainError(422, 'VALIDATION_ERROR', 'Send the recording as multipart/form-data with one "audio" file.'), undefined);
     });
 
-    const eligibleOwner = async (ownerId: string) => {
+    const eligibleOwner = async (ownerId: string, funding?: string) => {
       const owner = ownerId.toLowerCase();
       if (!options) throw unavailable('Voice transcription is not available right now. You can add tasks by typing.');
-      if (!await mayUsePaidFeature(options.allowedOwners, options.entitlements, owner, 'voice', options.usage?.plan)) throw new DomainError(429, 'QUOTA_EXHAUSTED', 'Voice capture is part of paid plans. You can add tasks by typing for free.');
+      if (funding === undefined && !await mayUsePaidFeature(options.allowedOwners, options.entitlements, owner, 'voice', options.usage?.plan)) throw new DomainError(429, 'QUOTA_EXHAUSTED', 'Voice capture is part of paid plans. You can add tasks by typing for free.');
       return owner;
     };
 
@@ -79,13 +80,14 @@ export function registerTranscription(app: FastifyInstance, options: Transcripti
       // or the owner is not funded, the upload is refused without buffering any audio.
       // DC-041: without AI-sharing consent nothing is read, so no recording ever reaches the provider.
       preParsing: async (request) => {
-        const owner = await eligibleOwner(requireIdentity(request).ownerId);
+        const owner = await eligibleOwner(requireIdentity(request).ownerId, fundingOrganization(request.headers[FUNDING_HEADER])); // DC-071: an organization-funded upload skips the personal-plan gate only
         await requireAiConsent(consent, owner, VOICE_CONSENT_MESSAGE);
       },
     }, async (request, reply) => {
       const form = request.body instanceof AudioForm ? request.body : null;
       try {
-        const owner = await eligibleOwner(requireIdentity(request).ownerId);
+        const funding = fundingOrganization(request.headers[FUNDING_HEADER]);
+        const owner = await eligibleOwner(requireIdentity(request).ownerId, funding);
         if (!options) throw unavailable('Voice transcription is not available right now.');
         if (!form?.audio) throw new DomainError(422, 'VALIDATION_ERROR', 'Attach one recording in the "audio" field.');
         const check = checkWav(form.audio.bytes());
@@ -103,7 +105,7 @@ export function registerTranscription(app: FastifyInstance, options: Transcripti
         try {
           const audio = form.audio;
           // DC-048: shared reservation (audio seconds measured from the bytes), made right before the only provider request.
-          const ticket = await admit(options.usage, reply, { owner, feature: 'voice', model: options.model, audioSeconds: check.seconds, funded: options.allowedOwners.has(owner) }, 'voice capture');
+          const ticket = await admit(options.usage, reply, { owner, feature: 'voice', model: options.model, audioSeconds: check.seconds, funded: options.allowedOwners.has(owner), ...(funding !== undefined ? { organizationId: funding } : {}) }, 'voice capture');
           // One attempt only (LIMITS.transcriptionMaxAttempts = 1), so the check above is the one just before the only provider request.
           let outcome: Awaited<ReturnType<typeof options.provider.transcribe>> | undefined;
           try {

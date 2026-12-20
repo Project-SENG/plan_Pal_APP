@@ -106,14 +106,14 @@ export function TemplatesPage() {
               <h2>{item.title}</h2>
               <p className="tpl-meta">
                 <span className="pp-tag">{CATEGORY_LABELS[item.category]}</span> {taskCountLabel(item.task_count)}
-                {item.locked && <> <span className="pp-tag">Paid plans</span></>}
+                {item.locked && <> <span className="pp-tag">Paid pack</span></>}
               </p>
               <p>{item.summary}</p>
               {item.last_imported_at && profile.data && <p className="tpl-meta">Last added {stampLabel(item.last_imported_at, profile.data.timezone)}</p>}
               <div className="sh-actions">
                 <button type="button" className="pp-btn" onClick={() => setOpen(item)} disabled={!profile.data} aria-label={`Preview ${item.title}`}>Preview</button>
                 <button type="button" className="pp-btn pp-btn--primary" onClick={() => setOpen(item)} disabled={item.locked || !profile.data}
-                  title={item.locked ? 'Part of paid plans' : undefined} aria-label={`Use template ${item.title}`}>Use template</button>
+                  title={item.locked ? 'A paid pack you have not unlocked' : undefined} aria-label={`Use template ${item.title}`}>Use template</button>
               </div>
             </li>
           ))}
@@ -207,7 +207,7 @@ function PreviewDrawer({ template, timezone, request, onClose, onImported }: {
             disabled={busy || !validStart || !preview.data || template.locked || problem?.kind === 'repeat'} aria-busy={busy}>Add to list</button>
           <button type="button" className="pp-btn" onClick={onClose}>Close</button>
         </div>
-        {template.locked && <p className="pp-hint">This template is part of paid plans. The free templates stay free.</p>}
+        {template.locked && <p className="pp-hint">This is a paid pack and it is not unlocked on this account. A plan or AI units do not unlock it. The free templates stay free.</p>}
       </div>
     </Modal>
   );
