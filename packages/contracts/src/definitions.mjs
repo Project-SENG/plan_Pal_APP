@@ -119,6 +119,16 @@ export const schemas = {
     store_finish: values('done', 'on_device', 'retrying', 'not_needed'),
     wallet: ref('WalletView'),
   }),
+  // DC-068: the plan allowance, usage and bought units for the usage screen. Numbers and dates only.
+  UsageUnitCounts: object({ allowance: integer(0, 1000000000), used: integer(0, 1000000000), wallet: integer(0, 1000000000) }),
+  Usage: object({
+    tier: values('free', 'pro', 'pro_plus'),
+    period_start: utc, period_end: utc,
+    units: object({ ai_job: ref('UsageUnitCounts'), audio_second: ref('UsageUnitCounts') }),
+  }),
+  // DC-068: the top-up catalogue from STORE_TOPUPS. Store product ids are public catalogue identifiers, not purchase data.
+  TopUpPack: object({ platform: values('apple', 'google'), product_id: str(150, 1), unit: ref('WalletUnit'), units: integer(1, 100000) }),
+  TopUpPackPage: object({ items: array(ref('TopUpPack'), 50) }),
   // DC-069: organizations. Every field here is administrative. Nothing in an organization schema carries or points to task content.
   OrganizationName: { ...str(80, 1), pattern: '^\\S(?:[\\s\\S]*\\S)?$' },
   OrganizationRole: values('owner', 'admin', 'billing', 'member'),
@@ -340,6 +350,8 @@ op('post', '/entitlements/verify', 'verifyPurchase', 'PurchaseProof', 'Entitleme
 op('post', '/entitlements/restore', 'restorePurchases', 'RestoreRequest', 'Entitlements');
 op('get', '/wallet', 'getWallet', null, 'WalletView');
 op('post', '/wallet/purchases', 'submitTopUpPurchase', 'PurchaseProof', 'WalletPurchaseResult');
+op('get', '/wallet/packs', 'listTopUpPacks', null, 'TopUpPackPage');
+op('get', '/usage', 'getUsage', null, 'Usage');
 op('get', '/templates', 'listTemplates', null, 'TemplateCatalog');
 op('get', '/templates/{id}', 'getTemplate', null, 'TemplateDetail');
 op('post', '/templates/{id}/preview', 'previewTemplate', 'TemplatePreviewRequest', 'TemplatePreview');

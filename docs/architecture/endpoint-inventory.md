@@ -61,6 +61,8 @@ All paths are relative to `/api/v1`. Generated from the contract definitions. Ex
 | POST | /entitlements/restore | RestoreRequest | 200 Entitlements | Section 8 |
 | GET | /wallet | No body / empty query | 200 WalletView | Section 8 |
 | POST | /wallet/purchases | PurchaseProof | 200 WalletPurchaseResult | Section 8 |
+| GET | /wallet/packs | No body / empty query | 200 TopUpPackPage | Section 8 |
+| GET | /usage | No body / empty query | 200 Usage | Section 8 |
 | GET | /templates | No body / empty query | 200 TemplateCatalog | Section 8 |
 | GET | /templates/{id} | No body / empty query | 200 TemplateDetail | Section 8 |
 | POST | /templates/{id}/preview | TemplatePreviewRequest | 200 TemplatePreview | Section 8 |

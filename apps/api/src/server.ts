@@ -85,7 +85,7 @@ async function main() {
     const redemption = new ReferralRedemption(database);
     return { ledger, redemption, status: new ReferralStatusReader(database, ledger, redemption, readShareUrlBase(process.env)) };
   })() : undefined;
-  const app = createApp({ database, clientPolicy, entitlements, wallet, ...(referrals ? { referrals } : {}),
+  const app = createApp({ database, clientPolicy, entitlements, wallet, usage: planMeter, ...(referrals ? { referrals } : {}),
     contracts: new ContractService(database, { operators: readFinanceOperators(process.env) }), // DC-070: finance operators come from the environment, never from source
     trustedProxies: readTrustedProxies(process.env),
     ...(accessLog === 'off' ? {} : { accessLog: stdoutAccessLog }), // DC-029: allow-listed fields only

@@ -3431,6 +3431,101 @@ paths:
         idempotent: false
         requiresOwnedResources: true
         domainRules: See dc002-decisions.md; schemas do not prove authorization or paid funding.
+  /wallet/packs:
+    get:
+      operationId: listTopUpPacks
+      tags:
+        - wallet
+      summary: list Top Up Packs
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Schema-valid successful result.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TopUpPackPage'
+              example:
+                items:
+                  - platform: apple
+                    product_id: fixture.topup.ai50
+                    unit: ai_job
+                    units: 50
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+        '503':
+          $ref: '#/components/responses/Error503'
+      x-plan-pal-contract:
+        requestSchema: null
+        input: none
+        paidProviderBoundary: false
+        idempotent: false
+        requiresOwnedResources: true
+        domainRules: See dc002-decisions.md; schemas do not prove authorization or paid funding.
+  /usage:
+    get:
+      operationId: getUsage
+      tags:
+        - usage
+      summary: get Usage
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Schema-valid successful result.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Usage'
+              example:
+                tier: pro
+                period_start: '2026-11-02T00:00:00Z'
+                period_end: '2026-12-02T00:00:00Z'
+                units:
+                  ai_job:
+                    allowance: 300
+                    used: 12
+                    wallet: 50
+                  audio_second:
+                    allowance: 3600
+                    used: 0
+                    wallet: 0
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+        '503':
+          $ref: '#/components/responses/Error503'
+      x-plan-pal-contract:
+        requestSchema: null
+        input: none
+        paidProviderBoundary: false
+        idempotent: false
+        requiresOwnedResources: true
+        domainRules: See dc002-decisions.md; schemas do not prove authorization or paid funding.
   /templates:
     get:
       operationId: listTemplates
@@ -6334,6 +6429,93 @@ components:
         - outcome
         - store_finish
         - wallet
+      additionalProperties: false
+    UsageUnitCounts:
+      type: object
+      properties:
+        allowance:
+          type: integer
+          minimum: 0
+          maximum: 1000000000
+        used:
+          type: integer
+          minimum: 0
+          maximum: 1000000000
+        wallet:
+          type: integer
+          minimum: 0
+          maximum: 1000000000
+      required:
+        - allowance
+        - used
+        - wallet
+      additionalProperties: false
+    Usage:
+      type: object
+      properties:
+        tier:
+          enum:
+            - free
+            - pro
+            - pro_plus
+        period_start:
+          type: string
+          format: date-time
+          pattern: ^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?Z$
+        period_end:
+          type: string
+          format: date-time
+          pattern: ^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?Z$
+        units:
+          type: object
+          properties:
+            ai_job:
+              $ref: '#/components/schemas/UsageUnitCounts'
+            audio_second:
+              $ref: '#/components/schemas/UsageUnitCounts'
+          required:
+            - ai_job
+            - audio_second
+          additionalProperties: false
+      required:
+        - tier
+        - period_start
+        - period_end
+        - units
+      additionalProperties: false
+    TopUpPack:
+      type: object
+      properties:
+        platform:
+          enum:
+            - apple
+            - google
+        product_id:
+          type: string
+          minLength: 1
+          maxLength: 150
+        unit:
+          $ref: '#/components/schemas/WalletUnit'
+        units:
+          type: integer
+          minimum: 1
+          maximum: 100000
+      required:
+        - platform
+        - product_id
+        - unit
+        - units
+      additionalProperties: false
+    TopUpPackPage:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/TopUpPack'
+          maxItems: 50
+      required:
+        - items
       additionalProperties: false
     OrganizationName:
       type: string

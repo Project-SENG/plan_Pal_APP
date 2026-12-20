@@ -134,6 +134,28 @@ describe('command screen', () => {
     expect(screen.getByRole('button', { name: 'Change command' })).toBeTruthy();
   });
 
+  it('keeps the typed command when interpreting is rate limited, so it can be sent again', async () => {
+    const { ApiError } = jest.requireActual('../features/identity/session') as typeof import('../features/identity/session');
+    mockApi.interpretCommand.mockRejectedValue(new ApiError('limited', 429, 'RATE_LIMITED', null));
+    await renderCommand();
+    await typeCommand('Add a task to submit the assignment');
+    expect(await screen.findByText('Too many requests. Try again in a moment.')).toBeTruthy();
+    expect(screen.getByLabelText('Command').props.value).toBe('Add a task to submit the assignment');
+  });
+
+  it('keeps the draft when confirming is rate limited or out of quota, so it can be confirmed again', async () => {
+    const { ApiError } = jest.requireActual('../features/identity/session') as typeof import('../features/identity/session');
+    mockApi.interpretCommand.mockResolvedValue(draft);
+    mockApi.confirmCommand.mockRejectedValueOnce(new ApiError('quota', 429, 'QUOTA_EXHAUSTED', null));
+    await renderCommand();
+    await typeCommand('Add a task to submit the assignment');
+    await screen.findByText('Add a task');
+    await fireEvent.press(screen.getByRole('button', { name: 'Confirm' }));
+    expect(await screen.findByText('Too many requests. Try again in a moment.')).toBeTruthy();
+    expect(screen.getByText('Title: Submit assignment')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Confirm' })).toBeTruthy();
+  });
+
   it('Change command goes back to typing', async () => {
     mockApi.interpretCommand.mockResolvedValue(draft);
     await renderCommand();

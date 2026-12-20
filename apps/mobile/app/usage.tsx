@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import { Platform as NativePlatform } from 'react-native';
+import { useRouter } from 'expo-router';
 
 import { useIdentity } from '../src/features/identity/IdentityProvider';
 import { createSubscriptionApi } from '../src/features/subscription/api';
@@ -8,12 +9,9 @@ import { getPurchaseProvider } from '../src/features/subscription/purchases';
 import { createUsageApi } from '../src/features/usage/api';
 import { UsageScreen } from '../src/features/usage/UsageScreen';
 
-// Packs come from the server's STORE_TOPUPS catalogue (DC-067 / DC-055). The app bundles no catalogue yet,
-// so purchase is shown as unavailable rather than inventing product ids or sizes.
-const PACKS = [] as const;
-
-/** Usage and credits route (DC-068). It is only mounted for signed-in people. */
+/** Usage and credits route (DC-068). It is only mounted for signed-in people. Packs come from GET /api/v1/wallet/packs. */
 export default function UsageRoute() {
+  const router = useRouter();
   const { identity } = useIdentity();
   const api = useMemo(() => (identity ? createUsageApi((path, init) => identity.request(path, init)) : null), [identity]);
   const subscriptionApi = useMemo(
@@ -28,6 +26,13 @@ export default function UsageRoute() {
     },
     [subscriptionApi],
   );
+  const readBillingPeriod = useMemo(
+    () => async () => {
+      if (!subscriptionApi) return null;
+      return (await subscriptionApi.read()).billing_period ?? null;
+    },
+    [subscriptionApi],
+  );
   const locale = Intl.DateTimeFormat().resolvedOptions().locale;
 
   return (
@@ -35,9 +40,10 @@ export default function UsageRoute() {
       api={api}
       provider={getPurchaseProvider()}
       device={deviceStore(NativePlatform.OS)}
-      packs={PACKS}
       locale={locale}
       bindingToken={bindingToken}
+      readBillingPeriod={readBillingPeriod}
+      onAddTask={() => router.push('/task/new')}
     />
   );
 }

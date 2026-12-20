@@ -69,6 +69,14 @@ export class TopUpService {
     return this.#tx((client) => this.#view(client, owner.toLowerCase()));
   }
 
+  /** DC-068: the configured top-up products. Catalogue data only: no price, receipt or purchase state. */
+  packs(): ReadonlyArray<{ platform: Platform; product_id: string; unit: PlanUnit; units: number }> {
+    return [...this.#catalog].map(([key, product]) => {
+      const split = key.indexOf(':'); // the platform name never contains a colon; the product id may
+      return { platform: key.slice(0, split) as Platform, product_id: key.slice(split + 1), unit: product.unit, units: product.units };
+    });
+  }
+
   async #view(client: Client, owner: string): Promise<WalletView> {
     const balances = await client.query<{ unit: PlanUnit; left: string }>(`
       SELECT unit, sum(granted - consumed - revoked)::text AS left FROM usage_wallets

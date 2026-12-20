@@ -3263,6 +3263,124 @@
       ],
       "additionalProperties": false
     },
+    "UsageUnitCounts": {
+      "type": "object",
+      "properties": {
+        "allowance": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000000
+        },
+        "used": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000000
+        },
+        "wallet": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000000
+        }
+      },
+      "required": [
+        "allowance",
+        "used",
+        "wallet"
+      ],
+      "additionalProperties": false
+    },
+    "Usage": {
+      "type": "object",
+      "properties": {
+        "tier": {
+          "enum": [
+            "free",
+            "pro",
+            "pro_plus"
+          ]
+        },
+        "period_start": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,6})?Z$"
+        },
+        "period_end": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,6})?Z$"
+        },
+        "units": {
+          "type": "object",
+          "properties": {
+            "ai_job": {
+              "$ref": "#/$defs/UsageUnitCounts"
+            },
+            "audio_second": {
+              "$ref": "#/$defs/UsageUnitCounts"
+            }
+          },
+          "required": [
+            "ai_job",
+            "audio_second"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "tier",
+        "period_start",
+        "period_end",
+        "units"
+      ],
+      "additionalProperties": false
+    },
+    "TopUpPack": {
+      "type": "object",
+      "properties": {
+        "platform": {
+          "enum": [
+            "apple",
+            "google"
+          ]
+        },
+        "product_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 150
+        },
+        "unit": {
+          "$ref": "#/$defs/WalletUnit"
+        },
+        "units": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100000
+        }
+      },
+      "required": [
+        "platform",
+        "product_id",
+        "unit",
+        "units"
+      ],
+      "additionalProperties": false
+    },
+    "TopUpPackPage": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/TopUpPack"
+          },
+          "maxItems": 50
+        }
+      },
+      "required": [
+        "items"
+      ],
+      "additionalProperties": false
+    },
     "OrganizationName": {
       "type": "string",
       "minLength": 1,

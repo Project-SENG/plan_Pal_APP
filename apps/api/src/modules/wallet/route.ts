@@ -27,6 +27,13 @@ export function registerWallet(app: FastifyInstance, service: TopUpService, now:
     return reply.code(200).send(respond('getWallet', await service.read(owner)));
   });
 
+  // DC-068: the catalogue the store products come from (STORE_TOPUPS). The client picks its own platform's products.
+  app.get('/api/v1/wallet/packs', async (request, reply) => {
+    requireIdentity(request);
+    if (!validRequest('listTopUpPacks', { params: {}, query: request.query, body: undefined })) throw invalid();
+    return reply.code(200).send(respond('listTopUpPacks', { items: service.packs() }));
+  });
+
   app.post('/api/v1/wallet/purchases', async (request, reply) => {
     const owner = requireIdentity(request).ownerId.toLowerCase();
     if (!validRequest('submitTopUpPurchase', { params: {}, query: request.query, body: request.body })) throw invalid();

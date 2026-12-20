@@ -11,12 +11,16 @@ import { COPY } from './copy';
 import type { UsageApi } from './api';
 import {
   formatAmount,
+  formatDay,
+  formatQuantity,
   outcomeMessage,
   outOfCredits,
   packsForDevice,
   purchaseRequest,
   topUpAccess,
+  UNITS,
   type Pack,
+  type PlanUsage,
   type TopUpAccess,
   type Unit,
   type WalletEntry,
@@ -29,11 +33,13 @@ export type UsageScreenProps = {
   /** The store purchase boundary (DC-057). Null in a build with no store SDK. */
   provider: PurchaseProvider | null;
   device: Platform | null;
-  /** Packs from the server's STORE_TOPUPS catalogue (DC-067). Empty until a catalogue is supplied (DC-055). */
-  packs: readonly Pack[];
   locale: string;
   /** The account binding token from the entitlement. The store must receive it so the server can tie the purchase to this account. */
   bindingToken: () => Promise<string>;
+  /** The account's billing period from the entitlement. Used only to word the renewal date. */
+  readBillingPeriod?: () => Promise<'monthly' | 'annual' | null>;
+  /** Opens the manual task form, which works without AI credits. */
+  onAddTask: () => void;
 };
 
 const unitTitle = (unit: Unit) => (unit === 'ai_job' ? COPY.aiRequests : COPY.voiceTime);
@@ -53,8 +59,11 @@ const accessMessage = (access: Exclude<TopUpAccess, { open: true }>): string =>
  * server for verification, and the wallet shown is the one the server returns. Plan allowance and daily caps are not
  * shown here because no server route provides them yet (DC-066).
  */
-export function UsageScreen({ api, provider, device, packs, locale, bindingToken }: UsageScreenProps) {
+export function UsageScreen({ api, provider, device, locale, bindingToken, readBillingPeriod, onAddTask }: UsageScreenProps) {
   const { state, reload } = useLoad(api ? () => api.readWallet() : null, 'usage-wallet');
+  const plan = useLoad(api ? () => api.readUsage() : null, 'usage-plan');
+  const packsLoad = useLoad(api ? () => api.readPacks() : null, 'usage-packs');
+  const billing = useLoad(api && readBillingPeriod ? readBillingPeriod : null, 'usage-billing');
   // The wallet returned by the last purchase. It is dropped when the loaded wallet changes, so no stale copy stays.
   const [returned, setReturned] = useState<WalletView | null>(null);
   useEffect(() => setReturned(null), [state]);
@@ -63,10 +72,43 @@ export function UsageScreen({ api, provider, device, packs, locale, bindingToken
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
 
+  // On open, purchases the store account already holds are sent to the server again. The server answers a purchase it has
+  // already granted with `duplicate`, so resending is safe. Nothing is shown here; the wallet reloads if anything came back.
+  useEffect(() => {
+    if (!api || !provider) return undefined;
+    let live = true;
+    void (async () => {
+      try {
+        const proofs = await provider.restore();
+        for (const proof of proofs) {
+          if (!live) return;
+          try {
+            const result = await api.submitPurchase(proof);
+            if (result.store_finish === 'on_device') await provider.finish(proof).catch(() => undefined);
+          } catch {
+            // Left for the next open. The server has not granted this proof, so the balance is unchanged.
+          }
+        }
+        if (live && proofs.length > 0) {
+          setReturned(null);
+          reload();
+        }
+      } catch {
+        // Restore is unavailable on this device. There is nothing to resend.
+      }
+    })();
+    return () => {
+      live = false;
+    };
+  }, [api, provider, reload]);
+
+  const packs: readonly Pack[] = packsLoad.state.status === 'ready' ? packsLoad.state.data : [];
   const devicePacks = useMemo(() => packsForDevice(packs, device), [packs, device]);
   const access = topUpAccess({ device, hasProvider: provider !== null, packCount: devicePacks.length, purchasePending: busy });
   const selected = devicePacks.find((pack) => pack.id === packId) ?? null;
   const wallet = returned ?? (state.status === 'ready' ? state.data : null);
+  const planUsage: PlanUsage | null = plan.state.status === 'ready' ? plan.state.data : null;
+  const billingPeriod = billing.state.status === 'ready' ? billing.state.data : null;
 
   async function handleBuy() {
     const pack = purchaseRequest(devicePacks, packId, access);
@@ -97,6 +139,23 @@ export function UsageScreen({ api, provider, device, packs, locale, bindingToken
       <SectionTitle>{COPY.title}</SectionTitle>
 
       <Surface>
+        <SectionTitle>{COPY.planTitle}</SectionTitle>
+        {api !== null && plan.state.status === 'error' ? <MetaText>{COPY.planUnavailable}</MetaText> : null}
+        {planUsage ? (
+          <>
+            {UNITS.map((unit) => (
+              <MetaText key={unit}>
+                {COPY.planUsage(unitTitle(unit), formatQuantity(unit, planUsage.units[unit].used, locale), formatQuantity(unit, planUsage.units[unit].allowance, locale))}
+              </MetaText>
+            ))}
+            <MetaText>
+              {billingPeriod === 'annual' ? COPY.renewsAnnual(formatDay(planUsage.periodEnd, locale)) : COPY.renews(formatDay(planUsage.periodEnd, locale))}
+            </MetaText>
+          </>
+        ) : null}
+      </Surface>
+
+      <Surface>
         <SectionTitle>{COPY.walletTitle}</SectionTitle>
         {api === null ? <Notice tone="info">{COPY.signInToSee}</Notice> : null}
         {api !== null && state.status === 'loading' && wallet === null ? <MetaText>{COPY.walletLoading}</MetaText> : null}
@@ -109,12 +168,17 @@ export function UsageScreen({ api, provider, device, packs, locale, bindingToken
         {wallet ? (
           <>
             <BodyText>{COPY.walletBalances(formatAmount('ai_job', wallet.balances.ai_job, locale), formatAmount('audio_second', wallet.balances.audio_second, locale))}</BodyText>
-            {outOfCredits(wallet.balances) ? <MetaText>{COPY.outOfCredits}</MetaText> : null}
+            {outOfCredits(wallet.balances) ? (
+              <>
+                <MetaText>{COPY.outOfCredits}</MetaText>
+                <Button label={COPY.addTaskYourself} kind="secondary" onPress={onAddTask} />
+              </>
+            ) : null}
             {wallet.entries.length === 0 ? <MetaText>{COPY.walletEmpty}</MetaText> : null}
             {wallet.entries.length > 0 ? <SectionTitle>{COPY.walletHistory}</SectionTitle> : null}
             {wallet.entries.map((entry, index) => (
               <MetaText key={`${entry.at}-${entry.kind}-${entry.unit}-${index}`}>
-                {`${new Date(entry.at).toLocaleDateString(locale, { day: 'numeric', month: 'short', year: 'numeric' })}: ${entryText(entry, locale)}`}
+                {`${formatDay(entry.at, locale)}: ${entryText(entry, locale)}`}
               </MetaText>
             ))}
           </>

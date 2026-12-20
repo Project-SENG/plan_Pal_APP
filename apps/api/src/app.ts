@@ -22,6 +22,7 @@ import { registerEntitlements } from './modules/entitlements/route.js';
 import { TopUpService } from './modules/wallet/service.js';
 import { registerWallet } from './modules/wallet/route.js';
 import { PlanMeter } from './modules/usage/plan.js';
+import { registerUsage } from './modules/usage/route.js';
 import { OrganizationService } from './modules/organizations/service.js';
 import { registerOrganizations } from './modules/organizations/route.js';
 import { registerReferrals, type ReferralOptions } from './modules/referral/route.js';
@@ -50,7 +51,7 @@ function isClientBodyError(error: unknown, code: unknown) {
 let shippedCatalog: Catalog | undefined;
 export const defaultCatalog = () => (shippedCatalog ??= loadCatalog());
 
-export function createApp(dependencies: { wallet?: TopUpService; database?: DatabaseDependency; identity?: IdentityVerifier; allowedOrigins?: readonly string[]; transcription?: TranscriptionOptions; commands?: CommandOptions; classification?: ClassificationJobsOptions; accessLog?: AccessLogSink; consent?: ConsentGate; account?: AccountDependencies; trustedProxies?: string[]; clientPolicy?: ClientPolicy; entitlements?: EntitlementService; organizations?: OrganizationService; referrals?: ReferralOptions; contracts?: ContractService; templates?: TemplateOptions } = {}) {
+export function createApp(dependencies: { wallet?: TopUpService; usage?: PlanMeter; database?: DatabaseDependency; identity?: IdentityVerifier; allowedOrigins?: readonly string[]; transcription?: TranscriptionOptions; commands?: CommandOptions; classification?: ClassificationJobsOptions; accessLog?: AccessLogSink; consent?: ConsentGate; account?: AccountDependencies; trustedProxies?: string[]; clientPolicy?: ClientPolicy; entitlements?: EntitlementService; organizations?: OrganizationService; referrals?: ReferralOptions; contracts?: ContractService; templates?: TemplateOptions } = {}) {
   const database = dependencies.database ?? unavailableDatabase;
   // DC-041: AI-sharing consent read from the database before every provider transmission.
   const consent = dependencies.consent ?? databaseConsentGate(database);
@@ -79,9 +80,11 @@ export function createApp(dependencies: { wallet?: TopUpService; database?: Data
   registerClassificationLifecycle(app, database);
   registerConsents(app, database);
   // DC-056: verified subscription entitlements. Without store adapters the account reads as Free and a proof is refused with 503.
-  const topups = dependencies.wallet ?? new TopUpService(database, new PlanMeter(database)); // DC-067: no store adapter or product configured: a purchase answers 503, the balance reads as empty
+  const meter = dependencies.usage ?? new PlanMeter(database);
+  const topups = dependencies.wallet ?? new TopUpService(database, meter); // DC-067: no store adapter or product configured: a purchase answers 503, the balance reads as empty
   registerEntitlements(app, dependencies.entitlements ?? new EntitlementService(database), Date.now, dependencies.wallet);
   registerWallet(app, topups);
+  registerUsage(app, meter); // DC-068: the usage screen reads the plan allowance and bought units
   // DC-069: organizations, members, invitations and seats. Administration only; no route reads task data.
   registerOrganizations(app, dependencies.organizations ?? new OrganizationService(database));
   // DC-061: referral screen API. Absent (REFERRALS_ENABLED not true): the routes do not exist (404).
