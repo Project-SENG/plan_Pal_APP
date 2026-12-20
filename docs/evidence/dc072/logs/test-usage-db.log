@@ -1,0 +1,13 @@
+
+> plan-pal@0.0.0 test:usage:db
+> node --env-file-if-exists=.env node_modules/vitest/vitest.mjs run --config vitest.usage-db.config.ts
+
+
+ RUN  v5.1.0 C:/Users/Ahmet/Desktop/PLAN-PAL/planpal-dc072
+
+
+ Test Files  5 passed (5)
+      Tests  67 passed (67)
+   Start at  22:10:03
+   Duration  12.41s (tests 78%, import 16%, transform 6%)
+

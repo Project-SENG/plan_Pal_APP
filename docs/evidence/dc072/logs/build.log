@@ -1,0 +1,40 @@
+
+> plan-pal@0.0.0 build
+> npm run build --workspaces
+
+
+> @plan-pal/domain@0.1.0 build
+> tsc --project tsconfig.json
+
+
+> @plan-pal/api@0.0.0 prebuild
+> npm run build --workspace @plan-pal/domain
+
+
+> @plan-pal/domain@0.1.0 build
+> tsc --project tsconfig.json
+
+
+> @plan-pal/api@0.0.0 build
+> tsc --project tsconfig.json
+
+
+> @plan-pal/web@0.0.0 build
+> tsc --project tsconfig.json && vite build
+
+NODE_ENV=test is not supported in the .env file. Only NODE_ENV=development is supported to create a development build of your project. If you need to set process.env.NODE_ENV, you can set it in the Vite config instead.
+[36mvite v8.3.5 [32mbuilding client environment for production...[36m[39m
+transforming...
+✓ 177 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.40 kB │ gzip:   0.27 kB
+dist/assets/index-DpvIMlbZ.css   30.62 kB │ gzip:   5.96 kB
+dist/assets/index-BGR46qBr.js   454.66 kB │ gzip: 138.68 kB
+
+[32m✓ built in 129ms[39m
+
+> @plan-pal/contracts@0.1.0 build
+> node ../../scripts/contracts/build.mjs
+
+Generated 103 schemas and 47 HTTP operations.

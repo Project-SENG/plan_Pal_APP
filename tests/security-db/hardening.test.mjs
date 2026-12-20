@@ -128,13 +128,18 @@ describe('DC-029 resource IDs: a foreign ID is indistinguishable from a missing 
       expected_task_version: task.version + 1, expected_schedule_version: await scheduleVersion(a) });
     const plan = await ok(app, a, 'POST', '/plans', 200, { from: at('05', '00:00'), to: at('06', '00:00') });
     const draft = await database.transaction((client) => insertDraft(client, a, { intent: 'create_task', payload: { title: 'A draft' }, candidates: [], clarification_questions: [] }));
+    // DC-072: an import A owns. Template packs themselves are shared catalog data, not owned rows, so the
+    // templates/{id} case is an unknown pack id (same 404 for everyone).
+    const startDate = new Date(Date.now() + 2 * 86400000).toISOString().slice(0, 10);
+    const imported = await ok(app, a, 'POST', '/template-imports', 201, { template_id: 'cf123701-6b8f-4905-b9ca-57c74e5f6fd6', version: 1, start_date: startDate, idempotency_key: randomUUID() });
     const organization = await ok(app, a, 'POST', '/organizations', 201, { name: 'A private organization' }); // DC-069
-    const ids = { organizations: organization.id, finance: organization.id, tasks: task.id, availability: window.id, schedule: block.id, plans: plan.id, commands: draft.id, lists: randomUUID(), jobs: randomUUID() };
+    const ids = { organizations: organization.id, finance: organization.id, tasks: task.id, availability: window.id, schedule: block.id, plans: plan.id, commands: draft.id, lists: randomUUID(), jobs: randomUUID(),
+      templates: randomUUID(), 'template-imports': imported.id };
     const before = await ownedRows(a);
 
     const routes = operations.filter((op) => op.path.includes('{id}'));
     expect(routes.length).toBeGreaterThanOrEqual(15);
-    const body = { expected_version: 1, title: 'x', quadrant: 'Q2', idempotency_key: randomUUID(), selected_placement_ids: [], edited_payload: { title: 'x' }, start_at: at('05', '10:00'), end_at: at('05', '10:30'), expected_task_version: 1, expected_schedule_version: 1, answers: [], role: 'member', seat_limit: 3, reference: 'INV-1', seat_quantity: 3, starts_at: at('05', '10:00'), ends_at: at('06', '10:00'), grace_days: 14, decision: 'verified', reason: 'x', new_owner_id: randomUUID() };
+    const body = { expected_version: 1, title: 'x', quadrant: 'Q2', idempotency_key: randomUUID(), selected_placement_ids: [], edited_payload: { title: 'x' }, start_at: at('05', '10:00'), end_at: at('05', '10:30'), expected_task_version: 1, expected_schedule_version: 1, answers: [], version: 1, start_date: startDate, role: 'member', seat_limit: 3, reference: 'INV-1', seat_quantity: 3, starts_at: at('05', '10:00'), ends_at: at('06', '10:00'), grace_days: 14, decision: 'verified', reason: 'x', new_owner_id: randomUUID() };
     const shape = (response) => ({ status: response.statusCode, code: response.json?.().error?.code ?? null });
     let checked = 0;
     for (const op of routes) {
@@ -145,7 +150,7 @@ describe('DC-029 resource IDs: a foreign ID is indistinguishable from a missing 
       const query = op.input === 'query' ? '?expected_version=1' : '';
       // Only the fields the operation's contract allows, so the request passes validation and reaches the ownership check.
       const allowed = Object.keys(schemas[op.request]?.properties ?? {});
-      const payload = ['GET', 'DELETE'].includes(method) ? undefined : Object.fromEntries(Object.entries(body).filter(([key]) => allowed.includes(key)));
+      const payload = ['GET', 'DELETE'].includes(method) || !op.request ? undefined : Object.fromEntries(Object.entries(body).filter(([key]) => allowed.includes(key)));
       for (const variant of [id, id.toUpperCase(), encodeURIComponent(id).replace(/-/g, '%2D')]) {
         const foreign = await call(app, b, method, op.path.replace('{id}', variant).replace(/\{[a-z_]+\}/g, () => randomUUID()) + query, payload);
         const missing = await call(app, b, method, op.path.replace('{id}', randomUUID()).replace(/\{[a-z_]+\}/g, () => randomUUID()) + query, payload);

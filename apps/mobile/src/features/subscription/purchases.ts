@@ -27,8 +27,17 @@ export interface PurchaseProvider {
   purchase(productId: string, accountBindingToken: string): Promise<PurchaseProof | 'cancelled' | 'pending'>;
   /** Proofs of purchases that the device's store account already holds. */
   restore(): Promise<PurchaseProof[]>;
-  /** Tells the store a verified purchase is done (finishTransaction / acknowledge). */
+  /**
+   * Tells the store a purchase is done (finishTransaction / acknowledge). Call it ONLY after the server granted
+   * access for this proof: an unacknowledged Google purchase is refunded automatically after 3 days, which is the
+   * person's protection when the server could not accept it.
+   */
   finish(proof: PurchaseProof): Promise<void>;
+  /**
+   * Purchases the store completes later (a pending purchase approved by a parent, an interrupted purchase, a renewal
+   * delivered at launch). Returns an unsubscribe function. A real provider must implement it.
+   */
+  onPurchaseUpdate?(listener: (proof: PurchaseProof) => void): () => void;
   /**
    * DC-061, optional: the store country of the signed-in store account (Apple storefront, Play billing country), as
    * 2 or 3 capital letters. Not the device region: prices and offers follow the store account.

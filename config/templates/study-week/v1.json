@@ -1,0 +1,22 @@
+{
+  "format": "planpal-template/1",
+  "id": "cf123701-6b8f-4905-b9ca-57c74e5f6fd6",
+  "slug": "study-week",
+  "version": 1,
+  "published": "2026-12-19",
+  "changes": "First version.",
+  "category": "study",
+  "access": "free",
+  "title": "Weekly study routine",
+  "summary": "A steady week for one course: review the lectures, practise, check what is unclear and plan the next week. Seven sessions of 30 to 90 minutes.",
+  "list_name": "Study week",
+  "tasks": [
+    { "key": "plan-week", "title": "Plan this week's study sessions", "notes": "Look at deadlines and lectures for the next seven days. Pick the days you will study.", "duration_minutes": 15, "due": { "day": 0, "time": "10:00" } },
+    { "key": "review-lecture-1", "title": "Review the first lecture of the week", "notes": "Read your notes once. Mark anything you cannot explain in your own words.", "duration_minutes": 45, "due": { "day": 1, "time": "18:00" } },
+    { "key": "practice-1", "title": "Practise problems from the first lecture", "notes": "Do at least five problems without looking at the solutions first.", "duration_minutes": 60, "due": { "day": 2, "time": "18:00" } },
+    { "key": "review-lecture-2", "title": "Review the second lecture of the week", "notes": "Same as the first: read, then mark what is unclear.", "duration_minutes": 45, "due": { "day": 3, "time": "18:00" } },
+    { "key": "practice-2", "title": "Practise problems from the second lecture", "notes": "Mix in one problem from last week to keep it fresh.", "duration_minutes": 60, "due": { "day": 4, "time": "18:00" } },
+    { "key": "questions", "title": "Write down questions for the tutor", "notes": "Turn every marked point into one short question.", "duration_minutes": 30, "due": { "day": 5, "time": "12:00" } },
+    { "key": "weekly-recap", "title": "Summarise the week on one page", "notes": "Key ideas, formulas and the questions still open.", "duration_minutes": 90, "due": { "day": 6, "time": "16:00" } }
+  ]
+}

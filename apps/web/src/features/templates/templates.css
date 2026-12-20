@@ -1,0 +1,18 @@
+.tpl-page { max-width: 960px; }
+.tpl-intro, .tpl-meta { color: var(--pp-text-secondary); margin: 0; }
+.tpl-meta { font-size: 13px; }
+.tpl-tools { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--pp-space-3); justify-content: space-between; }
+.tpl-tabs { display: flex; flex-wrap: wrap; align-items: center; gap: var(--pp-space-3); border: 0; margin: 0; padding: 0; }
+.tpl-tabs legend { float: left; margin-right: var(--pp-space-2); }
+.tpl-search { min-width: 220px; }
+.tpl-grid { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--pp-space-3); grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+.tpl-card { display: grid; gap: var(--pp-space-2); align-content: start; min-width: 0; }
+.tpl-card h2 { margin: 0; font-size: 16px; overflow-wrap: anywhere; }
+.tpl-card p { margin: 0; overflow-wrap: anywhere; }
+.tpl-drawer { display: grid; gap: var(--pp-space-3); }
+.tpl-drawer h3 { margin: 0; font-size: 14px; }
+.tpl-tasks { margin: 0; padding-left: var(--pp-space-4); display: grid; gap: var(--pp-space-2); }
+.tpl-tasks li { display: grid; gap: 2px; min-width: 0; }
+.tpl-title { font-weight: 600; overflow-wrap: anywhere; }
+/* DC-028: tap targets stay 44px on touch screens. */
+@media (pointer: coarse) { .tpl-tabs .sh-radio { min-height: 44px; } }

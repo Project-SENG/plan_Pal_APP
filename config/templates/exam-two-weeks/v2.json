@@ -1,0 +1,125 @@
+{
+  "format": "planpal-template/1",
+  "id": "cb178074-9033-4d64-8a25-2b69fb6222a8",
+  "slug": "exam-two-weeks",
+  "version": 2,
+  "published": "2026-12-19",
+  "changes": "Adds a question session with the tutor after the first past paper and moves the summary sheet one day earlier.",
+  "category": "exam",
+  "access": "free",
+  "title": "Exam in two weeks",
+  "summary": "Fourteen days from the syllabus to the exam: map the topics, study them in blocks, practise past papers and rest before the day.",
+  "list_name": "Exam preparation",
+  "tasks": [
+    {
+      "key": "syllabus",
+      "title": "List every topic on the syllabus",
+      "notes": "Use the official syllabus or the lecture list. One line per topic.",
+      "duration_minutes": 45,
+      "due": {
+        "day": 0,
+        "time": "18:00"
+      }
+    },
+    {
+      "key": "rate-topics",
+      "title": "Rate each topic: confident, shaky or new",
+      "notes": "Start with the shaky and new topics in the plan.",
+      "duration_minutes": 30,
+      "due": {
+        "day": 1,
+        "time": "18:00"
+      }
+    },
+    {
+      "key": "block-1",
+      "title": "Study block 1: the weakest topics",
+      "notes": "Read, then explain each topic out loud without notes.",
+      "duration_minutes": 120,
+      "due": {
+        "day": 3,
+        "time": "18:00"
+      }
+    },
+    {
+      "key": "block-2",
+      "title": "Study block 2: the remaining new topics",
+      "notes": "Short sessions with a break every 45 minutes.",
+      "duration_minutes": 120,
+      "due": {
+        "day": 5,
+        "time": "18:00"
+      }
+    },
+    {
+      "key": "past-paper-1",
+      "title": "Past paper 1 under timed conditions",
+      "notes": "No notes, real time limit. Mark it the same day.",
+      "duration_minutes": 180,
+      "due": {
+        "day": 7,
+        "time": "14:00"
+      }
+    },
+    {
+      "key": "fix-gaps",
+      "title": "Fix the gaps from past paper 1",
+      "notes": "Redo every question you lost marks on.",
+      "duration_minutes": 90,
+      "due": {
+        "day": 8,
+        "time": "18:00"
+      }
+    },
+    {
+      "key": "ask-tutor",
+      "title": "Ask the tutor about the hardest questions",
+      "notes": "Bring the questions you still could not solve after fixing the gaps.",
+      "duration_minutes": 30,
+      "due": {
+        "day": 9,
+        "time": "12:00"
+      }
+    },
+    {
+      "key": "past-paper-2",
+      "title": "Past paper 2 under timed conditions",
+      "notes": "Compare the score with paper 1.",
+      "duration_minutes": 180,
+      "due": {
+        "day": 10,
+        "time": "14:00"
+      }
+    },
+    {
+      "key": "summary-sheet",
+      "title": "Write a one-page summary sheet",
+      "notes": "Formulas, definitions and the mistakes you made most.",
+      "duration_minutes": 60,
+      "due": {
+        "day": 10,
+        "time": "20:00"
+      }
+    },
+    {
+      "key": "light-review",
+      "title": "Light review of the summary sheet",
+      "notes": "No new material the day before.",
+      "duration_minutes": 30,
+      "due": {
+        "day": 13,
+        "time": "17:00"
+      }
+    },
+    {
+      "key": "exam-kit",
+      "title": "Pack the exam kit and check the room and time",
+      "notes": "ID, pens, calculator if allowed, water.",
+      "duration_minutes": 15,
+      "due": {
+        "day": 13,
+        "time": "20:00"
+      }
+    }
+  ]
+}

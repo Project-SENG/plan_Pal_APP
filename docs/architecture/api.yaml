@@ -3165,6 +3165,7 @@ paths:
                 access_until: '2026-12-02T08:00:00Z'
                 auto_renew: true
                 store: apple
+                billing_period: monthly
                 account_binding_token: 10000000-0000-4000-8000-000000000001
                 deletion_notice: >-
                   Deleting your Plan Pal account does not cancel your subscription. Cancel it in your Apple ID
@@ -3227,6 +3228,7 @@ paths:
                 access_until: '2026-12-02T08:00:00Z'
                 auto_renew: true
                 store: apple
+                billing_period: monthly
                 account_binding_token: 10000000-0000-4000-8000-000000000001
                 deletion_notice: >-
                   Deleting your Plan Pal account does not cancel your subscription. Cancel it in your Apple ID
@@ -3290,6 +3292,7 @@ paths:
                 access_until: '2026-12-02T08:00:00Z'
                 auto_renew: true
                 store: apple
+                billing_period: monthly
                 account_binding_token: 10000000-0000-4000-8000-000000000001
                 deletion_notice: >-
                   Deleting your Plan Pal account does not cancel your subscription. Cancel it in your Apple ID
@@ -3314,6 +3317,483 @@ paths:
       x-plan-pal-contract:
         requestSchema: RestoreRequest
         input: json
+        paidProviderBoundary: false
+        idempotent: false
+        requiresOwnedResources: true
+        domainRules: See dc002-decisions.md; schemas do not prove authorization or paid funding.
+  /wallet:
+    get:
+      operationId: getWallet
+      tags:
+        - wallet
+      summary: get Wallet
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Schema-valid successful result.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WalletView'
+              example:
+                balances:
+                  ai_job: 48
+                  audio_second: 0
+                entries:
+                  - kind: debit
+                    unit: ai_job
+                    units: 2
+                    at: '2026-11-02T08:00:00Z'
+                  - kind: grant
+                    unit: ai_job
+                    units: 50
+                    at: '2026-11-02T08:00:00Z'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+        '503':
+          $ref: '#/components/responses/Error503'
+      x-plan-pal-contract:
+        requestSchema: null
+        input: none
+        paidProviderBoundary: false
+        idempotent: false
+        requiresOwnedResources: true
+        domainRules: See dc002-decisions.md; schemas do not prove authorization or paid funding.
+  /wallet/purchases:
+    post:
+      operationId: submitTopUpPurchase
+      tags:
+        - wallet
+      summary: submit Top Up Purchase
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PurchaseProof'
+            example:
+              platform: apple
+              token: fixture-only-proof
+      responses:
+        '200':
+          description: Schema-valid successful result.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WalletPurchaseResult'
+              example:
+                outcome: granted
+                store_finish: done
+                wallet:
+                  balances:
+                    ai_job: 50
+                    audio_second: 0
+                  entries:
+                    - kind: grant
+                      unit: ai_job
+                      units: 50
+                      at: '2026-11-02T08:00:00Z'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+        '503':
+          $ref: '#/components/responses/Error503'
+      x-plan-pal-contract:
+        requestSchema: PurchaseProof
+        input: json
+        paidProviderBoundary: false
+        idempotent: false
+        requiresOwnedResources: true
+        domainRules: See dc002-decisions.md; schemas do not prove authorization or paid funding.
+  /templates:
+    get:
+      operationId: listTemplates
+      tags:
+        - templates
+      summary: list Templates
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Schema-valid successful result.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TemplateCatalog'
+              example:
+                items:
+                  - id: a0000000-0000-4000-8000-000000000001
+                    slug: exam-two-weeks
+                    version: 1
+                    title: Exam in two weeks
+                    summary: Fourteen days from the syllabus to the exam.
+                    category: exam
+                    access: free
+                    locked: false
+                    task_count: 1
+                    list_name: Exam preparation
+                    last_imported_at: null
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+        '503':
+          $ref: '#/components/responses/Error503'
+      x-plan-pal-contract:
+        requestSchema: null
+        input: none
+        paidProviderBoundary: false
+        idempotent: false
+        requiresOwnedResources: true
+        domainRules: See dc002-decisions.md; schemas do not prove authorization or paid funding.
+  /templates/{id}:
+    get:
+      operationId: getTemplate
+      tags:
+        - templates
+      summary: get Template
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/UUID'
+          example: 20000000-0000-4000-8000-000000000001
+      responses:
+        '200':
+          description: Schema-valid successful result.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TemplateDetail'
+              example:
+                id: a0000000-0000-4000-8000-000000000001
+                slug: exam-two-weeks
+                version: 1
+                title: Exam in two weeks
+                summary: Fourteen days from the syllabus to the exam.
+                category: exam
+                access: free
+                locked: false
+                list_name: Exam preparation
+                tasks:
+                  - key: syllabus
+                    title: List every topic on the syllabus
+                    notes: ''
+                    duration_minutes: 45
+                    due:
+                      day: 0
+                      time: '18:00'
+                versions:
+                  - version: 1
+                    published: '2026-12-19'
+                    changes: First version.
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+        '503':
+          $ref: '#/components/responses/Error503'
+      x-plan-pal-contract:
+        requestSchema: null
+        input: none
+        paidProviderBoundary: false
+        idempotent: false
+        requiresOwnedResources: true
+        domainRules: See dc002-decisions.md; schemas do not prove authorization or paid funding.
+  /templates/{id}/preview:
+    post:
+      operationId: previewTemplate
+      tags:
+        - templates
+      summary: preview Template
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/UUID'
+          example: 20000000-0000-4000-8000-000000000001
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TemplatePreviewRequest'
+            example:
+              version: 1
+              start_date: '2026-11-02'
+      responses:
+        '200':
+          description: Schema-valid successful result.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TemplatePreview'
+              example:
+                template_id: a0000000-0000-4000-8000-000000000001
+                version: 1
+                title: Exam in two weeks
+                start_date: '2026-11-02'
+                timezone: Europe/Istanbul
+                list_name: Exam preparation
+                locked: false
+                tasks:
+                  - key: syllabus
+                    title: List every topic on the syllabus
+                    notes: ''
+                    duration_minutes: 45
+                    due_at: '2026-11-02T15:00:00.000Z'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+        '503':
+          $ref: '#/components/responses/Error503'
+      x-plan-pal-contract:
+        requestSchema: TemplatePreviewRequest
+        input: json
+        paidProviderBoundary: false
+        idempotent: false
+        requiresOwnedResources: true
+        domainRules: See dc002-decisions.md; schemas do not prove authorization or paid funding.
+  /template-imports:
+    get:
+      operationId: listTemplateImports
+      tags:
+        - template-imports
+      summary: list Template Imports
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Schema-valid successful result.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TemplateImportPage'
+              example:
+                items:
+                  - id: 90000000-0000-4000-8000-000000000001
+                    template_id: a0000000-0000-4000-8000-000000000001
+                    slug: exam-two-weeks
+                    version: 1
+                    title: Exam in two weeks
+                    start_date: '2026-11-02'
+                    list_id: 40000000-0000-4000-8000-000000000001
+                    list_created: true
+                    task_ids:
+                      - 20000000-0000-4000-8000-000000000001
+                    created_at: '2026-11-02T08:00:00Z'
+                    undone_at: null
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+        '503':
+          $ref: '#/components/responses/Error503'
+      x-plan-pal-contract:
+        requestSchema: null
+        input: none
+        paidProviderBoundary: false
+        idempotent: false
+        requiresOwnedResources: true
+        domainRules: See dc002-decisions.md; schemas do not prove authorization or paid funding.
+    post:
+      operationId: importTemplate
+      tags:
+        - template-imports
+      summary: import Template
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TemplateImportRequest'
+            example:
+              template_id: a0000000-0000-4000-8000-000000000001
+              version: 1
+              start_date: '2026-11-02'
+              list_id: null
+              repeat: false
+              idempotency_key: fixture-template-0001
+      responses:
+        '201':
+          description: Schema-valid successful result.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TemplateImport'
+              example:
+                id: 90000000-0000-4000-8000-000000000001
+                template_id: a0000000-0000-4000-8000-000000000001
+                slug: exam-two-weeks
+                version: 1
+                title: Exam in two weeks
+                start_date: '2026-11-02'
+                list_id: 40000000-0000-4000-8000-000000000001
+                list_created: true
+                task_ids:
+                  - 20000000-0000-4000-8000-000000000001
+                created_at: '2026-11-02T08:00:00Z'
+                undone_at: null
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+        '503':
+          $ref: '#/components/responses/Error503'
+      x-plan-pal-contract:
+        requestSchema: TemplateImportRequest
+        input: json
+        paidProviderBoundary: false
+        idempotent: true
+        requiresOwnedResources: true
+        domainRules: See dc002-decisions.md; schemas do not prove authorization or paid funding.
+      description: >-
+        Persist owner/key and canonical payload SHA-256 with the successful result in the mutation transaction. Same
+        owner/key/payload replays the saved result; changed payload returns 409. Retain successful replay records for at
+        least 24 hours. Domain version/expiry checks are evaluated for a new execution, not before returning an already
+        committed successful replay.
+  /template-imports/{id}/undo:
+    post:
+      operationId: undoTemplateImport
+      tags:
+        - template-imports
+      summary: undo Template Import
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/UUID'
+          example: 20000000-0000-4000-8000-000000000001
+      responses:
+        '200':
+          description: Schema-valid successful result.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TemplateUndo'
+              example:
+                import:
+                  id: 90000000-0000-4000-8000-000000000001
+                  template_id: a0000000-0000-4000-8000-000000000001
+                  slug: exam-two-weeks
+                  version: 1
+                  title: Exam in two weeks
+                  start_date: '2026-11-02'
+                  list_id: 40000000-0000-4000-8000-000000000001
+                  list_created: true
+                  task_ids:
+                    - 20000000-0000-4000-8000-000000000001
+                  created_at: '2026-11-02T08:00:00Z'
+                  undone_at: '2026-11-02T08:01:00Z'
+                removed: 1
+                kept: 0
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+        '503':
+          $ref: '#/components/responses/Error503'
+      x-plan-pal-contract:
+        requestSchema: null
+        input: none
         paidProviderBoundary: false
         idempotent: false
         requiresOwnedResources: true
@@ -5565,6 +6045,7 @@ components:
                 - ALREADY_MEMBER
                 - CONTRACT_INACTIVE
                 - CONTRACT_CONFLICT
+                - TEMPLATE_ALREADY_IMPORTED
             message:
               type: string
               minLength: 1
@@ -5720,6 +6201,12 @@ components:
                 - apple
                 - google
             - type: 'null'
+        billing_period:
+          anyOf:
+            - enum:
+                - monthly
+                - annual
+            - type: 'null'
         account_binding_token:
           type: string
           format: uuid
@@ -5740,6 +6227,7 @@ components:
         - access_until
         - auto_renew
         - store
+        - billing_period
         - account_binding_token
         - deletion_notice
         - checked_at
@@ -5770,6 +6258,83 @@ components:
                   - active
                   - grace
                   - canceled
+    WalletUnit:
+      enum:
+        - ai_job
+        - audio_second
+    WalletEntry:
+      type: object
+      properties:
+        kind:
+          enum:
+            - grant
+            - debit
+            - revoke
+        unit:
+          $ref: '#/components/schemas/WalletUnit'
+        units:
+          type: integer
+          minimum: 1
+          maximum: 1000000000
+        at:
+          type: string
+          format: date-time
+          pattern: ^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?Z$
+      required:
+        - kind
+        - unit
+        - units
+        - at
+      additionalProperties: false
+    WalletView:
+      type: object
+      properties:
+        balances:
+          type: object
+          properties:
+            ai_job:
+              type: integer
+              minimum: 0
+              maximum: 1000000000
+            audio_second:
+              type: integer
+              minimum: 0
+              maximum: 1000000000
+          required:
+            - ai_job
+            - audio_second
+          additionalProperties: false
+        entries:
+          type: array
+          items:
+            $ref: '#/components/schemas/WalletEntry'
+          maxItems: 50
+      required:
+        - balances
+        - entries
+      additionalProperties: false
+    WalletPurchaseResult:
+      type: object
+      properties:
+        outcome:
+          enum:
+            - granted
+            - duplicate
+            - pending
+            - refunded
+        store_finish:
+          enum:
+            - done
+            - on_device
+            - retrying
+            - not_needed
+        wallet:
+          $ref: '#/components/schemas/WalletView'
+      required:
+        - outcome
+        - store_finish
+        - wallet
+      additionalProperties: false
     OrganizationName:
       type: string
       minLength: 1
@@ -6485,6 +7050,408 @@ components:
       required:
         - items
       additionalProperties: false
+    TemplateCategory:
+      enum:
+        - study
+        - exam
+        - work
+    LocalDate:
+      type: string
+      pattern: ^\d{4}-\d{2}-\d{2}$
+    TemplateDue:
+      type: object
+      properties:
+        day:
+          type: integer
+          minimum: 0
+          maximum: 90
+        time:
+          type: string
+          pattern: ^(?:[01]\d|2[0-3]):[0-5]\d$
+      required:
+        - day
+        - time
+      additionalProperties: false
+    TemplateTask:
+      type: object
+      properties:
+        key:
+          type: string
+          minLength: 1
+          maxLength: 40
+        title:
+          type: string
+          minLength: 1
+          maxLength: 120
+          pattern: ^\S(?:[\s\S]*\S)?$
+        notes:
+          type: string
+          minLength: 0
+          maxLength: 500
+        duration_minutes:
+          anyOf:
+            - type: integer
+              minimum: 15
+              maximum: 480
+            - type: 'null'
+        due:
+          anyOf:
+            - $ref: '#/components/schemas/TemplateDue'
+            - type: 'null'
+      required:
+        - key
+        - title
+        - notes
+        - duration_minutes
+        - due
+      additionalProperties: false
+    TemplateSummary:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        slug:
+          type: string
+          minLength: 1
+          maxLength: 40
+        version:
+          type: integer
+          minimum: 1
+          maximum: 999
+        title:
+          type: string
+          minLength: 1
+          maxLength: 80
+        summary:
+          type: string
+          minLength: 1
+          maxLength: 300
+        category:
+          $ref: '#/components/schemas/TemplateCategory'
+        access:
+          enum:
+            - free
+            - paid
+        locked:
+          type: boolean
+        task_count:
+          type: integer
+          minimum: 1
+          maximum: 30
+        list_name:
+          type: string
+          minLength: 1
+          maxLength: 60
+        last_imported_at:
+          anyOf:
+            - type: string
+              format: date-time
+              pattern: ^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?Z$
+            - type: 'null'
+      required:
+        - id
+        - slug
+        - version
+        - title
+        - summary
+        - category
+        - access
+        - locked
+        - task_count
+        - list_name
+        - last_imported_at
+      additionalProperties: false
+    TemplateCatalog:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/TemplateSummary'
+          maxItems: 200
+      required:
+        - items
+      additionalProperties: false
+    TemplateVersionInfo:
+      type: object
+      properties:
+        version:
+          type: integer
+          minimum: 1
+          maximum: 999
+        published:
+          $ref: '#/components/schemas/LocalDate'
+        changes:
+          type: string
+          minLength: 1
+          maxLength: 300
+      required:
+        - version
+        - published
+        - changes
+      additionalProperties: false
+    TemplateDetail:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        slug:
+          type: string
+          minLength: 1
+          maxLength: 40
+        version:
+          type: integer
+          minimum: 1
+          maximum: 999
+        title:
+          type: string
+          minLength: 1
+          maxLength: 80
+        summary:
+          type: string
+          minLength: 1
+          maxLength: 300
+        category:
+          $ref: '#/components/schemas/TemplateCategory'
+        access:
+          enum:
+            - free
+            - paid
+        locked:
+          type: boolean
+        list_name:
+          type: string
+          minLength: 1
+          maxLength: 60
+        tasks:
+          type: array
+          items:
+            $ref: '#/components/schemas/TemplateTask'
+          maxItems: 30
+        versions:
+          type: array
+          items:
+            $ref: '#/components/schemas/TemplateVersionInfo'
+          maxItems: 999
+      required:
+        - id
+        - slug
+        - version
+        - title
+        - summary
+        - category
+        - access
+        - locked
+        - list_name
+        - tasks
+        - versions
+      additionalProperties: false
+    TemplatePreviewRequest:
+      type: object
+      properties:
+        version:
+          type: integer
+          minimum: 1
+          maximum: 999
+        start_date:
+          $ref: '#/components/schemas/LocalDate'
+      required:
+        - version
+        - start_date
+      additionalProperties: false
+    PlannedTemplateTask:
+      type: object
+      properties:
+        key:
+          type: string
+          minLength: 1
+          maxLength: 40
+        title:
+          type: string
+          minLength: 1
+          maxLength: 120
+          pattern: ^\S(?:[\s\S]*\S)?$
+        notes:
+          type: string
+          minLength: 0
+          maxLength: 500
+        duration_minutes:
+          anyOf:
+            - type: integer
+              minimum: 15
+              maximum: 480
+            - type: 'null'
+        due_at:
+          anyOf:
+            - type: string
+              format: date-time
+              pattern: ^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?Z$
+            - type: 'null'
+      required:
+        - key
+        - title
+        - notes
+        - duration_minutes
+        - due_at
+      additionalProperties: false
+    TemplatePreview:
+      type: object
+      properties:
+        template_id:
+          type: string
+          format: uuid
+        version:
+          type: integer
+          minimum: 1
+          maximum: 999
+        title:
+          type: string
+          minLength: 1
+          maxLength: 80
+        start_date:
+          $ref: '#/components/schemas/LocalDate'
+        timezone:
+          type: string
+          minLength: 1
+          maxLength: 100
+        list_name:
+          type: string
+          minLength: 1
+          maxLength: 60
+        locked:
+          type: boolean
+        tasks:
+          type: array
+          items:
+            $ref: '#/components/schemas/PlannedTemplateTask'
+          maxItems: 30
+      required:
+        - template_id
+        - version
+        - title
+        - start_date
+        - timezone
+        - list_name
+        - locked
+        - tasks
+      additionalProperties: false
+    TemplateImportRequest:
+      type: object
+      properties:
+        template_id:
+          type: string
+          format: uuid
+        version:
+          type: integer
+          minimum: 1
+          maximum: 999
+        start_date:
+          $ref: '#/components/schemas/LocalDate'
+        list_id:
+          anyOf:
+            - type: string
+              format: uuid
+            - type: 'null'
+        repeat:
+          type: boolean
+        idempotency_key:
+          $ref: '#/components/schemas/IdempotencyKey'
+      required:
+        - template_id
+        - version
+        - start_date
+        - idempotency_key
+      additionalProperties: false
+    TemplateImport:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        template_id:
+          type: string
+          format: uuid
+        slug:
+          type: string
+          minLength: 1
+          maxLength: 40
+        version:
+          type: integer
+          minimum: 1
+          maximum: 999
+        title:
+          type: string
+          minLength: 1
+          maxLength: 80
+        start_date:
+          $ref: '#/components/schemas/LocalDate'
+        list_id:
+          anyOf:
+            - type: string
+              format: uuid
+            - type: 'null'
+        list_created:
+          type: boolean
+        task_ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+          maxItems: 30
+        created_at:
+          type: string
+          format: date-time
+          pattern: ^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?Z$
+        undone_at:
+          anyOf:
+            - type: string
+              format: date-time
+              pattern: ^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?Z$
+            - type: 'null'
+      required:
+        - id
+        - template_id
+        - slug
+        - version
+        - title
+        - start_date
+        - list_id
+        - list_created
+        - task_ids
+        - created_at
+        - undone_at
+      additionalProperties: false
+    TemplateImportPage:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/TemplateImport'
+          maxItems: 50
+      required:
+        - items
+      additionalProperties: false
+    TemplateUndo:
+      type: object
+      properties:
+        import:
+          $ref: '#/components/schemas/TemplateImport'
+        removed:
+          type: integer
+          minimum: 0
+          maximum: 30
+        kept:
+          type: integer
+          minimum: 0
+          maximum: 30
+      required:
+        - import
+        - removed
+        - kept
+      additionalProperties: false
     JobReference:
       type: object
       properties:
@@ -6829,6 +7796,7 @@ components:
                           - ALREADY_MEMBER
                           - CONTRACT_INACTIVE
                           - CONTRACT_CONFLICT
+                          - TEMPLATE_ALREADY_IMPORTED
     Error422:
       description: Invalid application input; normalize framework schema errors into the same envelope.
       content:

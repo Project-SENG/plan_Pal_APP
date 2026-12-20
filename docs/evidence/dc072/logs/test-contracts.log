@@ -1,0 +1,75 @@
+
+> plan-pal@0.0.0 test:contracts
+> vitest run --config vitest.contracts.config.mjs
+
+
+ RUN  v5.1.0 C:/Users/Ahmet/Desktop/PLAN-PAL/planpal-dc072
+
+ ✓ packages/contracts/tests/contracts.test.mjs > Section 8 route coverage plus explicit list/job/consent/deletion additions 1ms
+ ✓ packages/contracts/tests/contracts.test.mjs > GET /me: good/bad request and response 23ms
+ ✓ packages/contracts/tests/contracts.test.mjs > PATCH /me: good/bad request and response 5ms
+ ✓ packages/contracts/tests/contracts.test.mjs > POST /tasks: good/bad request and response 8ms
+ ✓ packages/contracts/tests/contracts.test.mjs > GET /tasks: good/bad request and response 7ms
+ ✓ packages/contracts/tests/contracts.test.mjs > GET /tasks/{id}: good/bad request and response 20ms
+ ✓ packages/contracts/tests/contracts.test.mjs > PATCH /tasks/{id}: good/bad request and response 4ms
+ ✓ packages/contracts/tests/contracts.test.mjs > DELETE /tasks/{id}: good/bad request and response 2ms
+ ✓ packages/contracts/tests/contracts.test.mjs > POST /tasks/{id}/classify: good/bad request and response 7ms
+ ✓ packages/contracts/tests/contracts.test.mjs > POST /tasks/{id}/clarify: good/bad request and response 7ms
+ ✓ packages/contracts/tests/contracts.test.mjs > PATCH /tasks/{id}/priority: good/bad request and response 4ms
+ ✓ packages/contracts/tests/contracts.test.mjs > GET /availability: good/bad request and response 3ms
+ ✓ packages/contracts/tests/contracts.test.mjs > POST /availability: good/bad request and response 2ms
+ ✓ packages/contracts/tests/contracts.test.mjs > DELETE /availability/{id}: good/bad request and response 2ms
+ ✓ packages/contracts/tests/contracts.test.mjs > GET /schedule: good/bad request and response 2ms
+ ✓ packages/contracts/tests/contracts.test.mjs > POST /schedule: good/bad request and response 3ms
+ ✓ packages/contracts/tests/contracts.test.mjs > PATCH /schedule/{id}: good/bad request and response 3ms
+ ✓ packages/contracts/tests/contracts.test.mjs > DELETE /schedule/{id}: good/bad request and response 2ms
+ ✓ packages/contracts/tests/contracts.test.mjs > POST /plans: good/bad request and response 6ms
+ ✓ packages/contracts/tests/contracts.test.mjs > POST /plans/{id}/apply: good/bad request and response 4ms
+ ✓ packages/contracts/tests/contracts.test.mjs > POST /transcriptions: good/bad request and response 1ms
+ ✓ packages/contracts/tests/contracts.test.mjs > POST /commands/interpret: good/bad request and response 18ms
+ ✓ packages/contracts/tests/contracts.test.mjs > PATCH /commands/{id}: good/bad request and response 3ms
+ ✓ packages/contracts/tests/contracts.test.mjs > POST /commands/{id}/confirm: good/bad request and response 12ms
+ ✓ packages/contracts/tests/contracts.test.mjs > GET /lists: good/bad request and response 2ms
+ ✓ packages/contracts/tests/contracts.test.mjs > POST /lists: good/bad request and response 2ms
+ ✓ packages/contracts/tests/contracts.test.mjs > PATCH /lists/{id}: good/bad request and response 3ms
+ ✓ packages/contracts/tests/contracts.test.mjs > DELETE /lists/{id}: good/bad request and response 3ms
+ ✓ packages/contracts/tests/contracts.test.mjs > GET /jobs/{id}: good/bad request and response 9ms
+ ✓ packages/contracts/tests/contracts.test.mjs > DELETE /jobs/{id}: good/bad request and response 2ms
+ ✓ packages/contracts/tests/contracts.test.mjs > GET /consents: good/bad request and response 2ms
+ ✓ packages/contracts/tests/contracts.test.mjs > PATCH /consents: good/bad request and response 1ms
+ ✓ packages/contracts/tests/contracts.test.mjs > GET /entitlements: good/bad request and response 2ms
+ ✓ packages/contracts/tests/contracts.test.mjs > POST /entitlements/verify: good/bad request and response 1ms
+ ✓ packages/contracts/tests/contracts.test.mjs > POST /entitlements/restore: good/bad request and response 1ms
+ ✓ packages/contracts/tests/contracts.test.mjs > GET /templates: good/bad request and response 2ms
+ ✓ packages/contracts/tests/contracts.test.mjs > GET /templates/{id}: good/bad request and response 5ms
+ ✓ packages/contracts/tests/contracts.test.mjs > POST /templates/{id}/preview: good/bad request and response 5ms
+ ✓ packages/contracts/tests/contracts.test.mjs > GET /template-imports: good/bad request and response 2ms
+ ✓ packages/contracts/tests/contracts.test.mjs > POST /template-imports: good/bad request and response 4ms
+ ✓ packages/contracts/tests/contracts.test.mjs > POST /template-imports/{id}/undo: good/bad request and response 3ms
+ ✓ packages/contracts/tests/contracts.test.mjs > GET /referrals: good/bad request and response 7ms
+ ✓ packages/contracts/tests/contracts.test.mjs > POST /referrals/code: good/bad request and response 1ms
+ ✓ packages/contracts/tests/contracts.test.mjs > POST /referrals/redemptions: good/bad request and response 3ms
+ ✓ packages/contracts/tests/contracts.test.mjs > POST /account/deletion: good/bad request and response 2ms
+ ✓ packages/contracts/tests/contracts.test.mjs > POST /account/deletion-requests: good/bad request and response 1ms
+ ✓ packages/contracts/tests/contracts.test.mjs > POST /account/deletion-requests/verify: good/bad request and response 1ms
+ ✓ packages/contracts/tests/contracts.test.mjs > GET /account/deletion-requests/{receipt_id}: good/bad request and response 1ms
+ ✓ packages/contracts/tests/contracts.test.mjs > all quadrant/boolean combinations, including unknown dimensions, enforce the exact mapping 1ms
+ ✓ packages/contracts/tests/contracts.test.mjs > task field boundaries, nullability, UTC instants and version requirements 2ms
+ ✓ packages/contracts/tests/contracts.test.mjs > profile timezone, unique IDs and five active goals/responsibilities 1ms
+ ✓ packages/contracts/tests/contracts.test.mjs > interval ordering and 31 LOCAL days include the autumn DST transition 1ms
+ ✓ packages/contracts/tests/contracts.test.mjs > strict action drafts support exactly the agreed command set; preview never contains deletion 0ms
+ ✓ packages/contracts/tests/contracts.test.mjs > response collections reject invalid nested intervals 0ms
+ ✓ packages/contracts/tests/contracts.test.mjs > HTTP 500 accepts only the shared INTERNAL_ERROR envelope 0ms
+ ✓ packages/contracts/tests/contracts.test.mjs > list deletion target version pairs, archive/reorder and bounds 0ms
+ ✓ packages/contracts/tests/contracts.test.mjs > task detail associations and classification status cannot contradict each other 0ms
+ ✓ packages/contracts/tests/contracts.test.mjs > plan selection IDs are unique; proposals cannot split one task across placements 0ms
+ ✓ packages/contracts/tests/contracts.test.mjs > bounded jobs expose only terminal results/errors with matching kind 1ms
+ ✓ packages/contracts/tests/contracts.test.mjs > execution keys and payload hash constraints exclude malformed replay records 10ms
+ ✓ packages/contracts/tests/contracts.test.mjs > consent, deletion receipt and HTTP errors match their state/status invariants 0ms
+ ✓ packages/contracts/tests/contracts.test.mjs > OpenAPI validates and references the same schemas without external network resolution 133ms
+
+ Test Files  1 passed (1)
+      Tests  62 passed (62)
+   Start at  22:08:12
+   Duration  611ms (tests 73%, import 24%, transform 3%, worker 1%)
+

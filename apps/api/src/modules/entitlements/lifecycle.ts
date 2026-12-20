@@ -22,6 +22,9 @@ export type Platform = 'apple' | 'google';
 export type Lifecycle = 'pending' | 'active' | 'grace' | 'canceled' | 'refunded' | 'on_hold' | 'expired';
 export type Tier = 'pro' | 'pro_plus';
 export type Capability = 'ai' | 'voice' | 'ad_free';
+/** DC-066: how a product bills. Both periods of a tier grant the same capabilities and the same monthly allowance. */
+export type BillingPeriod = 'monthly' | 'annual';
+export const BILLING_PERIODS: readonly BillingPeriod[] = ['monthly', 'annual'];
 
 export const PLATFORMS: readonly Platform[] = ['apple', 'google'];
 export const LIFECYCLE_STATES: readonly Lifecycle[] = ['pending', 'active', 'grace', 'canceled', 'refunded', 'on_hold', 'expired'];
@@ -37,6 +40,16 @@ export const TIER_CAPABILITIES: Readonly<Record<Tier, readonly Capability[]>> = 
 });
 export const tiersWith = (capability: Capability): Tier[] =>
   (Object.keys(TIER_CAPABILITIES) as Tier[]).filter((tier) => TIER_CAPABILITIES[tier].includes(capability));
+
+/**
+ * DC-066: may the app ask an ad network for an ad? Decided only from the server's verified view, and fail closed:
+ * an account whose entitlement is unknown, or that holds the `ad_free` capability (Pro and Pro Plus, same rule),
+ * requests zero ads. Only a verified Free account (no paid access) may be shown ads.
+ */
+export function mayRequestAds(view: { tier: 'free' | Tier; entitlements: readonly Capability[] } | null | undefined): boolean {
+  if (!view) return false;
+  return view.tier === 'free' && !view.entitlements.includes('ad_free');
+}
 
 /** What one subscription row grants at `now`. Fails closed: a missing end time grants nothing. */
 export function grantsAccess(row: { state: Lifecycle; period_end: Date | null; grace_end: Date | null }, now: Date): boolean {
@@ -134,6 +147,28 @@ export type SubscriptionRow = {
   state: Lifecycle; product_id: string; tier: Tier; auto_renew: boolean; period_end: Date | null; grace_end: Date | null;
 };
 
+export type TransitionKind =
+  | 'start' | 'renewal' | 'upgrade' | 'downgrade' | 'cancel' | 'resume' | 'grace' | 'recover' | 'hold' | 'refund' | 'expire';
+const TIER_RANK: Record<Tier, number> = { pro: 1, pro_plus: 2 };
+const runs = (state: Lifecycle) => state === 'active' || state === 'canceled' || state === 'grace';
+/**
+ * DC-066: names the authoritative plan change between two stored rows, or null when nothing changed that a
+ * person or an auditor would call a transition. Pure. The caller records it once per store event
+ * (entitlement_transitions is keyed by the event id), so a replayed callback cannot record it twice.
+ */
+export function classifyTransition(prev: SubscriptionRow, next: SubscriptionRow): TransitionKind | null {
+  if (next.state === 'refunded' && prev.state !== 'refunded') return 'refund';
+  if (next.state === 'on_hold' && prev.state !== 'on_hold') return 'hold';
+  if (next.state === 'expired' && prev.state !== 'expired') return 'expire';
+  if (next.state === 'grace' && prev.state !== 'grace') return 'grace';
+  if (runs(prev.state) && runs(next.state) && next.tier !== prev.tier) return TIER_RANK[next.tier] > TIER_RANK[prev.tier] ? 'upgrade' : 'downgrade';
+  if (!runs(prev.state) && runs(next.state)) return 'start';
+  if (prev.state === 'grace' && next.state === 'active') return 'recover';
+  if (prev.state === 'active' && next.state === 'canceled') return 'cancel';
+  if (prev.state === 'canceled' && next.state === 'active') return 'resume';
+  if (next.state === 'active' && prev.state === 'active' && next.period_end && prev.period_end && next.period_end.getTime() > prev.period_end.getTime()) return 'renewal';
+  return null;
+}
 /** The row after one newer observation. Unspecified fields keep their value; leaving grace clears the grace end. */
 export function nextRow(row: SubscriptionRow, event: StoreEvent, tierOf: (productId: string) => Tier | undefined): SubscriptionRow {
   const state = event.state ?? row.state;

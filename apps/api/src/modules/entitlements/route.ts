@@ -3,7 +3,7 @@
  *   GET  /api/v1/entitlements           what this account may use now, plus the binding token for purchases
  *   POST /api/v1/entitlements/verify    submit a purchase proof; the server verifies it with the store and binds it
  *   POST /api/v1/entitlements/restore   resubmit proofs after a reinstall or on a new device
- *   POST /webhooks/store/:platform      signed store notifications (server to server, outside /api/v1)
+ *   POST /webhooks/store/:platform      signed store notifications (server to server, outside /api/v1); DC-067 top-up refunds are taken first
  *
  * None of these routes accepts a plan, tier or capability from the caller. The webhook is outside the sign-in
  * boundary on purpose: its only credential is the store's signature, checked by the StoreAdapter.
@@ -14,11 +14,12 @@ import { requireIdentity } from '../identity/boundary.js';
 import { OwnerThrottle } from '../../security/limits.js';
 import { PLATFORMS, type Platform } from './lifecycle.js';
 import type { EntitlementService } from './service.js';
+import type { TopUpService } from '../wallet/service.js';
 
 export const WEBHOOK_BODY_LIMIT = 65_536;
 const VERIFY_LIMITS = { perMinute: 10, perDay: 200 };
 
-export function registerEntitlements(app: FastifyInstance, service: EntitlementService, now: () => number = Date.now) {
+export function registerEntitlements(app: FastifyInstance, service: EntitlementService, now: () => number = Date.now, topups?: TopUpService) {
   const throttle = new OwnerThrottle(VERIFY_LIMITS);
   const respond = (operation: string, body: unknown) => {
     if (!validResponse(operation, 200, body)) throw new Error('Invalid domain response.');
@@ -62,7 +63,14 @@ export function registerEntitlements(app: FastifyInstance, service: EntitlementS
       if (!PLATFORMS.includes(platform)) throw new DomainError(404, 'NOT_FOUND', 'Resource not found.');
       const headers: Record<string, string | undefined> = {};
       for (const [name, value] of Object.entries(request.headers)) headers[name.toLowerCase()] = Array.isArray(value) ? value.join(',') : value;
-      const outcome = await service.handleNotification(platform, typeof request.body === 'string' ? request.body : '', headers);
+      const body = typeof request.body === 'string' ? request.body : '';
+      // DC-067: a store has one notification address, so a refund of a top-up purchase arrives here too. The top-up service takes it,
+      // and passes on anything that is not about a top-up (a subscription event) to the entitlement service below.
+      if (topups) {
+        const taken = await topups.handleNotification(platform, body, headers);
+        if (taken !== 'not_topup') return reply.code(200).send({ received: true, outcome: taken });
+      }
+      const outcome = await service.handleNotification(platform, body, headers);
       return reply.code(200).send({ received: true, outcome });
     });
   });

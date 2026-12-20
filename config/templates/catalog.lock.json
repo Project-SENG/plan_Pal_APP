@@ -1,0 +1,9 @@
+{
+  "format": "planpal-template-lock/1",
+  "versions": {
+    "exam-two-weeks@1": "a92212f4d44400bca23b8b873b3ee8dbb158f18922d2304ebb3a16fe70579d83",
+    "exam-two-weeks@2": "9b9e1d049a80f5136fe0d12472986466eaf3d488483106df179a57faa5db4f46",
+    "study-week@1": "0fb242ccbdef5a67045e777bf6c98a3a510370cd2d5d9cba30c7bdd552ea190c",
+    "work-project-kickoff@1": "b0272a596fd60c2918479126a72463ae400f0018d0c68e83511e5fb570439472"
+  }
+}

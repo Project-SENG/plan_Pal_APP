@@ -1,0 +1,23 @@
+{
+  "format": "planpal-template/1",
+  "id": "7c595442-e5e2-4dbe-b9ad-0baf428fa142",
+  "slug": "work-project-kickoff",
+  "version": 1,
+  "published": "2026-12-19",
+  "changes": "First version.",
+  "category": "work",
+  "access": "free",
+  "title": "Project kickoff in one week",
+  "summary": "The first five working days of a new project: agree the goal, list the work, agree who does what and share a first plan.",
+  "list_name": "Project kickoff",
+  "tasks": [
+    { "key": "goal", "title": "Write the project goal in two sentences", "notes": "What will be different when the project is done, and by when.", "duration_minutes": 30, "due": { "day": 0, "time": "11:00" } },
+    { "key": "stakeholders", "title": "List the people who need to agree", "notes": "Who decides, who does the work, who only needs updates.", "duration_minutes": 30, "due": { "day": 0, "time": "15:00" } },
+    { "key": "kickoff-meeting", "title": "Hold the kickoff meeting", "notes": "Agenda: goal, scope, open questions, next steps.", "duration_minutes": 60, "due": { "day": 1, "time": "14:00" } },
+    { "key": "work-list", "title": "Break the work into tasks of one day or less", "notes": "Anything larger gets split again.", "duration_minutes": 90, "due": { "day": 2, "time": "17:00" } },
+    { "key": "risks", "title": "Write down the three biggest risks", "notes": "For each: what would show it early, and what you would do.", "duration_minutes": 45, "due": { "day": 2, "time": "12:00" } },
+    { "key": "owners", "title": "Agree an owner for each task", "notes": "One name per task, not a team.", "duration_minutes": 30, "due": { "day": 3, "time": "12:00" } },
+    { "key": "first-plan", "title": "Share the first plan with the team", "notes": "Goal, task list with owners, risks, and the date of the first check-in.", "duration_minutes": 45, "due": { "day": 4, "time": "16:00" } },
+    { "key": "check-in", "title": "Book a weekly check-in", "notes": "Fifteen minutes, same time each week.", "duration_minutes": 15, "due": null }
+  ]
+}

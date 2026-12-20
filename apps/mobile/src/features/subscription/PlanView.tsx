@@ -2,7 +2,7 @@ import { Linking } from 'react-native';
 
 import { BodyText, Button, MetaText, Notice, SectionTitle, Surface } from '../../components/ui';
 import {
-  BENEFITS, canBuy, DATA_KEPT, FREE_CORE, MANAGE_URL, otherStoreNotice, renewalTerms, screenKind, storeLabel,
+  BENEFITS, canBuy, DATA_KEPT, FREE_CORE, MANAGE_URL, otherStoreNotice, planLabel, renewalTerms, screenKind, storeLabel,
   type Entitlement, type Platform, type Plan, type ProductKey,
 } from './model';
 
@@ -29,6 +29,7 @@ export function PlanCards({ plans, platform, busy, onBuy }: { plans: readonly Pl
       {plans.map((plan) => (
         <Surface key={plan.tier}>
           <SectionTitle>{plan.name}</SectionTitle>
+          {plan.difference ? <BodyText>{plan.difference}</BodyText> : null}
           <BodyText>{BENEFITS.ai}</BodyText>
           <BodyText>{BENEFITS.voice}</BodyText>
           <BodyText>{BENEFITS.ad_free}</BodyText>
@@ -50,7 +51,7 @@ function formatDate(iso: string | null): string {
 /** Current standing of the account, as one short card. */
 export function StandingCard({ entitlement, device }: { entitlement: Entitlement; device: Platform | null }) {
   const kind = screenKind(entitlement);
-  const tier = entitlement.tier === 'pro_plus' ? 'Pro Plus' : 'Pro';
+  const tier = planLabel(entitlement);
   const until = formatDate(entitlement.access_until);
   const other = otherStoreNotice(entitlement, device);
   const manageStore = entitlement.store ?? device;

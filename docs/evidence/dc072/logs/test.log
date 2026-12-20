@@ -1,0 +1,39 @@
+
+> plan-pal@0.0.0 pretest
+> npm run build --workspace @plan-pal/api
+
+
+> @plan-pal/api@0.0.0 prebuild
+> npm run build --workspace @plan-pal/domain
+
+
+> @plan-pal/domain@0.1.0 build
+> tsc --project tsconfig.json
+
+
+> @plan-pal/api@0.0.0 build
+> tsc --project tsconfig.json
+
+
+> plan-pal@0.0.0 test
+> vitest run
+
+
+ RUN  v5.1.0 C:/Users/Ahmet/Desktop/PLAN-PAL/planpal-dc072
+
+fatal: not a git repository (or any of the parent directories): .git
+warning: in the working copy of 'apps/web/dist/index.html', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'deploy.key', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'notes.cfg', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'rotate.ps1', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server.pem', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'staging.env', LF will be replaced by CRLF the next time Git touches it
+
+ Test Files  59 passed | 1 skipped (60)
+      Tests  974 passed | 3 skipped (977)
+   Start at  22:20:07
+   Duration  31.60s (tests 67%, import 30%, transform 2%, worker 1%)
+
+    Isolate  60 workers spawned · ~97ms startup each (spawn + environment, per file)
+             at least ~5.70s faster with isolate: false — reuses workers across files instead of one per file
+

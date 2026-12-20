@@ -1,0 +1,6 @@
+
+Running 1 test using 1 worker
+
+  ok 1 [chromium] › tests\e2e\templates-live.spec.ts:25:1 › real API and database: preview writes nothing, import creates one editable set, undo removes it, a repeat needs confirmation (2.2s)
+
+  1 passed (5.3s)

@@ -675,9 +675,9 @@
    "prs": []
   },
   "DC-067": {
-   "jira": null,
-   "repository": "not in Jira",
-   "branch": null,
+   "jira": "SCRUM-103",
+   "repository": "pushed, pull request open (reviewer C): verified top-up wallet built and tested on PostgreSQL (signed purchase, account binding, exactly-once grant, refund reconciliation, explicit spend order, ledger); migration 020; no real store adapter, pack sizes from STORE_TOPUPS only",
+   "branch": "m-dc-067",
    "tip": null,
    "prs": []
   },

@@ -1,0 +1,7 @@
+M1 markup allowed in text -> Tests  2 failed | 10 passed (12)
+M2 changed published content accepted -> Tests  1 failed | 11 passed (12)
+M3 no idempotent replay -> Tests  2 failed | 12 passed (14)
+M4 repeat needs no confirmation -> Tests  2 failed | 12 passed (14)
+M5 locked pack imports -> Tests  1 failed | 13 passed (14)
+M6 undo removes edited tasks -> Tests  1 failed | 13 passed (14)
+M7 category filter ignored -> Tests  1 failed | 3 passed (4)

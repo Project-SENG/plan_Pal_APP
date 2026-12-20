@@ -1,4 +1,6 @@
-import { useRouter } from 'expo-router';
+import { useFocusEffect, useRouter } from 'expo-router';
+import { useCallback } from 'react';
+import { BackHandler } from 'react-native';
 
 import { BodyText, Button, MetaText, Page, SectionTitle, Surface } from '../src/components/ui';
 import { useIdentity } from '../src/features/identity/IdentityProvider';
@@ -11,7 +13,12 @@ export default function WelcomeScreen() {
   const router = useRouter();
   const owner = useIdentity().snapshot.session?.user.id ?? null;
   const { markSeen } = usePlanChoice(owner);
-  const finish = (next: '/' | '/subscription') => { markSeen(); router.replace(next); };
+  const finish = useCallback((next: '/' | '/subscription') => { markSeen(); router.replace(next); }, [markSeen, router]);
+  // Android Back means "not now": the same as Continue with Free, so Back never leads to this screen again.
+  useFocusEffect(useCallback(() => {
+    const subscription = BackHandler.addEventListener('hardwareBackPress', () => { finish('/'); return true; });
+    return () => subscription.remove();
+  }, [finish]));
   return (
     <Page testID="screen-welcome">
       <Surface>

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import type { SubscriptionApi } from './api';
-import { buildPlans, canBuy, type Entitlement, type Platform, type Plan, type ProductKey, type StoreProduct } from './model';
+import { buildPlans, canBuy, offeredKey, type Entitlement, type Platform, type Plan, type ProductKey, type StoreProduct } from './model';
 import { PurchasesUnavailableError, type PurchaseProvider } from './purchases';
 
 export type Status = 'loading' | 'ready' | 'unavailable';
@@ -23,8 +23,9 @@ export function useSubscription(options: {
   provider: PurchaseProvider | null;
   productIds: Readonly<Partial<Record<ProductKey, string>>>;
   device: Platform | null;
+  proPlusLimits?: string | null;
 }) {
-  const { api, provider, productIds, device } = options;
+  const { api, provider, productIds, device, proPlusLimits = null } = options;
   const [status, setStatus] = useState<Status>('loading');
   const [entitlement, setEntitlement] = useState<Entitlement | null>(null);
   const [products, setProducts] = useState<StoreProduct[]>([]);
@@ -52,7 +53,7 @@ export function useSubscription(options: {
   }, [api, provider, productIds]);
   useEffect(() => { void load(); }, [load]);
 
-  const plans: Plan[] = useMemo(() => buildPlans(products), [products]);
+  const plans: Plan[] = useMemo(() => buildPlans(products, proPlusLimits), [products, proPlusLimits]);
 
   const run = useCallback(async (kind: Exclude<Busy, null>, work: () => Promise<string | null>) => {
     if (busyRef.current) return; // one purchase action at a time
@@ -75,16 +76,31 @@ export function useSubscription(options: {
     // An existing subscriber, or a purchase in progress, is never sent to the store sheet again.
     if (!canBuy(entitlement)) return null;
     const product = products.find((item) => item.productKey === key);
-    if (!product) return MESSAGES.unavailable;
+    if (!product || !offeredKey(plans, key)) return MESSAGES.unavailable;
     if (device && provider.platform !== device) return MESSAGES.wrongPlatform;
     const outcome = await provider.purchase(product.productId, entitlement.account_binding_token);
     if (outcome === 'cancelled') return null;
     if (outcome === 'pending') { setEntitlement({ ...entitlement, state: 'pending' }); return MESSAGES.pending; }
     const verified = await api.verify(outcome);
-    await provider.finish(outcome).catch(() => undefined);
     if (alive.current) setEntitlement(verified);
-    return verified.tier === 'free' ? MESSAGES.notVerified : 'Thank you. Your plan is active on all your devices.';
-  }), [api, provider, entitlement, products, device, run]);
+    if (verified.tier === 'free') return MESSAGES.notVerified; // not finished: the store may still refund it
+    await provider.finish(outcome).catch(() => undefined);
+    return 'Thank you. Your plan is active on all your devices.';
+  }), [api, provider, entitlement, products, plans, device, run]);
+
+  // A purchase the store completes later is verified the same way, and finished only when the server grants it.
+  useEffect(() => {
+    if (!api || !provider?.onPurchaseUpdate) return undefined;
+    return provider.onPurchaseUpdate((proof) => {
+      void run('buying', async () => {
+        const verified = await api.verify(proof);
+        if (alive.current) setEntitlement(verified);
+        if (verified.tier === 'free') return MESSAGES.notVerified;
+        await provider.finish(proof).catch(() => undefined);
+        return 'Thank you. Your plan is active on all your devices.';
+      });
+    });
+  }, [api, provider, run]);
 
   const restore = useCallback(() => run('restoring', async () => {
     if (!api || !provider) return MESSAGES.unavailable;

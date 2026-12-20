@@ -44,13 +44,17 @@ const MAP = {
   usage_quota_owner: { kind: 'erase', userColumns: ['owner_id'] }, // DC-048: the owner's quota counters
   store_account_bindings: { kind: 'erase', userColumns: ['owner_id'] }, // DC-056: opaque purchase binding token
   store_subscriptions: { kind: 'erase', userColumns: ['owner_id'] }, // DC-056: store subscription ids and lifecycle state, no receipts
+  entitlement_grants: { kind: 'erase', userColumns: ['owner_id'] }, // DC-066: one row per subscription per monthly window; ids, tier and times only
+  entitlement_transitions: { kind: 'erase', userColumns: ['owner_id'] }, // DC-066: audit trail of plan changes; ids, tiers, states and times only
   plan_usage: { kind: 'erase', userColumns: ['owner_id'] }, // DC-058: the owner's plan counters for a period
   usage_wallets: { kind: 'erase', userColumns: ['owner_id'] }, // DC-058: bought units; a SHA-256 of the purchase, no receipt
   plan_usage_ledger: { kind: 'erase', userColumns: ['owner_id'] }, // DC-058: one row per reservation, numbers and labels only
+  wallet_purchases: { kind: 'erase', userColumns: ['owner_id'] }, // DC-067: one row per verified top-up purchase; a SHA-256 of the purchase, product id and unit counts, no receipt
   budget_period_owner: { kind: 'erase', userColumns: ['owner_id'] }, // DC-065: the owner's money, token and operation counters for a period
   budget_rate_owner: { kind: 'erase', userColumns: ['owner_id'] }, // DC-065: the owner's request windows
   budget_reservation: { kind: 'erase', userColumns: ['owner_id'] }, // DC-065: one row per paid request; ids, labels and numbers only
   budget_spend: { kind: 'erase', userColumns: ['owner_id'] }, // DC-065: append-only spend entries; ids, labels and numbers only
+  template_imports: { kind: 'erase', userColumns: ['owner_id'] }, // DC-072: ids, pack version and hash of an import; no task content
   store_events: {
     kind: 'retain', userColumns: [], why: 'DC-056 ledger that deduplicates and orders store notifications, so a late or replayed message cannot revive an erased account. Store ids, labels, times and a SHA-256 only: no owner id, receipt, token or payload. DC-060 adds the referral reservation id (a random uuid whose reservation row is erased with the account) and the store offer reference, so a notice that arrived before the purchase was bound can still confirm the redemption.',
     columns: ['auto_renew', 'event_id', 'event_time', 'event_type', 'grace_end', 'mapped_state', 'outcome', 'payload_sha256', 'period_end', 'platform', 'product_id', 'received_at', 'redemption_id', 'redemption_offer', 'subscription_ref'],
@@ -85,6 +89,8 @@ const MAP = {
   },
   deletion_verification_tokens: { kind: 'exempt', userColumns: [], why: 'SHA-256 of single-use links, bound to a receipt; no person column. Expired links are deleted by the job.' },
   referral_offer_mappings: { kind: 'exempt', userColumns: [], why: 'DC-060: verified store offers (prices, offer ids, sandbox evidence id). No person, key or credential.' },
+  wallet_events: { kind: 'exempt', userColumns: [], why: 'DC-067: store refund notifications seen, so a repeat changes nothing. Store event id, a SHA-256 of the purchase and a time; no person column. Deleted after 180 days.' },
+  wallet_refund_notices: { kind: 'exempt', userColumns: [], why: 'DC-067: a refund that arrived before its purchase was bound. A SHA-256 of the purchase and a time; no person column. Deleted after 180 days.' },
   usage_quota_global: { kind: 'exempt', userColumns: [], why: 'DC-048: system-wide counters keyed by unit and time window; no owner column.' },
   budget_period_global: { kind: 'exempt', userColumns: [], why: 'DC-065: system-wide money and operation counters per UTC period; no owner column.' },
   budget_policy: { kind: 'exempt', userColumns: [], why: 'DC-065: versioned ceilings (numbers and a short operator note); no person, no owner column.' },
@@ -99,6 +105,7 @@ const MAP = {
   organization_invoice_claims: { kind: 'cascade', userColumns: ['claimed_by', 'decided_by'], action: 'n', why: 'DC-070: an invoice reference and a status; the claimer and the deciding operator are set to NULL when their account is erased.' },
   organization_contract_audit: { kind: 'cascade', userColumns: ['actor'], action: 'n', why: 'DC-070: append-only finance audit (references and counts, no contact data). Only the actor id is cleared on erasure; the record itself is kept as the finance evidence.' },
   task_contract_rows: { kind: 'exempt', userColumns: ['owner_id'], why: 'View over tasks; its rows go with tasks.' },
+  wallet_ledger: { kind: 'exempt', userColumns: ['owner_id'], why: 'DC-067: view over usage_wallets and plan_usage_ledger; its rows go with them.' },
 };
 
 /** Columns that can name a person, however they are spelled. */

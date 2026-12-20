@@ -33,12 +33,13 @@ function RootStack() {
   const { status, session } = useIdentity().snapshot;
   const signedIn = status === 'signedIn';
   const pathname = usePathname();
-  // DC-057: the first time an account opens the app it is offered the plan choice, Free first.
+  // DC-057: the first time an account opens the app it is offered the plan choice, Free first. Only from the start
+  // screen: a deep link (a task, the update screen, sign-in) is never taken over.
   const { seen } = usePlanChoice(signedIn ? (session?.user.id ?? null) : null);
   const signedOut = status === 'signedOut' || status === 'unconfigured' || status === 'loading';
   return (
     <>
-      {signedIn && seen === false && pathname !== '/welcome' ? <Redirect href="/welcome" /> : null}
+      {signedIn && seen === false && pathname === '/' ? <Redirect href="/welcome" /> : null}
       <StatusBar style={theme.scheme === 'dark' ? 'light' : 'dark'} />
       <Stack
         screenOptions={{

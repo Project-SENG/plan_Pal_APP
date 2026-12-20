@@ -7,7 +7,7 @@
 import { ConfigurationError } from '../config.js';
 import { PostgresDatabase } from '../database.js';
 import { configureLogging, logError, logEvent } from '../observability/log.js';
-import { assertTestAdapterAllowed, entitlementsEnabled, readProductMap } from '../modules/entitlements/config.js';
+import { assertTestAdapterAllowed, entitlementsEnabled, readProductMap, readProductPeriods } from '../modules/entitlements/config.js';
 import { EntitlementService } from '../modules/entitlements/service.js';
 import { TestStoreAdapter } from '../modules/entitlements/test-adapter.js';
 import type { StoreAdapter } from '../modules/entitlements/adapter.js';
@@ -25,7 +25,7 @@ async function main() {
       assertTestAdapterAllowed(process.env);
       adapters.push(new TestStoreAdapter('apple', testSecret), new TestStoreAdapter('google', testSecret));
     }
-    const service = new EntitlementService(database, { adapters, products: readProductMap(process.env) });
+    const service = new EntitlementService(database, { adapters, products: readProductMap(process.env), periods: readProductPeriods(process.env) });
     const result = await service.reconcile();
     const purged = await service.purgeUnboundEvents();
     logEvent('entitlement_reconcile', { ...result, purged_unbound_events: purged });

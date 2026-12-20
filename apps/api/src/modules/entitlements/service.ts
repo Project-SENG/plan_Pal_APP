@@ -21,11 +21,13 @@ import { logError, logEvent } from '../../observability/log.js';
 import { DomainError, ENSURE_PROFILE, lockProfile, type Client } from '../domain/http.js';
 import { snapshotEvent, StoreUnavailableError, type StoreAdapter, type StoreSnapshot } from './adapter.js';
 import {
-  effectiveState, grantsAccess, nextRow, TIER_CAPABILITIES, tiersWith,
-  type Capability, type Lifecycle, type Platform, type StoreEvent, type SubscriptionRow, type Tier,
+  classifyTransition, effectiveState, grantsAccess, nextRow, TIER_CAPABILITIES, tiersWith,
+  type BillingPeriod, type Capability, type Lifecycle, type Platform, type StoreEvent, type SubscriptionRow, type Tier,
 } from './lifecycle.js';
 
 export type ProductMap = ReadonlyMap<string, Tier>;
+/** DC-066: billing period per product, same keys as ProductMap. A product not listed is read as monthly. */
+export type ProductPeriods = ReadonlyMap<string, BillingPeriod>;
 export const productKey = (platform: Platform, productId: string) => `${platform}:${productId}`;
 
 /** What a feature gate asks. Implemented by EntitlementService and, in tests, by a stub. */
@@ -40,6 +42,8 @@ export type EntitlementView = {
   access_until: string | null;
   auto_renew: boolean;
   store: Platform | null;
+  /** DC-066: how the granting subscription bills. Null on Free. Informational: it never changes what is granted. */
+  billing_period: BillingPeriod | null;
   account_binding_token: string;
   deletion_notice: string | null;
   checked_at: string;
@@ -61,7 +65,7 @@ export const DELETION_NOTICE: Readonly<Record<Platform, string>> = Object.freeze
   google: 'Deleting your Plan Pal account does not cancel your subscription. Cancel it in Google Play subscriptions first, or Google may keep billing you. A purchase cannot be moved to another Plan Pal account.',
 });
 
-type Row = SubscriptionRow & { platform: Platform; updated_at: Date };
+type Row = SubscriptionRow & { platform: Platform; updated_at: Date; billing_period: BillingPeriod | null };
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const RANK: Record<Tier, number> = { pro: 1, pro_plus: 2 };
 
@@ -79,12 +83,14 @@ export async function ownerHasCapability(client: Client, owner: string, capabili
 export class EntitlementService implements EntitlementGate {
   readonly #adapters: ReadonlyMap<Platform, StoreAdapter>;
   readonly #products: ProductMap;
+  readonly #periods: ProductPeriods;
   readonly #onOfferRedeemed: OfferRedeemedHook | undefined;
 
-  constructor(private readonly database: DatabaseDependency, options: { adapters?: readonly StoreAdapter[]; products?: ProductMap; onOfferRedeemed?: OfferRedeemedHook } = {}) {
+  constructor(private readonly database: DatabaseDependency, options: { adapters?: readonly StoreAdapter[]; products?: ProductMap; periods?: ProductPeriods; onOfferRedeemed?: OfferRedeemedHook } = {}) {
     this.#onOfferRedeemed = options.onOfferRedeemed;
     this.#adapters = new Map((options.adapters ?? []).map((adapter) => [adapter.platform, adapter]));
     this.#products = options.products ?? new Map();
+    this.#periods = options.periods ?? new Map();
   }
 
   #tx<T>(run: (client: Client) => Promise<T>): Promise<T> {
@@ -112,7 +118,7 @@ export class EntitlementService implements EntitlementGate {
     await client.query('INSERT INTO store_account_bindings(owner_id) VALUES ($1) ON CONFLICT DO NOTHING', [owner]);
     const token = (await client.query<{ binding_token: string }>('SELECT binding_token FROM store_account_bindings WHERE owner_id = $1', [owner])).rows[0]!.binding_token;
     const { rows } = await client.query<Row & { now: Date }>(`
-      SELECT platform, state, product_id, tier, auto_renew, period_end, grace_end, updated_at, now() AS now
+      SELECT platform, state, product_id, tier, billing_period, auto_renew, period_end, grace_end, updated_at, now() AS now
       FROM store_subscriptions WHERE owner_id = $1`, [owner]);
     const now = rows[0]?.now ?? new Date();
     const granting = rows.filter((row) => grantsAccess(row, now))
@@ -127,6 +133,7 @@ export class EntitlementService implements EntitlementGate {
       access_until: granting[0] ? accessEnd(granting[0]).toISOString() : null,
       auto_renew: granting[0]?.auto_renew ?? false,
       store: best?.platform ?? null,
+      billing_period: granting[0] ? (granting[0].billing_period ?? 'monthly') : null,
       account_binding_token: token,
       deletion_notice: notice ? DELETION_NOTICE[notice.platform] : null,
       checked_at: now.toISOString(),
@@ -245,8 +252,8 @@ export class EntitlementService implements EntitlementGate {
   }
 
   async #applyToSubscription(client: Client, event: StoreEvent): Promise<Exclude<EventOutcome, 'duplicate'>> {
-    const { rows } = await client.query<SubscriptionRow & { newer: boolean }>(`
-      SELECT state, product_id, tier, auto_renew, period_end, grace_end,
+    const { rows } = await client.query<SubscriptionRow & { newer: boolean; owner_id: string }>(`
+      SELECT owner_id, state, product_id, tier, auto_renew, period_end, grace_end,
         ($3::timestamptz > last_event_at OR ($3::timestamptz = last_event_at AND $4::text COLLATE "C" > last_event_id COLLATE "C")) AS newer
       FROM store_subscriptions WHERE platform = $1 AND subscription_ref = $2 FOR UPDATE`,
     [event.platform, event.subscriptionRef, event.eventTime, event.eventId]);
@@ -255,11 +262,25 @@ export class EntitlementService implements EntitlementGate {
     if (event.state === null) return 'ignored';
     if (!current.newer) return 'stale';
     const next = nextRow(current, event, this.#tierOf(event.platform));
+    // DC-066: the billing period follows a listed product. anchor_at is set once, from the first observation that carries a
+    // paid period end, as that period's start; it never moves again, so renewals, upgrades and downgrades keep the windows.
+    const period = event.productId && this.#tierOf(event.platform)(event.productId)
+      ? this.#periods.get(productKey(event.platform, event.productId)) ?? 'monthly' : null;
     await client.query(`
       UPDATE store_subscriptions SET state = $3, product_id = $4, tier = $5, auto_renew = $6, period_end = $7, grace_end = $8,
-        last_event_at = $9, last_event_id = $10, updated_at = now()
+        last_event_at = $9, last_event_id = $10, updated_at = now(), billing_period = coalesce($11::text, billing_period),
+        anchor_at = coalesce(anchor_at, CASE WHEN $3 IN ('active','canceled','grace') AND $7::timestamptz IS NOT NULL
+          THEN (($7::timestamptz AT TIME ZONE 'UTC') - (CASE coalesce($11::text, billing_period, 'monthly') WHEN 'annual' THEN interval '1 year' ELSE interval '1 month' END)) AT TIME ZONE 'UTC' END)
       WHERE platform = $1 AND subscription_ref = $2`,
-    [event.platform, event.subscriptionRef, next.state, next.product_id, next.tier, next.auto_renew, next.period_end, next.grace_end, event.eventTime, event.eventId]);
+    [event.platform, event.subscriptionRef, next.state, next.product_id, next.tier, next.auto_renew, next.period_end, next.grace_end, event.eventTime, event.eventId, period]);
+    const kind = classifyTransition(current, next);
+    if (kind) {
+      // One row per store event (same key as store_events): a replayed or duplicated callback can never record it twice.
+      await client.query(`
+        INSERT INTO entitlement_transitions(platform, event_id, subscription_ref, owner_id, kind, from_tier, to_tier, from_state, to_state, occurred_at)
+        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10) ON CONFLICT (platform, event_id) DO NOTHING`,
+      [event.platform, event.eventId, event.subscriptionRef, current.owner_id, kind, current.tier, next.tier, current.state, next.state, event.eventTime]);
+    }
     return 'applied';
   }
 

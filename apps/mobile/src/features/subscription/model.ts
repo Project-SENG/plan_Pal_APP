@@ -41,6 +41,8 @@ export type Entitlement = Readonly<{
   access_until: string | null;
   auto_renew: boolean;
   store: Platform | null;
+  /** DC-066: how the granting subscription bills, when the server says. Informational. */
+  billing_period?: 'monthly' | 'annual' | null;
   account_binding_token: string;
   deletion_notice: string | null;
   checked_at: string;
@@ -71,6 +73,20 @@ export function screenKind(entitlement: Entitlement): ScreenKind {
   if (entitlement.state === 'pending') return 'pending';
   if (entitlement.state === 'expired' || entitlement.state === 'refunded') return 'ended';
   return 'free';
+}
+
+/**
+ * DC-066: may this device ask an ad network for an ad? Only for an account the server verified as Free, and never
+ * while the entitlement is unknown (loading, failed, signed out). Pro and Pro Plus hold `ad_free`, so both request zero ads.
+ * This mirrors the server rule (mayRequestAds in the API) and is the single check any ad placement must call.
+ */
+export const mayRequestAds = (entitlement: Entitlement | null | undefined): boolean =>
+  !!entitlement && entitlement.tier === 'free' && !entitlement.entitlements.includes('ad_free');
+
+/** "Pro", "Pro Plus", with the billing period when the server reports one: "Pro Plus (yearly)". */
+export function planLabel(entitlement: Pick<Entitlement, 'tier' | 'billing_period'>): string {
+  const name = entitlement.tier === 'pro_plus' ? TIER_NAME.pro_plus : TIER_NAME.pro;
+  return entitlement.billing_period === 'annual' ? `${name} (yearly)` : entitlement.billing_period === 'monthly' ? `${name} (monthly)` : name;
 }
 
 /** A person who already has paid access, or a purchase in progress, is never shown a buy button. */
@@ -113,6 +129,8 @@ export type Plan = Readonly<{
   year: StoreProduct | null;
   /** Whole percent saved by paying yearly, or null when it cannot be stated truthfully. */
   yearlySavingPercent: number | null;
+  /** What this tier gives beyond Pro, in plain words. Null for Pro. */
+  difference: string | null;
 }>;
 
 /** Percent saved by the yearly price against twelve monthly prices. Only for two prices in the same currency. */
@@ -123,17 +141,34 @@ export function yearlySaving(month: StoreProduct | null, year: StoreProduct | nu
   return percent >= 1 && percent <= 90 ? percent : null;
 }
 
-/** Pro and Pro Plus, each with the products the store really returned. A tier with no product is left out. */
-export function buildPlans(products: readonly StoreProduct[]): Plan[] {
+/**
+ * Pro and Pro Plus, each with the products the store really returned. A tier with no product is left out.
+ * Both tiers unlock the same features (DC-056) and differ only in their limits, so Pro Plus is offered only when
+ * `proPlusLimits` says in plain words what the higher price buys. Without it, a buyer would see two plans with the
+ * same benefits and different prices.
+ */
+export function buildPlans(products: readonly StoreProduct[], proPlusLimits: string | null = null): Plan[] {
   const find = (key: ProductKey) => products.find((product) => product.productKey === key) ?? null;
   return (['pro', 'pro_plus'] as const)
+    .filter((tier) => tier === 'pro' || proPlusLimits !== null)
     .map((tier) => {
       const month = find(tier === 'pro' ? 'pro_monthly' : 'pro_plus_monthly');
       const year = find(tier === 'pro' ? 'pro_annual' : 'pro_plus_annual');
-      return { tier, name: TIER_NAME[tier], month, year, yearlySavingPercent: yearlySaving(month, year) };
+      const difference = tier === 'pro_plus' ? `Everything in Pro, with higher limits: ${proPlusLimits}` : null;
+      return { tier, name: TIER_NAME[tier], month, year, yearlySavingPercent: yearlySaving(month, year), difference };
     })
     .filter((plan) => plan.month !== null || plan.year !== null);
 }
+
+/** `PLAN_PAL_PRO_PLUS_LIMITS`: one short sentence, for example "500 AI requests and 120 voice minutes a month". */
+export function parseTierNote(text: string | null | undefined): string | null {
+  const note = (text ?? '').trim().replace(/\s+/g, ' ');
+  return note.length >= 3 && note.length <= 160 ? note : null;
+}
+
+/** A product may be bought only from a plan the screen shows. */
+export const offeredKey = (plans: readonly Plan[], key: ProductKey): boolean =>
+  plans.some((plan) => (PRODUCT_INFO[key].period === 'month' ? plan.month : plan.year)?.productKey === key);
 
 /** `PLAN_PAL_STORE_PRODUCTS`: `pro_monthly=<id>,pro_annual=<id>,...`. Unknown keys and bad ids are ignored. */
 export function parseProductIds(text: string | null | undefined): Partial<Record<ProductKey, string>> {
@@ -159,7 +194,9 @@ export function parseEntitlement(value: unknown): Entitlement | null {
   return {
     tier: v['tier'], state: v['state'] as Entitlement['state'], entitlements: v['entitlements'] as Capability[],
     access_until: typeof v['access_until'] === 'string' ? v['access_until'] : null,
-    auto_renew: v['auto_renew'] === true, store: v['store'], account_binding_token: v['account_binding_token'],
+    auto_renew: v['auto_renew'] === true, store: v['store'],
+    ...(v['billing_period'] === 'monthly' || v['billing_period'] === 'annual' || v['billing_period'] === null ? { billing_period: v['billing_period'] } : {}),
+    account_binding_token: v['account_binding_token'],
     deletion_notice: typeof v['deletion_notice'] === 'string' ? v['deletion_notice'] : null,
     checked_at: typeof v['checked_at'] === 'string' ? v['checked_at'] : '',
   };

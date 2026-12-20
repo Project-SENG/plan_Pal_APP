@@ -1,0 +1,5 @@
+
+> plan-pal@0.0.0 templates:check
+> node --import tsx scripts/templates/catalog.mjs
+
+Template catalog OK: 3 packs, 4 published versions.
