@@ -1,3 +1,4 @@
+import { useRouter } from 'expo-router';
 import { useRef, useState } from 'react';
 import { Pressable } from 'react-native';
 
@@ -23,6 +24,7 @@ async function loadPlan(api: Api): Promise<PlanData> {
 }
 
 export default function PlanScreen() {
+  const router = useRouter();
   const api = useApi();
   const { state, reload } = useLoad(api ? () => loadPlan(api) : null, 'plan');
   const { online } = useConnection();
@@ -89,6 +91,7 @@ export default function PlanScreen() {
           online={online}
           onToggle={toggle}
           onApply={() => void apply()}
+          onAddAvailability={() => router.push('/availability')}
           onDiscard={() => {
             setProposal(null);
             setError(null);
@@ -130,6 +133,7 @@ function ProposalReview({
   online,
   onToggle,
   onApply,
+  onAddAvailability,
   onDiscard,
 }: {
   proposal: PlanProposal;
@@ -139,6 +143,7 @@ function ProposalReview({
   online: boolean;
   onToggle: (id: string) => void;
   onApply: () => void;
+  onAddAvailability: () => void;
   onDiscard: () => void;
 }) {
   const theme = useTheme();
@@ -175,6 +180,12 @@ function ProposalReview({
       {proposal.unplaced.map((item) => (
         <MetaText key={item.task_id}>{`${titles[item.task_id] ?? 'Task'}: ${item.explanation || item.reason}`}</MetaText>
       ))}
+      {proposal.unplaced.some((item) => item.reason === 'no_availability') ? (
+        <>
+          <MetaText>Some tasks could not be placed because you have no availability in this range.</MetaText>
+          <Button label="Add availability" kind="secondary" onPress={onAddAvailability} disabled={busy} accessibilityHint="Opens the availability screen. This proposal stays here." />
+        </>
+      ) : null}
       <Button label="Apply selected" onPress={onApply} disabled={busy || !online || selected.length === 0} />
       <Button label="Discard plan" kind="secondary" onPress={onDiscard} disabled={busy} />
     </Surface>

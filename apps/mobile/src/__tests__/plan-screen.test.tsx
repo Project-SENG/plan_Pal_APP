@@ -116,6 +116,20 @@ describe('plan screen', () => {
     expect(await screen.findByText('This suggestion is out of date. Start again.')).toBeTruthy();
   });
 
+  it('links to availability only when tasks were left out for lack of it', async () => {
+    mockApi.proposePlan.mockResolvedValue(proposal);
+    await renderPlan();
+    await screen.findByText('Nothing scheduled');
+    await fireEvent.press(screen.getByRole('button', { name: 'Plan my week' }));
+    await screen.findByText('Proposed plan');
+    expect(screen.queryByRole('button', { name: 'Add availability' })).toBeNull();
+    await fireEvent.press(screen.getByRole('button', { name: 'Discard plan' }));
+
+    mockApi.proposePlan.mockResolvedValue({ ...proposal, unplaced: [{ task_id: 't3', reason: 'no_availability', explanation: 'No availability.' }] });
+    await fireEvent.press(screen.getByRole('button', { name: 'Plan my week' }));
+    expect(await screen.findByRole('button', { name: 'Add availability' })).toBeTruthy();
+  });
+
   it('cannot apply with nothing selected', async () => {
     mockApi.proposePlan.mockResolvedValue({ ...proposal, placements: [proposal.placements[0]!], unplaced: [], warnings: [] });
     await renderPlan();

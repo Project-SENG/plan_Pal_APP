@@ -1,5 +1,7 @@
 import { UnexpectedResponseError } from './errors';
 import type {
+  AvailabilityInput,
+  AvailabilityWindow,
   Classification,
   CommandDraft,
   CommandPatchFields,
@@ -59,6 +61,19 @@ function expectDraft(value: unknown): CommandDraft {
     clarification_questions: Array.isArray(value['clarification_questions']) ? (value['clarification_questions'] as CommandDraft['clarification_questions']) : [],
     expires_at: typeof value['expires_at'] === 'string' ? value['expires_at'] : '',
   };
+}
+
+function expectWindow(value: unknown): AvailabilityWindow {
+  if (
+    !isRecord(value) ||
+    typeof value['id'] !== 'string' ||
+    typeof value['version'] !== 'number' ||
+    typeof value['start_at'] !== 'string' ||
+    typeof value['end_at'] !== 'string'
+  ) {
+    throw new UnexpectedResponseError();
+  }
+  return value as unknown as AvailabilityWindow;
 }
 
 /** Typed calls to the shared API. Every response is shape-checked so a wrong answer never reaches a screen. */
@@ -149,6 +164,32 @@ export function createApi(request: Requester) {
       });
       if (!isRecord(data) || typeof data['kind'] !== 'string') throw new UnexpectedResponseError();
       return data as unknown as CommandResult;
+    },
+
+    /** Windows that overlap [from, to), both UTC instants. */
+    async listAvailability(range: ScheduleRange): Promise<AvailabilityWindow[]> {
+      const data = await read(`/availability${queryString({ from: range.from, to: range.to })}`);
+      if (!isRecord(data) || !Array.isArray(data['items'])) throw new UnexpectedResponseError();
+      return data['items'].map(expectWindow);
+    },
+
+    /** The contract has no idempotency key here. A repeat of the same window is refused with TIME_CONFLICT, never doubled. */
+    async createAvailability(input: AvailabilityInput): Promise<AvailabilityWindow> {
+      return expectWindow(await send('POST', '/availability', { start_at: input.start_at, end_at: input.end_at }));
+    },
+
+    async deleteAvailability(id: string, expectedVersion: number): Promise<void> {
+      await request(`${BASE}/availability/${encodeURIComponent(id)}${queryString({ expected_version: expectedVersion })}`, {
+        method: 'DELETE',
+        headers: { Accept: 'application/json' },
+      });
+    },
+
+    /** The profile time zone (IANA name). Times on the availability screen are shown and entered in it. */
+    async getTimezone(): Promise<string> {
+      const data = await read('/me');
+      if (!isRecord(data) || typeof data['timezone'] !== 'string') throw new UnexpectedResponseError();
+      return data['timezone'];
     },
 
     async deleteTask(id: string, expectedVersion: number): Promise<void> {
