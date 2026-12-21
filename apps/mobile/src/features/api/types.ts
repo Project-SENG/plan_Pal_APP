@@ -161,3 +161,17 @@ export interface CommandPatchFields {
   edited_payload?: Record<string, unknown>;
   selected_task_id?: string;
 }
+
+/** One availability window: a UTC interval the planner may place tasks in (contract: Availability). */
+export interface AvailabilityWindow {
+  id: string;
+  owner_id: string;
+  version: number;
+  start_at: string;
+  end_at: string;
+}
+
+export interface AvailabilityInput {
+  start_at: string;
+  end_at: string;
+}

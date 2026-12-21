@@ -78,3 +78,15 @@ Owner steps for verified links (engineering cannot complete them):
 2. Serve `https://<domain>/.well-known/assetlinks.json` with `[{"relation":["delegate_permission/common.handle_all_urls"],"target":{"namespace":"android_app","package_name":"<PLAN_PAL_ANDROID_PACKAGE>","sha256_cert_fingerprints":["<SHA-256 of the app signing certificate>"]}}]`.
 3. In Supabase Auth, allow the exact redirect URLs `https://<domain>/auth/recovery` and `https://<domain>/sign-in`.
 4. Install a signed build on a physical iPhone and Android phone, then open a reset email on each. Check `adb shell pm get-app-links <package>` reports `verified`.
+
+## Availability
+
+The planner places tasks only inside availability windows. The Availability screen (`app/availability.tsx`) is opened from Settings and from the Plan tab, which offers it when a proposal left tasks out for lack of availability.
+
+- Shows the windows for today and the next 14 days, grouped by day, in the profile time zone (`GET /me`; UTC if it is missing or unknown).
+- Add a window with a date (`YYYY-MM-DD`), a start and an end time (`HH:MM`). The end must be after the start and the window must not be over already. Server messages (422, 409 overlap) are shown as they come.
+- "Add weekdays 09:00-17:00 for the next 7 days" makes one `POST /availability` per weekday. It reports how many were added and which failed, for example an overlap with an existing window.
+- Removing a window asks first, then calls `DELETE /availability/{id}` with the window's version. A window holding a scheduled task cannot be removed.
+- `POST /availability` has no idempotency key in the contract. A repeated request for the same window is refused as an overlap, so it is never doubled.
+
+Not yet verified on a device: the screen is covered by jest tests only.

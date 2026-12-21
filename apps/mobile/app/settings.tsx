@@ -46,6 +46,11 @@ export default function SettingsScreen() {
         <Button label="Usage and credits" kind="secondary" onPress={() => router.push('/usage')} />
       </Surface>
       <Surface>
+        <SectionTitle>Availability</SectionTitle>
+        <BodyText>Set the hours the planner may use to place your tasks.</BodyText>
+        <Button label="Availability" kind="secondary" onPress={() => router.push('/availability')} />
+      </Surface>
+      <Surface>
         <SectionTitle>Invite friends</SectionTitle>
         <BodyText>Share your invite code and see who has joined. Rewards are shown on the invite screen.</BodyText>
         <Button label="Invite friends" kind="secondary" onPress={() => router.push('/referrals')} />
